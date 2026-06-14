@@ -1,4 +1,10 @@
-import { useScroll, useTransform, useReducedMotion, useMotionValue } from "framer-motion";
+import {
+  useScroll,
+  useTransform,
+  useReducedMotion,
+  useMotionValue,
+  useInView,
+} from "framer-motion";
 import { useRef } from "react";
 import HeroStage from "./HeroStage";
 
@@ -20,12 +26,15 @@ export default function Summit() {
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
   const depth = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : 1]);
 
+  // Ambient breath only runs while the hero section is actually on screen.
+  const inView = useInView(ref, { amount: 0.3 });
+
   return (
     <section
       ref={ref}
       className="relative flex min-h-[100svh] items-center overflow-hidden paper-veil"
     >
-      <HeroStage composeProgress={composed} depth={depth} breath reduce={reduce} />
+      <HeroStage composeProgress={composed} depth={depth} breath={inView} reduce={reduce} />
     </section>
   );
 }

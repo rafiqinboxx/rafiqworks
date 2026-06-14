@@ -3,8 +3,9 @@ import { useLocation } from "react-router-dom";
 import { useScrollLock } from "./lib/useScrollLock";
 import Journey from "./journey/Journey";
 import Summit from "./components/Summit";
+import WhoIAm from "./components/WhoIAm";
 import WorkTeasers from "./components/WorkTeasers";
-import { WhoYouAre, Quirks, Thinking, Contact, Footer } from "./components/Sections";
+import { Quirks, Thinking, Contact, Footer } from "./components/Sections";
 import Diagnostic from "./overlays/Diagnostic";
 import Blueprint from "./overlays/Blueprint";
 import Campaigns from "./overlays/Campaigns";
@@ -30,7 +31,7 @@ function MainScroll() {
   return (
     <main>
       <Summit />
-      <WhoYouAre />
+      <WhoIAm />
       <Quirks />
       <WorkTeasers />
       <Thinking />

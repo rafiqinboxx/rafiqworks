@@ -1159,11 +1159,18 @@ function HeroArrival({ t, window: win }: { t: MotionValue<number>; window: [numb
   const depthZero = useMotionValue(0);
 
   return (
-    // pointer-events-none: the hero is purely decorative (no links/buttons), and
-    // its z-10 text plane would otherwise sit invisibly over the question card
-    // during Q1/Q2 and swallow the option clicks. Let clicks pass through.
+    // ISOLATION: this hero layer is mounted (invisible) throughout the whole
+    // journey, so it must never run motion or intercept clicks during the
+    // intro questions/tunnels:
+    //  - pointer-events-none  -> clicks pass through to the question card.
+    //  - depth = 0            -> no parallax here (the "into" depth is the
+    //                            staged compose itself).
+    //  - breath = false       -> no ambient breath loop runs during the intro;
+    //                            the hero only animates its compose-in during
+    //                            the actual arrival. Ambient breath lives only
+    //                            on the in-view main-site Summit.
     <div className="pointer-events-none absolute inset-0 flex items-center overflow-hidden paper-veil">
-      <HeroStage composeProgress={composeProgress} depth={depthZero} breath reduce={reduce} />
+      <HeroStage composeProgress={composeProgress} depth={depthZero} breath={false} reduce={reduce} />
     </div>
   );
 }
