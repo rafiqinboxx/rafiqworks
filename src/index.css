@@ -1,0 +1,59 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  body {
+    @apply bg-oatmeal text-ink font-sans antialiased;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Selection in-palette */
+  ::selection {
+    background: rgba(124, 154, 146, 0.35);
+    color: #3a2e26;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+  .text-pretty {
+    text-wrap: pretty;
+  }
+  /* Soft grain/paper feel without dark overlays */
+  .paper-veil {
+    background-image:
+      radial-gradient(1200px 600px at 80% -10%, rgba(201, 168, 138, 0.28), transparent 60%),
+      radial-gradient(900px 500px at -10% 110%, rgba(124, 154, 146, 0.22), transparent 55%);
+  }
+}
+
+/* Honor reduced motion globally as a safety net (Framer Motion handled in JS too) */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Custom thin scrollbar in-palette (desktop) */
+@media (pointer: fine) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #c9a88a #ede6d9;
+  }
+}

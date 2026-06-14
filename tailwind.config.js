@@ -1,0 +1,35 @@
+/** @type {import('tailwindcss').Config} */
+export default {
+  content: ["./index.html", "./src/**/*.{ts,tsx}"],
+  theme: {
+    extend: {
+      colors: {
+        // Locked palette (Section 3)
+        oatmeal: "#EDE6D9", // base / background
+        tan: "#C9A88A", // warm mid-tone, cards/accents
+        brown: "#8A6F5C", // deeper warm accent
+        sage: "#7C9A92", // cool balancing accent (links/highlights)
+        teal: "#5E8B86", // deeper cool accent (his shirt)
+        ink: "#3A2E26", // text, deep warm brown (not pure black)
+      },
+      fontFamily: {
+        display: ['"Cormorant Garamond"', "Georgia", "serif"],
+        sans: ['"Inter"', "system-ui", "sans-serif"],
+      },
+      fontSize: {
+        // confident display scale
+        hero: ["clamp(2.75rem, 7vw, 6.5rem)", { lineHeight: "1.02", letterSpacing: "-0.01em" }],
+        summit: ["clamp(2.25rem, 5.5vw, 5rem)", { lineHeight: "1.05", letterSpacing: "-0.01em" }],
+        section: ["clamp(1.75rem, 3.5vw, 3rem)", { lineHeight: "1.1" }],
+      },
+      boxShadow: {
+        lift: "0 18px 50px -20px rgba(58, 46, 38, 0.35)",
+        sage: "0 0 0 1px rgba(124, 154, 146, 0.35), 0 22px 48px -22px rgba(94, 139, 134, 0.55)",
+      },
+      transitionTimingFunction: {
+        smooth: "cubic-bezier(0.22, 1, 0.36, 1)",
+      },
+    },
+  },
+  plugins: [],
+};

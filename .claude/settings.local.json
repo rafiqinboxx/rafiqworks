@@ -1,0 +1,29 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm -v)",
+      "Read(//usr/local/bin/**)",
+      "Bash(/opt/homebrew/bin/node -v)",
+      "Read(//Users/rafiq/.nvm/versions/**)",
+      "Bash(echo \"PATH=$PATH\"; echo \"---\"; ls /usr/local/bin/ 2>/dev/null | grep -iE 'node|npm|pnpm|yarn|bun'; echo \"---homebrew bin---\"; ls /opt/homebrew/bin 2>/dev/null | grep -iE 'node|npm|pnpm|yarn|bun'; echo \"---fnm/volta---\"; ls ~/.volta/bin ~/.fnm 2>/dev/null; echo \"---which brew---\"; which brew 2>/dev/null)",
+      "Bash(find /usr/local /opt /Applications /Users/rafiq -maxdepth 4 -name 'node' -type f 2>/dev/null | head; echo \"---v---\"; ls -d /usr/local/n 2>/dev/null; echo \"done\")",
+      "Bash(/Users/rafiq/.local/node/bin/node -v)",
+      "Bash(/Users/rafiq/.local/node/bin/npm -v)",
+      "Read(//Users/rafiq/.local/node/bin/**)",
+      "Bash(mkdir -p src/components src/overlays src/journey src/lib public/assets)",
+      "Bash(cp Character.png public/assets/character.png)",
+      "Bash(cp character-hero.png public/assets/character-hero.png)",
+      "Bash(cp character-thinking.png public/assets/character-thinking.png)",
+      "Bash(cp character-guide.png public/assets/character-guide.png)",
+      "Bash(python3 scripts/dealpha.py public/assets/bot-greeting.png public/assets/bot-greeting.png 50 175)",
+      "Bash(sips -g hasAlpha bot-knowing.png)",
+      "Bash(python3 scripts/dealpha.py public/assets/bot-knowing.png public/assets/bot-knowing.png 50 175)",
+      "Bash(python3 -)",
+      "Bash(sed -n '/function CardContent/,/^}/p' src/journey/Journey.tsx)",
+      "Bash(sed -n '/function CardLine/,/^}/p' src/journey/Journey.tsx)",
+      "Bash(sed -i '' 's/removed = int\\(visited.sum\\(\\)\\)/removed = int\\(mask.sum\\(\\)\\)/' scripts/dealpha.py)",
+      "Bash(python3 scripts/dealpha.py public/assets/frag-surge-network.png public/assets/frag-surge-network.png 8 165 global)",
+      "Bash(python3 scripts/dealpha.py frag-surge-views.png public/assets/frag-surge-views-v2.png 8 165)"
+    ]
+  }
+}

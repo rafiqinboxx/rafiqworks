@@ -1,0 +1,1169 @@
+import {
+  cubicBezier,
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+  useTransform,
+  type MotionValue,
+} from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import { COLD_OPEN_LINES, Q1, Q2, WORLDS, type Q2Key } from "./copy";
+import HeroStage from "../components/HeroStage";
+
+type Phase = "cold" | "q1" | "gag" | "q2" | "handoff" | "done";
+type GagStage = "jolt" | "hold" | null;
+
+const BOT = {
+  greeting: "/assets/bot-greeting.png",
+  asking: "/assets/bot-asking.png",
+  asking2: "/assets/bot-asking-2.png",
+  knowing: "/assets/bot-knowing.png",
+  guide: "/assets/bot-guide.png",
+} as const;
+
+/** One distinct pose per beat; consecutive beats never repeat a pose.
+    (The gag is a sly, knowing beat, not a shocked one.) */
+const POSE_BY_PHASE: Record<Phase, keyof typeof BOT> = {
+  cold: "greeting",
+  q1: "asking",
+  gag: "knowing",
+  q2: "asking2",
+  handoff: "guide",
+  done: "guide",
+};
+
+/** Measured content bounds of each pose PNG: the art sits differently inside
+    each square canvas (visual center 34%..51% across, feet 12.8%..18.6% above
+    the canvas bottom). These per-pose transforms recenter the visible robot on
+    the box center (x) and drop the visible feet to the box bottom (y), so one
+    seating rule lands every pose flush on the card edge with no gap. Values
+    are % of box size, from scripts/dealpha.py-processed assets. */
+const BOT_ALIGN: Record<keyof typeof BOT, { x: number; y: number }> = {
+  greeting: { x: 3.6, y: 18.6 },
+  asking: { x: 8.3, y: 14.4 },
+  asking2: { x: -0.6, y: 12.8 },
+  knowing: { x: 0.7, y: 13.5 },
+  guide: { x: 15.9, y: 16.7 },
+};
+
+/** Where the robot perches along the card's top edge per beat, as a fraction
+    of the available half-width (0 = center, +/-1 = far right/left). Clearly
+    distinct spots beat to beat. */
+const PERCH_BY_PHASE: Record<Phase, number> = {
+  cold: 0, // center, the welcome beat
+  q1: 0.95, // clearly right
+  gag: 0, // head-on for the reaction
+  q2: -0.95, // clearly left
+  handoff: 0.35, // center-right: the guide pose points toward the exit ahead
+  done: 0.35,
+};
+
+const SENS = 900; // px of wheel/swipe per unit of travel
+
+/* ======================== PHASE-2 SEGMENT LAYOUT =========================
+   Travel begins at t=1 (questions release). Each section's SCROLL LENGTH is
+   set here in travel units (1 unit = SENS px of wheel); boundaries are
+   computed cumulatively, so tweaking one length re-flows everything after
+   it. Tunnels and the arrival are intentionally longer than a world so the
+   passage takes real scrolling to cross. */
+const LEN = {
+  clear: 0.35, // robot screen dissolves on plain oatmeal BEFORE the tunnel
+  // grows in: prevents the env popping in behind the still-visible card
+  tunnelA: 1.6, // -> Spark teaser wormhole. All three tunnels share one length
+  spark: 1, //      so the only thing setting fragment speed is TUNNEL_FEEL.PACE
+  tunnelB: 1.6, // -> Surge teaser wormhole
+  surge: 1,
+  tunnelC: 1.6, // -> Build teaser wormhole
+  build: 1,
+  settle: 1.4, // Build -> summit: the SCROLL-DRIVEN hero compose (no debris);
+  // longer = a slower, more deliberate arrival scrub
+};
+const SEG = (() => {
+  let at = 1;
+  const next = (l: number): [number, number] => [at, (at += l)];
+  return {
+    clear: next(LEN.clear),
+    tunnelA: next(LEN.tunnelA),
+    spark: next(LEN.spark),
+    tunnelB: next(LEN.tunnelB),
+    surge: next(LEN.surge),
+    tunnelC: next(LEN.tunnelC),
+    build: next(LEN.build),
+    settle: next(LEN.settle),
+    end: at,
+  };
+})();
+
+/* ====================== TUNNEL (wormhole) DESIGN ==========================
+   A tunnel is a VISIBLE warm-light environment plus debris from the world
+   being left. Environment: depth vignette (light oatmeal center, deeper
+   terracotta/brown edges = a point of light ahead), faint radial motion
+   streaks, and a sparse particle field, all rushing outward. Debris rides
+   the same outward rush: small near center (far) -> scales up, flies off an
+   edge, fades (passing the camera). Never arranged. All knobs here. */
+const TUNNEL_FEEL = {
+  RADIUS: { from: 4, to: 80 }, // vw: how far off-center a pass carries debris
+  SCALE: { from: 0.15, to: 2.3 }, // depth illusion: far -> past-the-camera
+  FADE_IN: 0.12, // first fraction of a pass spent fading in (emerging far)
+  FADE_OUT: 0.78, // fraction of a pass where fade-out begins
+  PASS_EASE: [0.45, 0.05, 0.85, 0.4] as [number, number, number, number], // accelerating
+  // PACE = scale-growth per travel unit (the ONE global speed knob). A
+  // fragment's scroll span is derived as (scaleTo - SCALE.from) / PACE, so
+  // EVERY fragment looms at the same rate no matter its end scale, end
+  // radius, or which tunnel it is in. Higher = faster, lower = slower.
+  PACE: 3.3,
+  VIGNETTE_MAX: 0.9, // tunnel intensity: depth-vignette peak opacity
+  STREAK_MAX: 0.55, // tunnel intensity: motion-streak peak opacity
+  STREAKS: 10, // streak count (narrow screens: 6)
+  PARTICLES: 14, // particle count (narrow screens: 7)
+};
+
+/** Levitation: slow continuous buoyancy layered on every debris pass so
+    fragments read as physical objects floating in space, not flat cutouts.
+    Gentle by design; raise/lower the amounts here. */
+const LEVITATE = {
+  X: 5, // px of side-to-side drift
+  Y: 8, // px of up-and-down drift
+  ROT: 2.4, // degrees of slow rotation
+  PERIOD: 4.6, // seconds per half-cycle (mirrored)
+};
+
+/** Debris configs. `start` is a FRACTION of the tunnel window where the pass
+    begins; the pass SPAN is derived from TUNNEL_FEEL.PACE so every fragment in
+    every tunnel looms at the same perceived speed (do NOT hand-set per-pass
+    speed via length; use `lenMul` only for a deliberate small nudge). All
+    three tunnels use the same staggered starts (0.06 / 0.33 / 0.60) for even,
+    uniform pacing. angle (deg) = radial exit direction; tilt/drift = floating
+    rotation across the pass; mobile:false drops it on narrow screens.
+    Each tunnel teases the world AHEAD with that world's own fragments. */
+// -> Spark tunnel: warm and inviting (mild tilts).
+const DEBRIS_A = [
+  { src: "/assets/frag-spark-books.png", start: 0.06, angle: 205, tilt: -8, drift: -5, mobile: true },
+  { src: "/assets/frag-spark-poster.png", start: 0.33, angle: 22, tilt: 7, drift: 5, mobile: true },
+  { src: "/assets/frag-spark-handshake.png", start: 0.6, angle: 152, tilt: -6, drift: -6, mobile: true },
+];
+// -> Surge tunnel: kinetic (big tilts). -v2 names are cache-busted art. The
+// whatsapp pass is the readable one: larger and routed near center (exits down
+// through the middle, not off an edge), so "Broadcast Group" is legible. Its
+// smaller scaleTo automatically gives it a shorter span at the SAME loom rate.
+const DEBRIS_B = [
+  { src: "/assets/frag-surge-feed.png", start: 0.06, angle: 200, tilt: -16, drift: -9, mobile: true },
+  { src: "/assets/frag-surge-views-v2.png", start: 0.33, angle: 25, tilt: 12, drift: 9, mobile: true },
+  {
+    src: "/assets/frag-surge-whatsapp.png",
+    start: 0.6,
+    angle: 96, // mostly downward: stays horizontally centered while passing
+    tilt: 6,
+    drift: 3,
+    mobile: true,
+    size: "min(58vw, 560px)", // larger than the default debris width
+    radiusTo: 52, // passes the camera before reaching an edge
+    scaleTo: 1.9,
+  },
+];
+// -> Build tunnel: calmer (gentle tilts). These are naturally small objects,
+// so they get larger sizes and center-routed trajectories (mostly vertical
+// exits, shorter radius) so each pass is clearly visible instead of darting
+// off a far edge. Same loom rate as every other tunnel via PACE.
+const DEBRIS_C = [
+  {
+    src: "/assets/frag-build-notebook.png",
+    start: 0.06,
+    angle: 258, // exits upward, just left of center
+    tilt: -5,
+    drift: -2,
+    mobile: true,
+    size: "min(48vw, 440px)",
+    sizeNarrow: "78vw", // mobile: large enough that the notebook detail reads
+    radiusTo: 50,
+    scaleTo: 1.9,
+  },
+  {
+    src: "/assets/frag-build-dashboard-v2.png",
+    start: 0.33,
+    angle: 99, // exits downward, just left of center
+    tilt: 4,
+    drift: 2,
+    mobile: true,
+    size: "min(56vw, 540px)",
+    sizeNarrow: "84vw", // mobile: keeps the "AI SYSTEM" title legible
+    radiusTo: 52,
+    scaleTo: 1.9,
+  },
+  {
+    src: "/assets/frag-build-flowchart-v2.png",
+    start: 0.6,
+    angle: 80, // exits downward, just right of center
+    tilt: -3,
+    drift: -1,
+    mobile: true,
+    size: "min(44vw, 410px)",
+    sizeNarrow: "74vw", // mobile: the "WORKFLOW" title must read
+    radiusTo: 50,
+    scaleTo: 1.85,
+  },
+];
+const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+
+/**
+ * The two-phase entrance that plays in front of the main site.
+ *
+ * Phase 1 (questions): an illustrated robot host on plain oatmeal. Cold open,
+ * then two hard-locked questions with a reactive handoff line. No world art.
+ *
+ * Phase 2 (worlds): travel-only. Spark -> Surge -> Build, one narration line
+ * each, no questions. Then the summit (existing main site) takes over.
+ *
+ * Travel progress t: 0..1 cold open scrub, LOCKED at 1 through both questions,
+ * then released to scrub 1..4 across the three worlds (one unit per world).
+ */
+export default function Journey({ onComplete }: { onComplete: () => void }) {
+  const reduce = useReducedMotion();
+
+  // ---- travel progress ----------------------------------------------------
+  const target = useMotionValue(0);
+  const spring = useSpring(target, { stiffness: 120, damping: 30, mass: 0.5 });
+  const t = reduce ? target : spring;
+
+  // ---- phase state (ref mirror so input listeners read the latest) --------
+  const [phase, setPhase] = useState<Phase>("cold");
+  const phaseRef = useRef<Phase>("cold");
+  const setPhaseBoth = (p: Phase) => {
+    phaseRef.current = p;
+    setPhase(p);
+  };
+  if (import.meta.env.DEV) {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (window as any).__journeyDebug = {
+      target,
+      spring,
+      phase: () => phaseRef.current,
+      jump: (p: Phase, gag: GagStage = null) => {
+        setPhaseBoth(p);
+        setGagStage(gag);
+        if (p !== "cold") target.set(1);
+      },
+    };
+  }
+
+  const [gagStage, setGagStage] = useState<GagStage>(null);
+
+  // How far (px) the robot may shift from center while staying fully on the
+  // card's top edge. Measured from real card/robot widths so the same perch
+  // fractions work at every viewport (reduced range on narrow cards).
+  const cardRef = useRef<HTMLDivElement>(null);
+  const botRef = useRef<HTMLDivElement>(null);
+  const [shiftBudget, setShiftBudget] = useState(0);
+  useEffect(() => {
+    const measure = () => {
+      if (!cardRef.current || !botRef.current) return;
+      // Budget from the VISIBLE robot width (the art fills at most ~68% of its
+      // box), so the box's transparent margins may overhang the card edge and
+      // the far positions read clearly far while the art stays on the card.
+      const cw = cardRef.current.offsetWidth;
+      const bw = botRef.current.offsetWidth;
+      setShiftBudget(Math.max(0, cw / 2 - bw * 0.34 - 12));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    if (cardRef.current) ro.observe(cardRef.current);
+    return () => ro.disconnect();
+  }, []);
+
+  // Viewport-fit safety: the composition (robot + card + cue) renders at its
+  // normal size by default, and only scales DOWN, proportionally and just
+  // enough, when the viewport is too short for it (short laptops, high zoom).
+  // Never scales up past 1. offsetHeight ignores transforms, so no feedback.
+  const compRef = useRef<HTMLDivElement>(null);
+  const [fit, setFit] = useState(1);
+  useEffect(() => {
+    const measure = () => {
+      if (!compRef.current) return;
+      const avail = window.innerHeight - 96; // headroom for skip button + breathing
+      const nat = compRef.current.offsetHeight;
+      setFit(nat > 0 ? Math.min(1, avail / nat) : 1);
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(compRef.current!);
+    window.addEventListener("resize", measure);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, []);
+  const [handoffKey, setHandoffKey] = useState<Q2Key>("looking");
+  const doneRef = useRef(false);
+  const timersRef = useRef<number[]>([]);
+
+  const finish = () => {
+    if (doneRef.current) return;
+    doneRef.current = true;
+    setPhaseBoth("done");
+    onComplete();
+  };
+
+  useEffect(() => {
+    const timers = timersRef.current;
+    return () => timers.forEach((id) => window.clearTimeout(id));
+  }, []);
+  const later = (ms: number, fn: () => void) => {
+    timersRef.current.push(window.setTimeout(fn, ms));
+  };
+
+  // ---- input drive ---------------------------------------------------------
+  useEffect(() => {
+    const drive = (deltaY: number) => {
+      const p = phaseRef.current;
+      // HARD LOCK during the questions; nothing moves until a choice is made.
+      if (p === "q1" || p === "gag" || p === "q2" || p === "done") return;
+
+      if (p === "cold") {
+        if (reduce) {
+          if (deltaY > 0) {
+            target.set(1);
+            setPhaseBoth("q1");
+          } else {
+            target.set(0);
+          }
+          return;
+        }
+        const next = clamp(target.get() + deltaY / SENS, 0, 1);
+        target.set(next);
+        if (next >= 0.999) {
+          target.set(1);
+          setPhaseBoth("q1");
+        }
+      } else if (p === "handoff") {
+        if (reduce) {
+          // Step world by world between segment midpoints; the tunnels and
+          // the arrival are skipped entirely (plain quick fades, no debris,
+          // no tunnel environment).
+          const stops = [SEG.spark[0] + 0.5, SEG.surge[0] + 0.5, SEG.build[0] + 0.5];
+          const cur = target.get();
+          if (deltaY > 0) {
+            const ahead = stops.find((s) => cur < s - 0.01);
+            if (ahead !== undefined) target.set(ahead);
+            else finish();
+          } else {
+            const back = [...stops].reverse().find((s) => cur > s + 0.01);
+            target.set(back ?? 1);
+          }
+          return;
+        }
+        // Drive the target only; the lock release is gated on the SPRING (t)
+        // below, so the journey never unmounts until the hero has VISIBLY
+        // finished composing (the spring lags the target during the scrub).
+        const next = clamp(target.get() + deltaY / SENS, 1, SEG.end);
+        target.set(next);
+      }
+    };
+
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      drive(e.deltaY);
+    };
+    let lastTouch: number | null = null;
+    const onTouchStart = (e: TouchEvent) => {
+      lastTouch = e.touches[0].clientY;
+    };
+    const onTouchMove = (e: TouchEvent) => {
+      if (lastTouch == null) return;
+      e.preventDefault();
+      const y = e.touches[0].clientY;
+      drive(lastTouch - y);
+      lastTouch = y;
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (["ArrowDown", "PageDown", " ", "Spacebar"].includes(e.key)) {
+        e.preventDefault();
+        drive(reduce ? 9999 : 140);
+      } else if (["ArrowUp", "PageUp"].includes(e.key)) {
+        e.preventDefault();
+        drive(reduce ? -9999 : -140);
+      }
+    };
+
+    window.addEventListener("wheel", onWheel, { passive: false });
+    window.addEventListener("touchstart", onTouchStart, { passive: false });
+    window.addEventListener("touchmove", onTouchMove, { passive: false });
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("wheel", onWheel);
+      window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchmove", onTouchMove);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [reduce, target]);
+
+  // ---- scroll-lock release, gated on the SPRING -----------------------------
+  // The hero composes off `t` (the spring), which lags the scrubbed target.
+  // Releasing on the target would unmount the journey mid-compose (portrait in,
+  // text not yet). Instead we watch the spring and only finish once it has
+  // passed the fully-composed-and-settled mark, so the whole hero (portrait +
+  // text) is on screen and at rest before normal page scroll takes over.
+  useEffect(() => {
+    if (reduce) return; // reduced motion releases via the checkpoint logic
+    const releaseAt = SEG.settle[0] + LEN.settle * HERO_COMPOSE.RELEASE;
+    const unsub = t.on("change", (v) => {
+      if (phaseRef.current === "handoff" && v >= releaseAt) finish();
+    });
+    return () => unsub();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reduce, t]);
+
+  // ---- freeze the page behind the journey ----------------------------------
+  useEffect(() => {
+    const html = document.documentElement;
+    const body = document.body;
+    const prevH = html.style.overflow;
+    const prevB = body.style.overflow;
+    window.scrollTo(0, 0);
+    html.style.overflow = "hidden";
+    body.style.overflow = "hidden";
+    return () => {
+      html.style.overflow = prevH;
+      body.style.overflow = prevB;
+    };
+  }, []);
+
+  // ---- choices --------------------------------------------------------------
+  const answerQ1Know = () => {
+    if (phaseRef.current !== "q1") return;
+    setPhaseBoth("q2");
+  };
+
+  const answerQ1Scrolling = () => {
+    if (phaseRef.current !== "q1") return;
+    setPhaseBoth("gag");
+    if (reduce) {
+      setGagStage("hold");
+      return;
+    }
+    // Brief screen-edge feint (~0.5s), then settle on the surprised robot.
+    // The beat then WAITS: nothing auto-advances until the visitor clicks
+    // the continue button.
+    setGagStage("jolt");
+    later(500, () => setGagStage("hold"));
+  };
+
+  const continueFromGag = () => {
+    if (phaseRef.current !== "gag") return;
+    setGagStage(null);
+    setPhaseBoth("q2");
+  };
+
+  const answerQ2 = (key: Q2Key) => {
+    if (phaseRef.current !== "q2") return;
+    setHandoffKey(key);
+    setPhaseBoth("handoff"); // releases the scroll lock; worlds await
+  };
+
+  // ---- derived visuals -------------------------------------------------------
+  const coldOpacity = useTransform(t, [0, 0.4], [1, 0]);
+  const coldY = useTransform(t, [0, 0.4], [0, -20]);
+  const phase1Opacity = useTransform(t, [1, 1.28], [1, 0]);
+  const phase1Y = useTransform(t, [1, 1.28], [0, -48]);
+  const scrollCueOpacity = useTransform(t, [0, 0.12], [1, 0]);
+  const keepGoingFade = useTransform(t, [1.3, 1.55], [1, 0]);
+
+  const pose = POSE_BY_PHASE[phase];
+  const jolting = gagStage === "jolt";
+
+  return (
+    <div className="fixed inset-0 z-[60] overflow-hidden bg-oatmeal">
+      {/* Eject-gag jolt wraps the whole stage: edges pull in, warm dim, snap back */}
+      <motion.div
+        animate={
+          jolting
+            ? { scale: 0.9, borderRadius: 32 }
+            : { scale: 1, borderRadius: 0 }
+        }
+        transition={{ duration: reduce ? 0 : 0.45, ease: [0.22, 1, 0.36, 1] }}
+        className="absolute inset-0 overflow-hidden bg-oatmeal"
+      >
+        {/* PHASE 2: the three worlds (travel-only), behind phase 1 */}
+        {/* Three symmetrical teaser wormholes, each BEFORE its world (the
+            world's own fragments fly past, then the world resolves over the
+            tunnel's tail). Tunnels render under the worlds. After Build, the
+            settle window is a calm fragment-free fade into the summit. */}
+        {!reduce && (
+          <>
+            <Tunnel t={t} window={SEG.tunnelA} debris={DEBRIS_A} />
+            <Tunnel t={t} window={SEG.tunnelB} debris={DEBRIS_B} />
+            <Tunnel t={t} window={SEG.tunnelC} debris={DEBRIS_C} calm />
+          </>
+        )}
+        <WorldLayer t={t} window={SEG.spark} {...WORLDS[0]} />
+        <WorldLayer t={t} window={SEG.surge} {...WORLDS[1]} />
+        <WorldLayer t={t} window={SEG.build} recedeInto={SEG.settle} {...WORLDS[2]} />
+        {/* The arrival: the summit composes under the visitor's scroll and
+            locks fully formed; finish() then swaps to the real (identical,
+            at-rest) summit beneath. Calm: no tunnel, no debris. */}
+        {!reduce && <HeroArrival t={t} window={SEG.settle} />}
+
+        {/* PHASE 1: robot host + card on plain oatmeal */}
+        <motion.div
+          style={{
+            opacity: phase1Opacity,
+            y: phase1Y,
+            pointerEvents: phase === "handoff" || phase === "done" ? "none" : "auto",
+          }}
+          className="absolute inset-0 flex items-center justify-center px-6"
+        >
+          {/* The whole composition scales down (never up) on short viewports,
+              robot and card together so the perch stays flush. The small y
+              nudge optically centers it against the skip button's top weight. */}
+          <motion.div
+            ref={compRef}
+            style={{ scale: fit, y: -10 }}
+            className="flex w-full max-w-xl flex-col items-center"
+          >
+            {/* The robot host: perched on the card's top edge, scooting to a
+                clearly different spot each beat (slides, never teleports).
+                Out of the card's content flow: it overlaps the edge by a fixed
+                fraction of its own size, and per-pose BOT_ALIGN transforms
+                seat every pose's feet flush on the edge, no gap. The handoff
+                beat scales up slightly (origin at the feet) so the robot reads
+                consistently sized against its much shorter card. */}
+            <motion.div
+              ref={botRef}
+              initial={false}
+              animate={{
+                x: shiftBudget * PERCH_BY_PHASE[phase],
+                scale: phase === "handoff" ? 1.14 : 1,
+              }}
+              transition={{ duration: reduce ? 0 : 0.65, ease: [0.22, 1, 0.36, 1] }}
+              style={{ transformOrigin: "50% 100%" }}
+              className="pointer-events-none relative z-10 mb-[calc(clamp(190px,28vw,300px)*-0.13)] h-[clamp(190px,28vw,300px)] w-[clamp(190px,28vw,300px)]"
+            >
+              {(Object.keys(BOT) as Array<keyof typeof BOT>).map((k) => (
+                <motion.img
+                  key={k}
+                  src={BOT[k]}
+                  alt={k === pose ? "The robot host" : ""}
+                  initial={false}
+                  animate={{ opacity: pose === k ? 1 : 0 }}
+                  transition={{ duration: reduce ? 0 : 0.35 }}
+                  style={{ x: `${BOT_ALIGN[k].x}%`, y: `${BOT_ALIGN[k].y}%` }}
+                  className="absolute inset-0 h-full w-full object-contain"
+                  draggable={false}
+                  loading="eager"
+                />
+              ))}
+            </motion.div>
+
+            {/* The card the robot sits on, through every phase-1 beat
+                (cold open included, so the robot is always anchored).
+                Symmetric padding + flex centering: the text sits centered in
+                the card regardless of the robot overlapping the top edge. */}
+            <motion.div
+              ref={cardRef}
+              initial={{ opacity: 0, y: reduce ? 0 : 24 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: reduce ? 0 : 0.6, ease: [0.22, 1, 0.36, 1] }}
+              className="flex min-h-[300px] w-full items-center justify-center rounded-3xl border border-brown/15 bg-tan/15 px-7 py-9 shadow-lift sm:min-h-[340px] sm:px-10 sm:py-10"
+            >
+              <div className="w-full">
+              {phase === "cold" && (
+                <motion.div style={{ opacity: coldOpacity, y: coldY }} className="text-center">
+                  <div className="space-y-2 sm:space-y-3">
+                    {COLD_OPEN_LINES.map((line, i) => (
+                      <motion.p
+                        key={line}
+                        initial={{ opacity: 0, y: reduce ? 0 : 18 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{
+                          duration: reduce ? 0 : 0.8,
+                          delay: reduce ? 0 : 0.5 + i * 0.7,
+                          ease: [0.22, 1, 0.36, 1],
+                        }}
+                        className="font-display text-[clamp(1.8rem,4.4vw,3.1rem)] font-medium leading-[1.08] text-ink"
+                      >
+                        {line}
+                      </motion.p>
+                    ))}
+                  </div>
+                </motion.div>
+              )}
+
+              {phase === "q1" && (
+                <CardContent reduce={reduce} prompt={Q1.prompt}>
+                  <ChoiceButton onClick={answerQ1Know}>{Q1.options.know}</ChoiceButton>
+                  <ChoiceButton onClick={answerQ1Scrolling}>{Q1.options.scrolling}</ChoiceButton>
+                </CardContent>
+              )}
+
+              {/* Eject gag: the line STAYS with the knowing robot until the
+                  visitor clicks continue; nothing auto-advances */}
+              {phase === "gag" && gagStage === "jolt" && (
+                <CardContent reduce={reduce} prompt={Q1.prompt}>
+                  <ChoiceButton disabled>{Q1.options.know}</ChoiceButton>
+                  <ChoiceButton disabled>{Q1.options.scrolling}</ChoiceButton>
+                </CardContent>
+              )}
+              {phase === "gag" && gagStage === "hold" && (
+                <motion.div
+                  initial={{ opacity: 0, y: reduce ? 0 : 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: reduce ? 0 : 0.5 }}
+                >
+                  <p className="text-center font-display text-[clamp(1.4rem,2.8vw,2rem)] font-medium italic leading-[1.2] text-balance text-ink">
+                    {Q1.gagLine}
+                  </p>
+                  <div className="mt-7">
+                    <ChoiceButton onClick={continueFromGag}>{Q1.gagButton}</ChoiceButton>
+                  </div>
+                </motion.div>
+              )}
+
+              {phase === "q2" && (
+                <CardContent reduce={reduce} prompt={Q2.prompt}>
+                  {(Object.keys(Q2.options) as Q2Key[]).map((k) => (
+                    <ChoiceButton key={k} onClick={() => answerQ2(k)}>
+                      {Q2.options[k]}
+                    </ChoiceButton>
+                  ))}
+                </CardContent>
+              )}
+
+                {phase === "handoff" && (
+                  <CardLine reduce={reduce}>{Q2.handoff[handoffKey]}</CardLine>
+                )}
+              </div>
+            </motion.div>
+
+            {/* Desktop scroll cue: in the composition flow, clearly separated
+                below the card so it can never collide with it. Mobile keeps
+                the bottom-anchored cue. */}
+            <motion.div
+              style={{ opacity: scrollCueOpacity }}
+              className="pointer-events-none mt-10 hidden flex-col items-center gap-2 text-ink/65 sm:flex"
+            >
+              <span className="text-[13px] font-semibold uppercase tracking-[0.24em]">
+                Scroll
+              </span>
+              <motion.span
+                animate={reduce ? undefined : { y: [0, 6, 0] }}
+                transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
+                className="text-xl"
+              >
+                &darr;
+              </motion.span>
+            </motion.div>
+          </motion.div>
+        </motion.div>
+
+        {/* Warm dim for the eject gag (brown tint, never dark) */}
+        <motion.div
+          initial={false}
+          animate={{ opacity: jolting ? 0.16 : 0 }}
+          transition={{ duration: reduce ? 0 : 0.4 }}
+          className="pointer-events-none absolute inset-0 bg-brown"
+        />
+      </motion.div>
+
+      {/* Scroll cue at the cold open (mobile only; desktop uses the in-flow
+          cue below the card) */}
+      <motion.div
+        style={{ opacity: scrollCueOpacity }}
+        className="pointer-events-none absolute inset-x-0 bottom-8 flex flex-col items-center gap-2 text-ink/55 sm:hidden"
+      >
+        <span className="text-xs font-medium uppercase tracking-[0.22em]">Scroll</span>
+        <motion.span
+          animate={reduce ? undefined : { y: [0, 6, 0] }}
+          transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
+          className="text-lg"
+        >
+          &darr;
+        </motion.span>
+      </motion.div>
+
+      {/* Keep-going cue once the questions release into the worlds */}
+      {phase === "handoff" && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: reduce ? 0 : 0.5, delay: reduce ? 0 : 0.4 }}
+          className="pointer-events-none absolute inset-x-0 bottom-8 flex justify-center"
+        >
+          <motion.div style={{ opacity: keepGoingFade }} className="flex flex-col items-center gap-2 text-ink/55">
+            <span className="text-xs font-medium uppercase tracking-[0.22em]">Keep going</span>
+            <motion.span
+              animate={reduce ? undefined : { y: [0, 6, 0] }}
+              transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
+              className="text-lg"
+            >
+              &darr;
+            </motion.span>
+          </motion.div>
+        </motion.div>
+      )}
+
+      {/* Persistent skip intro */}
+      <button
+        onClick={finish}
+        className="group absolute right-5 top-5 z-[70] rounded-full border border-brown/25 bg-oatmeal/70 px-4 py-2 text-xs font-medium uppercase tracking-[0.16em] text-ink/70 backdrop-blur transition-colors duration-300 hover:border-sage hover:text-ink sm:right-8 sm:top-8"
+      >
+        Skip intro
+        <span className="ml-2 inline-block transition-transform duration-300 group-hover:translate-x-0.5">
+          &rarr;
+        </span>
+      </button>
+    </div>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+
+/** One world scene occupying travel segment [seg, seg+1], with its narration. */
+function WorldLayer({
+  t,
+  window: [a, b],
+  src,
+  alt,
+  line,
+  objectPosition,
+  objectPositionMobile,
+  recedeInto,
+}: {
+  t: MotionValue<number>;
+  window: [number, number];
+  src: string;
+  alt: string;
+  line: string;
+  objectPosition: string;
+  objectPositionMobile: string;
+  /** If set (the arrival window), the world dissolves gently INTO it:
+      longer fade plus a slight scale-back instead of a hard exit. */
+  recedeInto?: [number, number];
+}) {
+  const L = b - a;
+  // Fade-in starts strictly after the window begins so no world art ever
+  // shows behind the phase-1 questions; it overlaps the tail of the previous
+  // tunnel slightly, reading as "emerging from the passage."
+  const inW: [number, number] = [a + 0.06 * L, a + 0.4 * L];
+  const outW: [number, number] = recedeInto
+    ? [recedeInto[0], recedeInto[0] + 0.45 * (recedeInto[1] - recedeInto[0])]
+    : [b - 0.12 * L, b + 0.1 * L];
+
+  const opacity = useTransform(t, [inW[0], inW[1], outW[0], outW[1]], [0, 1, 1, 0]);
+  const scale = useTransform(
+    t,
+    recedeInto ? [inW[0], outW[0], outW[1]] : [inW[0], b],
+    recedeInto ? [1.08, 1, 0.955] : [1.08, 1]
+  );
+  const lineOpacity = useTransform(
+    t,
+    [a + 0.22 * L, a + 0.42 * L, a + 0.72 * L, a + 0.92 * L],
+    [0, 1, 1, 0]
+  );
+  const lineY = useTransform(t, [a + 0.22 * L, a + 0.42 * L], [24, 0]);
+
+  // Narrow portrait screens see only a slim slice of the landscape scene;
+  // reframe that slice on the character's face.
+  const narrow = useNarrowViewport();
+
+  return (
+    <div className="absolute inset-0">
+      <motion.img
+        src={src}
+        alt={alt}
+        style={{ opacity, scale, objectPosition: narrow ? objectPositionMobile : objectPosition }}
+        className="absolute inset-0 h-full w-full object-cover will-change-transform"
+        draggable={false}
+        loading="eager"
+      />
+      {/* Warm light scrim so the narration stays legible (stronger on mobile,
+          where the art sits closer behind the text) */}
+      <motion.div
+        style={{ opacity }}
+        className="pointer-events-none absolute inset-0 bg-gradient-to-r from-oatmeal/95 via-oatmeal/70 to-transparent sm:via-oatmeal/45"
+      />
+      <div className="absolute inset-y-0 left-0 flex w-full items-center px-6 sm:w-[55%] sm:px-12 lg:w-[44%] lg:px-16">
+        <motion.p
+          style={{ opacity: lineOpacity, y: lineY }}
+          className="max-w-md font-display text-[clamp(1.8rem,3.6vw,3rem)] font-medium leading-[1.12] text-balance text-ink"
+        >
+          {line}
+        </motion.p>
+      </div>
+    </div>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* TUNNELS: a visible warm wormhole (depth vignette + radial streaks + dust)  */
+/* with the departing world's debris riding the same outward rush. And the    */
+/* (Build -> summit is a calm fragment-free fade via the settle window.)      */
+/* All scroll-driven, GPU transforms only.                                    */
+/* -------------------------------------------------------------------------- */
+
+/** True below the sm breakpoint (shared by tunnels + world framing). */
+function useNarrowViewport() {
+  const [narrow, setNarrow] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 639px)");
+    const apply = () => setNarrow(mq.matches);
+    apply();
+    mq.addEventListener("change", apply);
+    return () => mq.removeEventListener("change", apply);
+  }, []);
+  return narrow;
+}
+
+/** Deterministic pseudo-random in [0, 1) from an index (stable renders). */
+const prand = (i: number, salt = 1) => {
+  const v = Math.sin(i * 127.1 + salt * 311.7) * 43758.5453;
+  return v - Math.floor(v);
+};
+
+type DebrisCfg = {
+  src: string;
+  start: number; // fraction of the tunnel window where the pass begins
+  angle: number;
+  tilt: number;
+  drift: number;
+  mobile: boolean;
+  /** Optional per-pass overrides (e.g. the readable whatsapp pass): */
+  lenMul?: number; // deliberate small nudge to the PACE-derived span (default 1)
+  size?: string; // css width, default "min(44vw,360px)"
+  sizeNarrow?: string; // mobile-only width override (titles must stay legible)
+  radiusTo?: number; // vw the pass travels off-center, default TUNNEL_FEEL.RADIUS.to
+  scaleTo?: number; // end scale, default TUNNEL_FEEL.SCALE.to
+};
+
+function Tunnel({
+  t,
+  window: win,
+  debris,
+  calm = false,
+}: {
+  t: MotionValue<number>;
+  window: [number, number];
+  debris: DebrisCfg[];
+  /** calm: the environment eases off toward the end (deceleration into order) */
+  calm?: boolean;
+}) {
+  const narrow = useNarrowViewport();
+  const [w0, w1] = win;
+  const L = w1 - w0;
+
+  // Tunnel environment opacity: in fast, out toward the end (earlier and
+  // softer when calming into the next world).
+  const envKeys = [w0, w0 + 0.15 * L, w1 - (calm ? 0.38 : 0.2) * L, w1 - 0.02 * L];
+  const vignette = useTransform(t, envKeys, [
+    0,
+    TUNNEL_FEEL.VIGNETTE_MAX,
+    TUNNEL_FEEL.VIGNETTE_MAX * (calm ? 0.45 : 0.9),
+    0,
+  ]);
+  const streaks = useTransform(t, envKeys, [
+    0,
+    TUNNEL_FEEL.STREAK_MAX,
+    TUNNEL_FEEL.STREAK_MAX * (calm ? 0.35 : 0.85),
+    0,
+  ]);
+
+  const streakCount = narrow ? 6 : TUNNEL_FEEL.STREAKS;
+  const particleCount = narrow ? 7 : TUNNEL_FEEL.PARTICLES;
+
+  return (
+    <div className="pointer-events-none absolute inset-0 overflow-hidden">
+      {/* Depth vignette: light center ahead, warm deep edges */}
+      <motion.div
+        style={{
+          opacity: vignette,
+          background:
+            "radial-gradient(circle at 50% 50%, rgba(237,230,217,0) 0%, rgba(237,230,217,0.25) 22%, rgba(201,168,138,0.55) 58%, rgba(138,111,92,0.62) 100%)",
+        }}
+        className="absolute inset-0"
+      />
+
+      {/* Radial motion streaks, sliding outward as you travel */}
+      <motion.div style={{ opacity: streaks }} className="absolute inset-0">
+        {Array.from({ length: streakCount }, (_, i) => (
+          <Streak key={i} t={t} w0={w0} L={L} index={i} count={streakCount} />
+        ))}
+      </motion.div>
+
+      {/* Particle dust drifting outward past the viewer */}
+      {Array.from({ length: particleCount }, (_, i) => (
+        <TunnelParticle key={i} t={t} w0={w0} L={L} index={i} calm={calm} />
+      ))}
+
+      {/* Debris of the departing world, caught in the same rush */}
+      {debris
+        .filter((d) => !narrow || d.mobile)
+        .map((d) => (
+          <Debris key={d.src} t={t} w0={w0} L={L} cfg={d} narrow={narrow} />
+        ))}
+    </div>
+  );
+}
+
+/** One faint radial streak: a thin gradient line from near-center outward,
+    sliding further out as the visitor travels. */
+function Streak({
+  t,
+  w0,
+  L,
+  index,
+  count,
+}: {
+  t: MotionValue<number>;
+  w0: number;
+  L: number;
+  index: number;
+  count: number;
+}) {
+  const angle = (index / count) * 360 + prand(index, 3) * 24;
+  const off = 6 + prand(index, 5) * 14; // vmax: where the streak starts
+  const slide = 16 + prand(index, 7) * 22; // vmax: how far it slides outward
+  const sage = index % 3 === 0;
+  const x = useTransform(t, [w0, w0 + L], [`${off}vmax`, `${off + slide}vmax`]);
+
+  return (
+    <div
+      className="absolute left-1/2 top-1/2"
+      style={{ transform: `rotate(${angle}deg)` }}
+    >
+      <motion.div
+        style={{
+          x,
+          background: `linear-gradient(90deg, transparent 0%, ${
+            sage ? "rgba(124,154,146,0.7)" : "rgba(201,168,138,0.8)"
+          } 35%, transparent 95%)`,
+        }}
+        className="h-[2px] w-[46vmax] origin-left will-change-transform"
+      />
+    </div>
+  );
+}
+
+/** A soft dust particle making one outward pass through the tunnel. */
+function TunnelParticle({
+  t,
+  w0,
+  L,
+  index,
+  calm,
+}: {
+  t: MotionValue<number>;
+  w0: number;
+  L: number;
+  index: number;
+  calm: boolean;
+}) {
+  const ease = cubicBezier(...TUNNEL_FEEL.PASS_EASE);
+  // When calming, bias the dust toward the first 65% of the tunnel.
+  const start = prand(index, 11) * (calm ? 0.5 : 0.66);
+  const len = 0.3 + prand(index, 13) * 0.3;
+  const s = w0 + start * L;
+  const e = s + len * L;
+  const angle = prand(index, 17) * 360;
+  const ux = Math.cos((angle * Math.PI) / 180);
+  const uy = Math.sin((angle * Math.PI) / 180);
+  const size = 5 + prand(index, 19) * 9;
+  const color =
+    index % 3 === 0
+      ? "rgba(124,154,146,0.7)"
+      : index % 3 === 1
+        ? "rgba(201,168,138,0.8)"
+        : "rgba(138,111,92,0.55)";
+
+  const radius = useTransform(t, [s, e], [3, 64], { ease });
+  const x = useTransform(radius, (v) => `${(v * ux).toFixed(2)}vw`);
+  const y = useTransform(radius, (v) => `${(v * uy).toFixed(2)}vh`);
+  const scale = useTransform(t, [s, e], [0.5, 2.2], { ease });
+  const opacity = useTransform(t, [s, s + 0.15 * (e - s), e - 0.2 * (e - s), e], [0, 1, 1, 0]);
+
+  return (
+    <div className="absolute inset-0 flex items-center justify-center">
+      <motion.div
+        style={{ x, y, scale, opacity, width: size, height: size, background: color }}
+        className="rounded-full blur-[1px] will-change-transform"
+      />
+    </div>
+  );
+}
+
+/** One piece of debris making one pass: far (small, near center) -> past the
+    camera (large, off its edge, gone). Drifts a little as it floats by. */
+function Debris({
+  t,
+  w0,
+  L,
+  cfg,
+  narrow = false,
+}: {
+  t: MotionValue<number>;
+  w0: number;
+  L: number;
+  cfg: DebrisCfg;
+  narrow?: boolean;
+}) {
+  const ease = cubicBezier(...TUNNEL_FEEL.PASS_EASE);
+  const scaleTo = cfg.scaleTo ?? TUNNEL_FEEL.SCALE.to;
+  // Span is DERIVED from the loom range and the global PACE, so every fragment
+  // grows at the same perceived rate regardless of its end scale or tunnel.
+  const span = ((scaleTo - TUNNEL_FEEL.SCALE.from) / TUNNEL_FEEL.PACE) * (cfg.lenMul ?? 1);
+  const s = w0 + cfg.start * L;
+  const e = s + span;
+  const rad = (cfg.angle * Math.PI) / 180;
+  const ux = Math.cos(rad);
+  const uy = Math.sin(rad);
+
+  const radius = useTransform(
+    t,
+    [s, e],
+    [TUNNEL_FEEL.RADIUS.from, cfg.radiusTo ?? TUNNEL_FEEL.RADIUS.to],
+    { ease }
+  );
+  const x = useTransform(radius, (v) => `${(v * ux).toFixed(2)}vw`);
+  const y = useTransform(radius, (v) => `${(v * uy).toFixed(2)}vh`);
+  const scale = useTransform(t, [s, e], [TUNNEL_FEEL.SCALE.from, scaleTo], { ease });
+  const rotate = useTransform(t, [s, e], [cfg.tilt, cfg.tilt + cfg.drift]);
+  const opacity = useTransform(
+    t,
+    [s, s + span * TUNNEL_FEEL.FADE_IN, s + span * TUNNEL_FEEL.FADE_OUT, e],
+    [0, 1, 1, 0]
+  );
+
+  // Levitation: gentle buoyancy on an inner layer, desynced per fragment so
+  // debris floats independently, layered over the scroll-driven travel above.
+  const phase = prand(cfg.angle, 23);
+
+  return (
+    <div className="absolute inset-0 flex items-center justify-center">
+      <motion.div style={{ x, y, scale, rotate, opacity }} className="will-change-transform">
+        <motion.img
+          src={cfg.src}
+          alt=""
+          animate={{
+            x: [-LEVITATE.X, LEVITATE.X],
+            y: [-LEVITATE.Y, LEVITATE.Y],
+            rotate: [-LEVITATE.ROT, LEVITATE.ROT],
+          }}
+          transition={{
+            duration: LEVITATE.PERIOD * (0.85 + phase * 0.5),
+            repeat: Infinity,
+            repeatType: "mirror",
+            ease: "easeInOut",
+            delay: -phase * LEVITATE.PERIOD * 2,
+          }}
+          style={{ width: (narrow && cfg.sizeNarrow) || cfg.size || "min(44vw, 360px)" }}
+          className="will-change-transform"
+          draggable={false}
+          loading="eager"
+        />
+      </motion.div>
+    </div>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+
+function CardContent({
+  prompt,
+  children,
+  reduce,
+}: {
+  prompt: string;
+  children: React.ReactNode;
+  reduce: boolean | null;
+}) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: reduce ? 0 : 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: reduce ? 0 : 0.5, ease: [0.22, 1, 0.36, 1] }}
+    >
+      <p className="text-center font-display text-[clamp(1.5rem,3vw,2.2rem)] font-medium leading-[1.15] text-balance text-ink">
+        {prompt}
+      </p>
+      <div className="mt-7 flex flex-col gap-3">{children}</div>
+    </motion.div>
+  );
+}
+
+function CardLine({ children, reduce }: { children: React.ReactNode; reduce: boolean | null }) {
+  return (
+    <motion.p
+      initial={{ opacity: 0, y: reduce ? 0 : 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: reduce ? 0 : 0.5 }}
+      className="text-center font-display text-[clamp(1.4rem,2.8vw,2rem)] font-medium italic leading-[1.2] text-balance text-ink"
+    >
+      {children}
+    </motion.p>
+  );
+}
+
+function ChoiceButton({
+  children,
+  onClick,
+  disabled,
+}: {
+  children: React.ReactNode;
+  onClick?: () => void;
+  disabled?: boolean;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      disabled={disabled}
+      className="group w-full rounded-2xl border border-brown/20 bg-oatmeal/70 px-6 py-4 text-left text-base font-medium text-ink backdrop-blur transition-[border-color,background-color,transform] duration-300 hover:border-sage hover:bg-oatmeal hover:shadow-sage focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal disabled:cursor-default sm:text-lg"
+    >
+      <span className="inline-flex items-center gap-3">
+        <span className="text-teal transition-transform duration-300 group-hover:translate-x-1">
+          &rarr;
+        </span>
+        {children}
+      </span>
+    </button>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* HERO ARRIVAL: the summit composes under the visitor's SCROLL (no timers,   */
+/* no cutscene). Mirrors the real Summit's resting layout class-for-class so  */
+/* the unmount swap at finish() is seamless. Compose timing knobs below.      */
+/* -------------------------------------------------------------------------- */
+
+/** The arrival maps the journey spring onto the shared <HeroStage>'s compose
+    progress. `compose` is the fraction-of-settle-window over which the hero
+    assembles (fully formed by compose[1]); the scroll-lock then holds until
+    the spring reaches `RELEASE` (a settle beat after), then releases. Both
+    are knobs; the lock listener reads RELEASE. */
+const HERO_COMPOSE = {
+  compose: [0.16, 0.9] as [number, number],
+  RELEASE: 0.97,
+};
+
+function HeroArrival({ t, window: win }: { t: MotionValue<number>; window: [number, number] }) {
+  const [a, b] = win;
+  const L = b - a;
+  const reduce = useReducedMotion();
+
+  // Drive the shared hero's assembly from the journey spring. Depth parallax
+  // is held at 0 here (the "into" depth comes from the staged compose itself);
+  // the page-scroll "through" parallax is the resting Summit's job, so both
+  // sit at depth 0 at the handoff -> seamless.
+  const composeProgress = useTransform(
+    t,
+    [a + HERO_COMPOSE.compose[0] * L, a + HERO_COMPOSE.compose[1] * L],
+    [0, 1]
+  );
+  const depthZero = useMotionValue(0);
+
+  return (
+    // pointer-events-none: the hero is purely decorative (no links/buttons), and
+    // its z-10 text plane would otherwise sit invisibly over the question card
+    // during Q1/Q2 and swallow the option clicks. Let clicks pass through.
+    <div className="pointer-events-none absolute inset-0 flex items-center overflow-hidden paper-veil">
+      <HeroStage composeProgress={composeProgress} depth={depthZero} breath reduce={reduce} />
+    </div>
+  );
+}

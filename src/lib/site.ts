@@ -1,0 +1,52 @@
+// Central place for links + asset paths so copy/paths stay consistent.
+
+export const LINKS = {
+  email: "rafiq.inboxx@gmail.com",
+  emailHref: "mailto:rafiq.inboxx@gmail.com",
+  linkedin: "https://www.linkedin.com/in/syedrafiqahmed",
+  clarityCircuit: "https://claritycircuit.com/",
+  cv: "/assets/cv.pdf",
+  blueprintPdf: "/assets/blueprint.pdf",
+} as const;
+
+// Bump when character art is reprocessed, to bust the browser cache.
+const V = "?v=2";
+
+export const ASSETS = {
+  character: "/assets/character.png" + V,
+  hero: "/assets/character-hero.png" + V,
+  thinking: "/assets/character-thinking.png" + V,
+  guide: "/assets/character-guide.png" + V,
+  worldSpark: "/assets/world-spark.png",
+  worldSurge: "/assets/world-surge.png",
+  worldBuild: "/assets/world-build.png",
+  photo: "/assets/photo.png",
+} as const;
+
+export const WORK = [
+  {
+    slug: "diagnostic",
+    kicker: "01",
+    title: "The diagnostic",
+    teaser: "What 149 people revealed about how AI was really being used at work.",
+  },
+  {
+    slug: "blueprint",
+    kicker: "02",
+    title: "The Blueprint",
+    teaser: "A 54-page framework for using AI without losing judgment.",
+  },
+  {
+    slug: "campaigns",
+    kicker: "03",
+    title: "The campaigns",
+    teaser: "Reaching 7 crore people organically. Coordination under pressure.",
+  },
+] as const;
+
+export const OVERLAY_PATHS = [
+  "/work/diagnostic",
+  "/work/blueprint",
+  "/work/campaigns",
+  "/about",
+] as const;
