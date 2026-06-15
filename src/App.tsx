@@ -4,7 +4,8 @@ import { useScrollLock } from "./lib/useScrollLock";
 import Journey from "./journey/Journey";
 import Summit from "./components/Summit";
 import WhoIAm from "./components/WhoIAm";
-import WorkTeasers from "./components/WorkTeasers";
+import SelectedWork from "./components/SelectedWork";
+import CaseStudyStub, { CASE_STUDY_PATHS } from "./components/CaseStudyStub";
 import { Quirks, Thinking, Contact, Footer } from "./components/Sections";
 import Diagnostic from "./overlays/Diagnostic";
 import Blueprint from "./overlays/Blueprint";
@@ -32,8 +33,8 @@ function MainScroll() {
     <main>
       <Summit />
       <WhoIAm />
+      <SelectedWork />
       <Quirks />
-      <WorkTeasers />
       <Thinking />
       <Contact />
       <Footer />
@@ -53,6 +54,13 @@ export default function App() {
   // summit at rest, so the unmount swap is seamless.
   const [journeyDone, setJourneyDone] = useState(false);
   const showJourney = !journeyDone && location.pathname === "/";
+
+  // Selected Work tiles route to their OWN shareable case-study pages (stubs for
+  // now). These are standalone pages, not overlays: render the page alone, with
+  // no journey and no main scroll behind it.
+  if (CASE_STUDY_PATHS.includes(location.pathname)) {
+    return <CaseStudyStub />;
+  }
 
   return (
     <>
