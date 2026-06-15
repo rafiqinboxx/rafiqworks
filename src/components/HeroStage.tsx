@@ -25,13 +25,14 @@ const PARALLAX = { text: 10, portrait: 40, bg: 82 };
     image and a living presence. */
 const BREATH = { y: 6, rot: 0.5, period: 7.5 };
 
-/** Apparent hero-portrait warmth control (Change 3 diagnosis). The portrait is
-    rendered semi-transparent, so the warm oatmeal + tan/sage glow behind it
-    bleeds through and reads warmer/yellower than the (essentially identical)
-    source art — that bleed, NOT the file, is what differs from the fully-opaque
-    "Who I am" portrait. Raise toward 1 to cool it (less warm bleed) and match
-    "Who I am"; current values preserve the existing look. */
-const HERO_PORTRAIT_OPACITY = { mobile: 0.6, desktop: 0.92 };
+/** Apparent hero-portrait warmth control. The portrait was rendered
+    semi-transparent, so the warm oatmeal + tan/sage glow behind it bled through
+    and read warmer/yellower than the (essentially identical) source art — that
+    bleed, NOT the file, was the difference from the fully-opaque "Who I am"
+    portrait. Now set to 1 (fully opaque) so the hero matches "Who I am"'s truer,
+    cooler color; the soft edge-mask still melds it into the oatmeal. Lower
+    toward 0.6/0.92 to re-introduce warm bleed. */
+const HERO_PORTRAIT_OPACITY = { mobile: 1, desktop: 1 };
 
 function useNarrow() {
   const [narrow, setNarrow] = useState(false);
