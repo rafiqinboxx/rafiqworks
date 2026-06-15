@@ -71,3 +71,15 @@ do not pre-sort the reader into a bracket. Show vision through the caliber and c
 never by claiming it. Mystery through restraint (show strong work fully, narrate sparingly),
 never through thinness. Note: the live "Who I am" placeholder opens with "project manager" —
 replace that label at the real-copy pass while keeping the "turns unclear problems into systems that ship" energy.
+
+## Selected Work (Section 3) — locked structure
+Four tiles only, label-free, each framed as problem -> move -> result (no job titles):
+1. AI Usage Diagnostic — governance proof.
+2. Healthcare AI Blueprint — depth proof.
+3. I-PAC Campaigns — nation-scale proof. ONE tile only. Opens to a curated world (overview page + best campaigns across Tamil Nadu / West Bengal / Meghalaya), built in later sessions from source PDFs. Contain I-PAC's depth behind this one tile; never spread it across the main grid (its weight would crowd out the AI work).
+4. Clarity Circuit — independent end-to-end build proof. Frame as "built and ranked a product end to end, alone," NOT as a blog/content site.
+Depth model: each tile opens its own dedicated case-study page (separate route, shareable URL), not an in-page overlay. I-PAC is the one place we go three levels deep (tile -> overview -> per-state pages); everything else is two levels.
+Reserved for elsewhere (NOT Selected Work tiles):
+- Notion Press (team-building + Rs 1 crore revenue) -> Who I am / How I work narrative.
+- "What If?" newsletter (speculative thinking) -> Writing/Thinking section.
+Build order: build the Level 1 grid (four tiles) first this session; case-study pages come one per later session.
