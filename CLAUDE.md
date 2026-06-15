@@ -61,3 +61,13 @@ Serious operator tone (for AI governance / PM roles). Never reads as desperate-f
 
 ## Contact details (for the main site)
 Email rafiq.inboxx@gmail.com. LinkedIn linkedin.com/in/syedrafiqahmed. Clarity Circuit claritycircuit.com. No X/Twitter on the site.
+
+## Positioning (applies to ALL main-site copy)
+The site is about the person — name, work, judgment, vision — NOT a job title or designation.
+Do NOT use job titles or role labels anywhere in main-site copy (no "Project Manager",
+"Program Manager", "Campaign Manager", "AI specialist", etc.). Frame every piece of work as:
+a messy/undefined problem → the move made → the result. Let range across domains speak for itself;
+do not pre-sort the reader into a bracket. Show vision through the caliber and coherence of the work,
+never by claiming it. Mystery through restraint (show strong work fully, narrate sparingly),
+never through thinness. Note: the live "Who I am" placeholder opens with "project manager" —
+replace that label at the real-copy pass while keeping the "turns unclear problems into systems that ship" energy.
