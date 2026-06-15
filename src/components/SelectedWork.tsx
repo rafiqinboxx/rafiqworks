@@ -35,15 +35,19 @@ import Reveal from "./Reveal";
    ========================================================================== */
 
 /* ---- Tunable pacing / feel (all in one place, easy to adjust) ------------ */
-const STEP_VH = 46; // scroll length (vh) the pin spends per card; SHORT = brief pin
-const TAIL_VH = 34; // a settled beat after the last card lands, before release
+// THE pacing knob: scroll distance (in vh) allotted to EACH card transition.
+// Every transition gets exactly this much scroll, so 1->2, 2->3 and 3->4 are
+// identical in pace. Raise it to make the whole stack slower/more deliberate.
+const TRANSITION_VH = 58;
+const LEAD_VH = 12; // scroll holding the first card alone before stacking begins
+const END_HOLD_VH = 28; // settled beat on the final card before the pin releases
 const RISE_VH = 88; // how far BELOW (vh) an incoming card starts: large enough to be
 //                     fully off-screen, so it slides up as a SOLID object (no fade)
 const RECEDE_SCALE = 0.06; // how much a covered card shrinks back (subtle)
 const RECEDE_TILT = 5; // deg of gentle backward tilt on a covered card
 const RECEDE_LIFT = 30; // px a covered card lifts so its top peeks above the next
 // Gentle ease-in-out: slow in AND out, so each card decelerates to rest and the
-// next accelerates from rest. This is what makes the stack feel buttery, not snappy.
+// next accelerates from rest. Identical curve on every transition = consistent feel.
 const TRANSITION_EASE = cubicBezier(0.66, 0, 0.34, 1);
 const STACK_BREAKPOINT = "(max-width: 1023px)"; // below this we use the plain vertical list
 
@@ -97,7 +101,11 @@ const WORKS: Work[] = [
 ];
 
 const N = WORKS.length;
-const SECTION_VH = N * STEP_VH + TAIL_VH; // total scroll height of the pinned wrapper
+// Pinned scroll distance = lead + one equal transition per gap + final hold.
+const PIN_VH = LEAD_VH + (N - 1) * TRANSITION_VH + END_HOLD_VH;
+// The sticky element is one viewport (100vh) tall, so the wrapper must be that
+// much taller than the scroll distance we actually want to pin across.
+const SECTION_VH = PIN_VH + 100;
 
 /** True when we should fall back to the calm vertical list: small viewport OR
     reduced-motion. Keeps the pin strictly desktop + motion-ok. */
@@ -324,8 +332,15 @@ function PinnedCard({
     // Outer layer = the entry slide (vh, off-screen -> settled). Inner layer = the
     // recede (px lift + scale + tilt). Separate elements so the vh slide and the px
     // recede never fight over a single transform.
-    <div className="absolute inset-0 flex items-center justify-center" style={{ zIndex: i }}>
-      <motion.div style={{ y: riseY }} className="will-change-transform">
+    // pointer-events-none on the full-viewport wrapper is ESSENTIAL: otherwise the
+    // top card's wrapper (whose own card may be translated off-screen) covers the
+    // viewport and swallows clicks meant for the settled card. The card surface
+    // re-enables pointer events, so only the actual card is clickable.
+    <div
+      className="pointer-events-none absolute inset-0 flex items-center justify-center"
+      style={{ zIndex: i }}
+    >
+      <motion.div style={{ y: riseY }} className="pointer-events-auto will-change-transform">
         <motion.div
           style={{ y: lift, scale, rotateX }}
           className="will-change-transform [transform-style:preserve-3d]"
@@ -343,18 +358,18 @@ function WorkStackPinned() {
 
   // Carve the pin progress into per-card windows. Card 0 starts settled; each
   // later card rises during its window while the card beneath it recedes over
-  // that SAME window. A short lead lets card 0 read alone; the tail is the final
-  // settled beat before release.
+  // that SAME window. Windows are sized directly from the vh budget, so EVERY
+  // transition spans exactly TRANSITION_VH of scroll (identical pace), with a
+  // lead beat before the first and a settled hold after the last.
   const windows = useMemo<Windows>(() => {
-    const lead = 0.04;
-    const tail = TAIL_VH / SECTION_VH;
-    const seg = (1 - lead - tail) / (N - 1);
+    const leadF = LEAD_VH / PIN_VH;
+    const transF = TRANSITION_VH / PIN_VH; // equal fraction per transition
     return {
       entry: WORKS.map((_, i) =>
-        i === 0 ? null : ([lead + (i - 1) * seg, lead + i * seg] as [number, number])
+        i === 0 ? null : ([leadF + (i - 1) * transF, leadF + i * transF] as [number, number])
       ),
       recede: WORKS.map((_, i) =>
-        i === N - 1 ? null : ([lead + i * seg, lead + (i + 1) * seg] as [number, number])
+        i === N - 1 ? null : ([leadF + i * transF, leadF + (i + 1) * transF] as [number, number])
       ),
     };
   }, []);
