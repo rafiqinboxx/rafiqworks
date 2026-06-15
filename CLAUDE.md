@@ -1,0 +1,63 @@
+# Rafiq Portfolio — Project Memory (Claude Code reads this first, every session)
+
+## How to use this file
+This is the source of truth for the project. Follow these rules and constraints in every session.
+Update the "Section status" block whenever a section is finished. If anything here conflicts with a chat instruction, ask before proceeding.
+
+## What this is
+Premium, illustrated personal portfolio (Vite + React + TypeScript + Tailwind + Framer Motion).
+Opens with a scroll-driven cinematic intro/journey, then resolves into a calm main site.
+Guiding idea: "The intro is the experience; the main site is the proof."
+
+## FROZEN — never touch
+The entire intro / entrance sequence is FINISHED, APPROVED, and OFF-LIMITS:
+cold open, both questions (Q1 with the "Nobody lands here by mistake" gag; Q2),
+all three wormhole tunnels (Spark/Surge/Build) with fragments + levitation,
+and the scroll-composed hero arrival including its breath/levitation effect.
+Do NOT refactor, restyle, or "improve" any intro/journey/tunnel/hero-composition code,
+shared scroll controllers, or global animation utilities in ways that change intro behavior.
+If a task seems to require touching frozen code, STOP and flag it first.
+
+## Brand constraints (apply everywhere)
+- Palette (warm, NEVER dark): oatmeal #EDE6D9 (base), terracotta-tan #C9A88A,
+  soft brown #8A6F5C, sage/teal #7C9A92 and #5E8B86, text-brown #3A2E26.
+- Fonts: Cormorant Garamond (display serif), Inter (body).
+- NO em-dashes in any copy, anywhere.
+- Never name the current employer — say "a healthcare company".
+- GPU-friendly transforms only, 60fps, honor prefers-reduced-motion, test mobile at 375px.
+
+## Main-site philosophy
+Mostly calm and content-first. Exactly TWO sanctioned "wow" moments (Hero, Selected Work).
+Filter for every animation: "does this build understanding/trust, or just look cool?"
+Cut anything merely cool except the two sanctioned wows.
+2.5D scroll choreography (parallax/reveals with flat illustrations), NOT full 3D.
+
+## Build method
+Section by section. Never mega-prompts (they cause drift).
+Every session: build one section → commit → /clear → next section.
+Commit after each working section so there's always a recovery point.
+Every main-site prompt opens with a scope lock protecting the frozen intro.
+
+## Section status
+1. Hero/Summit — DONE (WOW #1). Headline locked to 3-line wrap; portrait grounded on bottom edge.
+2. Who I am — DONE. Calm, first-person voice-flip; character-about.png grounded on bottom edge, text opposite.
+3. Selected Work — NOT BUILT (WOW #2). Real artifacts framed as problems solved, not tech used. Flexible container, 4-10 items. Each card opens an overlay with real locked copy. Candidate items: AI Usage Diagnostic, Healthcare AI Orchestration Blueprint, I-PAC Campaigns, Clarity Circuit. Final count + list TBD before build.
+4. How I work — NOT BUILT. Calm. "Research-driven execution" thesis.
+5. Kind words — NOT BUILT. Calm. Real named quotes/outcomes only, no fabrication.
+6. Writing/thinking — NOT BUILT. Light. Links to LinkedIn + Clarity Circuit (claritycircuit.com). No X/Twitter link.
+7. Contact — NOT BUILT. Calm close. "Got a problem worth solving?" callback to intro Q2. Likely home for the robot cameo (bookends the bot's opening wave; reveal that "the host you met is my assistant").
+
+## Key assets
+- character-hero.png — hero portrait (frozen hero). Slight warm tint vs character-about; deferred polish item, do not chase further in code.
+- character-about.png — locked About portrait, waist-up, true-cool color.
+- Robot cameo illustration — TO CREATE (me + the bot together; placement Contact close or Who I am).
+- Mascot/world/fragment assets all belong to the frozen intro.
+
+## Voice / positioning
+First person on the main site. Research-driven execution. ~8 years: persuasion → scale → AI.
+~70% AI adoption/governance, with room for broader program/project management.
+NOT a narrow AI-only specialist, NOT a dev portfolio, NOT an influencer page.
+Serious operator tone (for AI governance / PM roles). Never reads as desperate-for-hire.
+
+## Contact details (for the main site)
+Email rafiq.inboxx@gmail.com. LinkedIn linkedin.com/in/syedrafiqahmed. Clarity Circuit claritycircuit.com. No X/Twitter on the site.
