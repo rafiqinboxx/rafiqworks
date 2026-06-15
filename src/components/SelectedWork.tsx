@@ -40,7 +40,12 @@ import Reveal from "./Reveal";
 // identical in pace. Raise it to make the whole stack slower/more deliberate.
 const TRANSITION_VH = 58;
 const LEAD_VH = 12; // scroll holding the first card alone before stacking begins
-const END_HOLD_VH = 28; // settled beat on the final card before the pin releases
+// Settle-before-release buffer: scroll distance the final card sits FULLY settled
+// and static before the pin releases. Kept generous and SEPARATE from the per-card
+// transition budget, so (a) it never eats into the last transition's share (all
+// four stay identical in pace) and (b) the sticky->static release happens well
+// after card 4 has stopped moving, so the two never overlap or jitter.
+const END_HOLD_VH = 48;
 const RISE_VH = 88; // how far BELOW (vh) an incoming card starts: large enough to be
 //                     fully off-screen, so it slides up as a SOLID object (no fade)
 const RECEDE_SCALE = 0.06; // how much a covered card shrinks back (subtle)
