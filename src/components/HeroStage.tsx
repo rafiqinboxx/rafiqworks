@@ -25,6 +25,14 @@ const PARALLAX = { text: 10, portrait: 40, bg: 82 };
     image and a living presence. */
 const BREATH = { y: 6, rot: 0.5, period: 7.5 };
 
+/** Apparent hero-portrait warmth control (Change 3 diagnosis). The portrait is
+    rendered semi-transparent, so the warm oatmeal + tan/sage glow behind it
+    bleeds through and reads warmer/yellower than the (essentially identical)
+    source art — that bleed, NOT the file, is what differs from the fully-opaque
+    "Who I am" portrait. Raise toward 1 to cool it (less warm bleed) and match
+    "Who I am"; current values preserve the existing look. */
+const HERO_PORTRAIT_OPACITY = { mobile: 0.6, desktop: 0.92 };
+
 function useNarrow() {
   const [narrow, setNarrow] = useState(false);
   useEffect(() => {
@@ -105,8 +113,9 @@ export default function HeroStage({
             alt=""
             animate={doBreath ? { y: [-BREATH.y, BREATH.y], rotate: [-BREATH.rot, BREATH.rot] } : undefined}
             transition={{ duration: BREATH.period, repeat: Infinity, repeatType: "mirror", ease: "easeInOut" }}
-            className="h-full w-auto object-contain object-bottom opacity-[0.6] drop-shadow-[0_40px_70px_rgba(58,46,38,0.18)] will-change-transform sm:opacity-[0.92]"
+            className="h-full w-auto object-contain object-bottom drop-shadow-[0_40px_70px_rgba(58,46,38,0.18)] will-change-transform"
             style={{
+              opacity: narrow ? HERO_PORTRAIT_OPACITY.mobile : HERO_PORTRAIT_OPACITY.desktop,
               WebkitMaskImage:
                 "radial-gradient(120% 115% at 58% 32%, #000 42%, transparent 86%)",
               maskImage: "radial-gradient(120% 115% at 58% 32%, #000 42%, transparent 86%)",
@@ -122,7 +131,7 @@ export default function HeroStage({
         style={{ y: textParY }}
         className="relative z-10 mx-auto w-full max-w-7xl px-6 sm:px-10"
       >
-        <div className="mx-auto max-w-[34rem] text-center sm:mx-0 sm:max-w-[40rem] sm:text-left lg:max-w-[52rem]">
+        <div className="mx-auto max-w-[34rem] text-center sm:mx-0 sm:max-w-[44rem] sm:text-left lg:max-w-[52rem]">
           <motion.p
             style={{ opacity: kickerOpacity, y: kickerY }}
             className="mb-5 text-xs font-semibold uppercase tracking-[0.32em] text-teal sm:mb-7 sm:text-sm"
@@ -134,7 +143,7 @@ export default function HeroStage({
             <span className="block overflow-hidden pb-[0.08em]">
               <motion.span
                 style={{ y: l1Y, opacity: l1O }}
-                className="block text-[clamp(2.5rem,6.4vw,5.6rem)]"
+                className="block text-[clamp(2.5rem,6.4vw,5.1rem)]"
               >
                 Vision without execution
               </motion.span>
@@ -142,7 +151,7 @@ export default function HeroStage({
             <span className="block overflow-hidden pb-[0.08em]">
               <motion.span
                 style={{ y: l2Y, opacity: l2O }}
-                className="block text-[clamp(2.5rem,6.4vw,5.6rem)]"
+                className="block text-[clamp(2.5rem,6.4vw,5.1rem)]"
               >
                 is hallucination.
               </motion.span>
@@ -150,7 +159,7 @@ export default function HeroStage({
             <span className="mt-1 block overflow-hidden pb-[0.12em]">
               <motion.span
                 style={{ y: l3Y, opacity: l3O }}
-                className="block text-[clamp(2.7rem,6.9vw,6rem)] italic text-teal"
+                className="block text-[clamp(2.7rem,6.9vw,5.45rem)] italic text-teal"
               >
                 I do both.
               </motion.span>

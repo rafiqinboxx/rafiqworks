@@ -9,15 +9,14 @@ import { ASSETS } from "../lib/site";
 
    Calm and content-first. Mirrors/inverts the hero: portrait on the LEFT,
    words on the RIGHT (hero is the reverse), so the section reads as quieter
-   and more conversational by contrast. Minimal motion: a gentle reveal as the
-   section enters; no parallax, no pinning. Self-contained; touches no other
-   section, no shared component, no global state.
+   and more conversational by contrast.
 
-   The reveal is driven by this section's OWN scroll position (a local
-   useScroll), NOT the shared whileInView Reveal: that one fires on mount while
-   the main site is hidden behind the journey overlay, so it never animates on
-   real scroll-in. This local trigger can't pre-fire because it is purely a
-   function of where the section sits in the viewport.
+   The portrait is GROUNDED on the section's bottom edge (its cropped lower edge
+   sits flush on the dividing line, like the hero portrait) — a calm, still
+   figure with NO motion. Only the text carries the gentle scroll-reveal, driven
+   by this section's OWN scroll position (a local useScroll), NOT the shared
+   whileInView Reveal (which fires on mount behind the journey overlay and so
+   never animates on real scroll-in). This local trigger cannot pre-fire.
 
    NOTE: copy below is PLACEHOLDER (clearly marked in the UI). It matches the
    intended length/line-count so the layout survives the real wording later.
@@ -28,7 +27,6 @@ const REVEAL = {
   eyebrow: [0.0, 0.45] as [number, number],
   line: [0.08, 0.6] as [number, number], // opening line
   paragraph: [0.2, 0.78] as [number, number], // paragraph follows a beat later
-  portrait: [0.0, 0.55] as [number, number],
   rise: 26, // px the content rises as it fades in
 };
 
@@ -37,7 +35,7 @@ export default function WhoIAm() {
   const ref = useRef<HTMLElement>(null);
 
   // 0 when the section's top is a screen below the fold, 1 once it has risen
-  // to roughly a third up the viewport. Drives the gentle enter reveal.
+  // to roughly a third up the viewport. Drives the gentle text reveal only.
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: ["start end", "start 0.35"],
@@ -53,57 +51,52 @@ export default function WhoIAm() {
   const lineY = useTransform(scrollYProgress, REVEAL.line, ry);
   const paraO = useTransform(scrollYProgress, REVEAL.paragraph, op);
   const paraY = useTransform(scrollYProgress, REVEAL.paragraph, ry);
-  const portraitO = useTransform(scrollYProgress, REVEAL.portrait, op);
-  const portraitY = useTransform(scrollYProgress, REVEAL.portrait, ry);
 
   return (
     <section
       ref={ref}
       id="who"
-      className="relative mx-auto w-full max-w-6xl px-6 py-28 sm:px-10 sm:py-40"
+      className="relative mx-auto flex w-full max-w-6xl flex-col items-center gap-3 overflow-hidden px-6 pb-28 pt-24 sm:px-10 lg:min-h-[600px] lg:flex-row lg:items-center lg:gap-0 lg:py-0"
     >
-      <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
-        {/* Portrait — LEFT (inverts the hero). Calm fade-in, face never cropped. */}
-        <div className="flex justify-center lg:col-span-5 lg:justify-start">
-          <motion.img
-            src={ASSETS.about}
-            alt="Rafiq, relaxed"
-            style={{ opacity: portraitO, y: portraitY }}
-            className="w-[72%] max-w-[380px] object-contain drop-shadow-[0_26px_50px_rgba(58,46,38,0.16)] will-change-transform sm:w-[58%] lg:w-full lg:max-w-[440px]"
-            draggable={false}
-            loading="lazy"
-          />
-        </div>
+      {/* Portrait — LEFT, grounded. Mobile: still figure above the text, its
+          cropped lower edge resting on the text block, face never cropped.
+          Desktop: absolutely grounded on the section's bottom edge. No motion. */}
+      <img
+        src={ASSETS.about}
+        alt="Rafiq, relaxed"
+        className="w-[82%] max-w-[420px] object-contain object-bottom drop-shadow-[0_26px_50px_rgba(58,46,38,0.16)] lg:absolute lg:bottom-0 lg:left-0 lg:h-[600px] lg:w-auto lg:max-w-none"
+        draggable={false}
+        loading="lazy"
+      />
 
-        {/* Statement — RIGHT. */}
-        <div className="lg:col-span-7">
-          <motion.p
-            style={{ opacity: eyebrowO, y: eyebrowY }}
-            className="mb-6 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-semibold uppercase tracking-[0.24em] text-teal will-change-transform"
-          >
-            Who I am
-            {/* clearly-marked placeholder flag — remove when real copy lands */}
-            <span className="rounded-full border border-brown/30 px-2.5 py-0.5 text-[10px] font-medium tracking-[0.12em] text-brown/70">
-              Placeholder copy
-            </span>
-          </motion.p>
+      {/* Statement — RIGHT, vertically centered against the grounded portrait. */}
+      <div className="w-full text-center lg:ml-auto lg:w-[52%] lg:pl-8 lg:text-left">
+        <motion.p
+          style={{ opacity: eyebrowO, y: eyebrowY }}
+          className="mb-6 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-sm font-semibold uppercase tracking-[0.24em] text-teal will-change-transform sm:justify-center lg:justify-start"
+        >
+          Who I am
+          {/* clearly-marked placeholder flag — remove when real copy lands */}
+          <span className="rounded-full border border-brown/30 px-2.5 py-0.5 text-[10px] font-medium tracking-[0.12em] text-brown/70">
+            Placeholder copy
+          </span>
+        </motion.p>
 
-          <motion.p
-            style={{ opacity: lineO, y: lineY }}
-            className="font-display text-[clamp(1.9rem,3.6vw,3rem)] font-medium leading-[1.12] text-balance text-ink will-change-transform"
-          >
-            I'm a project manager who turns unclear problems into systems that ship.
-          </motion.p>
+        <motion.p
+          style={{ opacity: lineO, y: lineY }}
+          className="font-display text-[clamp(1.9rem,3.6vw,3rem)] font-medium leading-[1.12] text-balance text-ink will-change-transform"
+        >
+          I'm a project manager who turns unclear problems into systems that ship.
+        </motion.p>
 
-          <motion.p
-            style={{ opacity: paraO, y: paraY }}
-            className="mt-7 max-w-xl text-pretty text-lg leading-relaxed text-ink/70 will-change-transform"
-          >
-            For about eight years I've worked the arc from persuasion to scale to AI systems:
-            moving people, then millions of them, and now putting AI to work responsibly. Most of
-            my focus is AI adoption and governance, though I still run broader programs end to end.
-          </motion.p>
-        </div>
+        <motion.p
+          style={{ opacity: paraO, y: paraY }}
+          className="mx-auto mt-7 max-w-xl text-pretty text-lg leading-relaxed text-ink/70 will-change-transform lg:mx-0"
+        >
+          For about eight years I've worked the arc from persuasion to scale to AI systems: moving
+          people, then millions of them, and now putting AI to work responsibly. Most of my focus is
+          AI adoption and governance, though I still run broader programs end to end.
+        </motion.p>
       </div>
     </section>
   );
