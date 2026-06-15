@@ -37,11 +37,14 @@ import Reveal from "./Reveal";
 /* ---- Tunable pacing / feel (all in one place, easy to adjust) ------------ */
 const STEP_VH = 46; // scroll length (vh) the pin spends per card; SHORT = brief pin
 const TAIL_VH = 34; // a settled beat after the last card lands, before release
-const RISE = 120; // px a card rises from below as it enters
+const RISE_VH = 88; // how far BELOW (vh) an incoming card starts: large enough to be
+//                     fully off-screen, so it slides up as a SOLID object (no fade)
 const RECEDE_SCALE = 0.06; // how much a covered card shrinks back (subtle)
 const RECEDE_TILT = 5; // deg of gentle backward tilt on a covered card
 const RECEDE_LIFT = 30; // px a covered card lifts so its top peeks above the next
-const EASE = cubicBezier(0.22, 1, 0.36, 1); // butter
+// Gentle ease-in-out: slow in AND out, so each card decelerates to rest and the
+// next accelerates from rest. This is what makes the stack feel buttery, not snappy.
+const TRANSITION_EASE = cubicBezier(0.66, 0, 0.34, 1);
 const STACK_BREAKPOINT = "(max-width: 1023px)"; // below this we use the plain vertical list
 
 type Work = {
@@ -114,6 +117,91 @@ function useStackMode() {
 }
 
 /* -------------------------------------------------------------------------- */
+/* Warm abstract placeholder art — a TEMPORARY stand-in for the real work       */
+/* visual, so we can see the card with its image side filled. Soft overlapping  */
+/* shapes in the oatmeal/sage/terracotta palette; one variant per card.         */
+/* -------------------------------------------------------------------------- */
+type Shape =
+  | { kind: "circle"; cx: number; cy: number; r: number; fill: string; o: number }
+  | { kind: "rect"; x: number; y: number; w: number; h: number; rx: number; rot: number; fill: string; o: number };
+
+const ART: { from: string; to: string; shapes: Shape[] }[] = [
+  {
+    from: "#F3EDE2",
+    to: "#D9C3A8",
+    shapes: [
+      { kind: "circle", cx: 300, cy: 110, r: 150, fill: "#7C9A92", o: 0.32 },
+      { kind: "rect", x: 30, y: 150, w: 190, h: 190, rx: 30, rot: -10, fill: "#8A6F5C", o: 0.22 },
+      { kind: "circle", cx: 120, cy: 90, r: 70, fill: "#5E8B86", o: 0.3 },
+    ],
+  },
+  {
+    from: "#F1EEE6",
+    to: "#BFD0C7",
+    shapes: [
+      { kind: "rect", x: 180, y: -20, w: 240, h: 240, rx: 36, rot: 14, fill: "#C9A88A", o: 0.4 },
+      { kind: "circle", cx: 110, cy: 250, r: 130, fill: "#5E8B86", o: 0.3 },
+      { kind: "circle", cx: 330, cy: 300, r: 90, fill: "#8A6F5C", o: 0.2 },
+    ],
+  },
+  {
+    from: "#F4ECDE",
+    to: "#C9A88A",
+    shapes: [
+      { kind: "circle", cx: 200, cy: 160, r: 150, fill: "#7C9A92", o: 0.28 },
+      { kind: "rect", x: -30, y: 40, w: 170, h: 170, rx: 26, rot: 8, fill: "#5E8B86", o: 0.26 },
+      { kind: "circle", cx: 340, cy: 90, r: 80, fill: "#8A6F5C", o: 0.22 },
+    ],
+  },
+  {
+    from: "#EFEFE7",
+    to: "#A9C2B9",
+    shapes: [
+      { kind: "rect", x: 60, y: 120, w: 280, h: 200, rx: 34, rot: -6, fill: "#C9A88A", o: 0.38 },
+      { kind: "circle", cx: 300, cy: 80, r: 110, fill: "#8A6F5C", o: 0.24 },
+      { kind: "circle", cx: 90, cy: 70, r: 60, fill: "#5E8B86", o: 0.3 },
+    ],
+  },
+];
+
+function PlaceholderArt({ i }: { i: number }) {
+  const a = ART[i % ART.length];
+  return (
+    <svg
+      viewBox="0 0 400 400"
+      preserveAspectRatio="xMidYMid slice"
+      aria-hidden="true"
+      className="absolute inset-0 h-full w-full"
+    >
+      <defs>
+        <linearGradient id={`art-${i}`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor={a.from} />
+          <stop offset="100%" stopColor={a.to} />
+        </linearGradient>
+      </defs>
+      <rect width="400" height="400" fill={`url(#art-${i})`} />
+      {a.shapes.map((s, k) =>
+        s.kind === "circle" ? (
+          <circle key={k} cx={s.cx} cy={s.cy} r={s.r} fill={s.fill} opacity={s.o} />
+        ) : (
+          <rect
+            key={k}
+            x={s.x}
+            y={s.y}
+            width={s.w}
+            height={s.h}
+            rx={s.rx}
+            fill={s.fill}
+            opacity={s.o}
+            transform={`rotate(${s.rot} ${s.x + s.w / 2} ${s.y + s.h / 2})`}
+          />
+        )
+      )}
+    </svg>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
 /* The card itself — shared by the pinned stack and the mobile list.           */
 /* "wide" = landscape (image left, text right). "stacked" = image above text.  */
 /* -------------------------------------------------------------------------- */
@@ -132,19 +220,17 @@ function CardFace({ w, i, variant }: { w: Work; i: number; variant: "wide" | "st
         wide ? "h-[min(60vh,460px)] w-[min(94vw,1060px)] flex-row" : "w-full flex-col",
       ].join(" ")}
     >
-      {/* IMAGE PLACEHOLDER — real work visual lands here later. */}
+      {/* IMAGE AREA — abstract placeholder art for now; real work visual later. */}
       <div
         className={[
-          "relative flex items-center justify-center bg-tan/20",
+          "relative overflow-hidden bg-tan/20",
           wide ? "h-full w-[44%] border-r border-brown/12" : "aspect-[16/10] w-full border-b border-brown/12",
         ].join(" ")}
       >
-        <div className="flex flex-col items-center gap-2 text-center">
-          <span className="rounded-md border border-dashed border-brown/40 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-brown/60">
-            Image placeholder
-          </span>
-          <span className="text-xs text-ink/35">work visual coming later</span>
-        </div>
+        <PlaceholderArt i={i} />
+        <span className="absolute bottom-3 left-3 rounded-full bg-oatmeal/75 px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.14em] text-ink/55 backdrop-blur-sm">
+          work visual coming later
+        </span>
       </div>
 
       {/* TEXT SIDE */}
@@ -209,42 +295,43 @@ function PinnedCard({
   const entry = windows.entry[i]; // null for the first card (already settled)
   const recede = windows.recede[i]; // null for the last card (stays in front)
 
-  // Entry: rise from below + fade in over the card's window.
-  const riseY = useTransform(p, entry ?? [0, 1], entry ? [RISE, 0] : [0, 0], {
-    clamp: true,
-    ease: EASE,
-  });
-  const opacity = useTransform(
+  // Entry: a SOLID slide. The card starts fully off-screen below and slides up to
+  // cover the one beneath. NO opacity anywhere, so every card is always opaque and
+  // you never see two cards' content through each other.
+  const riseY = useTransform(
     p,
-    entry ? [entry[0], entry[0] + (entry[1] - entry[0]) * 0.45] : [0, 1],
-    entry ? [0, 1] : [1, 1],
-    { clamp: true }
+    entry ?? [0, 1],
+    entry ? [`${RISE_VH}vh`, "0vh"] : ["0vh", "0vh"],
+    { clamp: true, ease: TRANSITION_EASE }
   );
 
   // Recede: when the next card rises, this one shrinks back, tilts, and lifts so
-  // its top edge peeks above the incoming card.
+  // its top edge peeks above the incoming card (a subtle deck-stack depth cue).
   const lift = useTransform(p, recede ?? [0, 1], recede ? [0, -RECEDE_LIFT] : [0, 0], {
     clamp: true,
-    ease: EASE,
+    ease: TRANSITION_EASE,
   });
   const scale = useTransform(p, recede ?? [0, 1], recede ? [1, 1 - RECEDE_SCALE] : [1, 1], {
     clamp: true,
-    ease: EASE,
+    ease: TRANSITION_EASE,
   });
   const rotateX = useTransform(p, recede ?? [0, 1], recede ? [0, -RECEDE_TILT] : [0, 0], {
     clamp: true,
-    ease: EASE,
+    ease: TRANSITION_EASE,
   });
 
-  const y = useTransform<number, number>([riseY, lift], ([a, b]) => a + b);
-
   return (
+    // Outer layer = the entry slide (vh, off-screen -> settled). Inner layer = the
+    // recede (px lift + scale + tilt). Separate elements so the vh slide and the px
+    // recede never fight over a single transform.
     <div className="absolute inset-0 flex items-center justify-center" style={{ zIndex: i }}>
-      <motion.div
-        style={{ y, scale, rotateX, opacity }}
-        className="will-change-transform [transform-style:preserve-3d]"
-      >
-        <CardFace w={w} i={i} variant="wide" />
+      <motion.div style={{ y: riseY }} className="will-change-transform">
+        <motion.div
+          style={{ y: lift, scale, rotateX }}
+          className="will-change-transform [transform-style:preserve-3d]"
+        >
+          <CardFace w={w} i={i} variant="wide" />
+        </motion.div>
       </motion.div>
     </div>
   );
@@ -278,9 +365,11 @@ function WorkStackPinned() {
         {/* Soft static warm glow the stack rests in. */}
         <div className="pointer-events-none absolute left-1/2 top-1/2 h-[60vmax] w-[60vmax] -translate-x-1/2 -translate-y-1/2 rounded-full bg-tan/15 blur-3xl" />
 
-        {/* Section label, quietly persistent through the pin. */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 z-20 mx-auto flex w-full max-w-7xl items-center gap-3 px-6 pt-10 sm:px-10">
-          <p className="text-sm font-semibold uppercase tracking-[0.24em] text-teal">Selected Work</p>
+        {/* Section label, persistent through the pin. Sized up for presence. */}
+        <div className="pointer-events-none absolute inset-x-0 top-0 z-20 mx-auto flex w-full max-w-7xl items-center gap-4 px-6 pt-10 sm:px-10">
+          <p className="text-lg font-semibold uppercase tracking-[0.22em] text-teal sm:text-xl">
+            Selected Work
+          </p>
           <span className="rounded-full border border-brown/30 px-2.5 py-0.5 text-[10px] font-medium tracking-[0.12em] text-brown/70">
             Placeholder copy
           </span>
@@ -303,7 +392,7 @@ function WorkStackStatic() {
   return (
     <div className="mx-auto w-full max-w-2xl px-6 pb-28 pt-20 sm:px-10">
       <Reveal>
-        <p className="mb-5 flex items-center gap-3 text-sm font-semibold uppercase tracking-[0.24em] text-teal">
+        <p className="mb-5 flex flex-wrap items-center gap-3 text-lg font-semibold uppercase tracking-[0.22em] text-teal sm:text-xl">
           Selected Work
           <span className="rounded-full border border-brown/30 px-2.5 py-0.5 text-[10px] font-medium tracking-[0.12em] text-brown/70">
             Placeholder copy
