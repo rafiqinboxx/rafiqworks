@@ -41,7 +41,7 @@ Every main-site prompt opens with a scope lock protecting the frozen intro.
 ## Section status
 1. Hero/Summit — DONE (WOW #1). Headline locked to 3-line wrap; portrait grounded on bottom edge.
 2. Who I am — DONE. Calm, first-person voice-flip; character-about.png grounded on bottom edge, text opposite.
-3. Selected Work — NOT BUILT (WOW #2). Real artifacts framed as problems solved, not tech used. Flexible container, 4-10 items. Each card opens an overlay with real locked copy. Candidate items: AI Usage Diagnostic, Healthcare AI Orchestration Blueprint, I-PAC Campaigns, Clarity Circuit. Final count + list TBD before build.
+3. Selected Work — DONE (WOW #2). Vertical card-stack with a light, self-contained pin: four wide landscape tiles (AI Usage Diagnostic, I-PAC Campaigns, Healthcare AI Blueprint, Clarity Circuit) slide-stack one over the next on scroll, equal per-card pacing, clean release; mobile/reduced-motion fall back to a plain vertical list. Each tile routes to its own stub case-study page (/work/ai-diagnostic, /work/ipac, /work/blueprint, /work/clarity). Placeholder copy + placeholder abstract images for now; real copy, images, and the case-study pages come in later sessions.
 4. How I work — NOT BUILT. Calm. "Research-driven execution" thesis.
 5. Kind words — NOT BUILT. Calm. Real named quotes/outcomes only, no fabrication.
 6. Writing/thinking — NOT BUILT. Light. Links to LinkedIn + Clarity Circuit (claritycircuit.com). No X/Twitter link.
