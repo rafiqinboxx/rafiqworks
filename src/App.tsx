@@ -5,8 +5,9 @@ import Journey from "./journey/Journey";
 import Summit from "./components/Summit";
 import WhoIAm from "./components/WhoIAm";
 import SelectedWork from "./components/SelectedWork";
+import HowIWork from "./components/HowIWork";
 import CaseStudyStub, { CASE_STUDY_PATHS } from "./components/CaseStudyStub";
-import { Quirks, Thinking, Contact, Footer } from "./components/Sections";
+import { Thinking, Contact, Footer } from "./components/Sections";
 import Diagnostic from "./overlays/Diagnostic";
 import Blueprint from "./overlays/Blueprint";
 import Campaigns from "./overlays/Campaigns";
@@ -34,7 +35,7 @@ function MainScroll() {
       <Summit />
       <WhoIAm />
       <SelectedWork />
-      <Quirks />
+      <HowIWork />
       <Thinking />
       <Contact />
       <Footer />
