@@ -7,51 +7,35 @@
    and you scroll to it like reading a beautifully set page. The stillness is the
    point: a restful, confident pause where all the quality lives in type and space.
 
-   Premium feel comes from typography and negative space alone:
-   - an editorial OFFSET column (not a dead-centred block) with a clear margin,
-   - large confident Cormorant Garamond statements, restrained Inter support,
-   - generous vertical breathing room between statements,
-   - ONE quiet structural device: a hanging index number per statement.
+   Treatment: three PURE single statements (no support text), each an index
+   number (01/02/03) + the statement in Cormorant Garamond, separated by thin
+   sage hairline rules. No cards, no boxes. All three sit together in one
+   compact screen, set in an editorial offset column with generous space.
 
    Because there is no motion at all, prefers-reduced-motion needs nothing
    disabled here; it is honored trivially.
 
    NOTE: copy below is PLACEHOLDER (flagged in the UI beside the label). It is
-   sized to real statement length (~8-16 words each, plus a short support line)
-   so the layout survives the real wording later.
+   sized to real statement length so the layout survives the real wording later.
    ========================================================================== */
 
-type Statement = {
-  line: string;
-  support: string;
-};
-
-// 2-3 big statements, each a short strong claim about how the work gets done.
-// Placeholder, on-theme with the "research-driven execution" thesis.
-const STATEMENTS: Statement[] = [
-  {
-    line: "I start with the question everyone skipped, then build the system that answers it.",
-    support: "Placeholder support line. Research before motion, so the work points the right way from day one.",
-  },
-  {
-    line: "Ship something real early, learn from first contact, and let the evidence redraw the plan.",
-    support: "Placeholder support line. Small honest releases beat a perfect plan that never meets reality.",
-  },
-  {
-    line: "The hard part is judgment under pressure, never the tools. I keep the human call in the loop.",
-    support: "Placeholder support line. AI does the lifting; the decision that matters stays a person's to make.",
-  },
+// Three single statements, no support lines. Placeholder, on-theme with the
+// "research-driven execution" thesis.
+const STATEMENTS: string[] = [
+  "I start with the question everyone skipped, then build the system that answers it.",
+  "Ship something real early, learn from first contact, and let the evidence redraw the plan.",
+  "The hard part is judgment under pressure, never the tools. I keep the human call in the loop.",
 ];
 
 export default function HowIWork() {
   return (
     <section
       id="how-i-work"
-      className="relative bg-oatmeal px-6 py-32 sm:px-10 sm:py-44 lg:py-52"
+      className="relative bg-oatmeal px-6 py-28 sm:px-10 sm:py-36 lg:py-44"
     >
       {/* Wide content sits in an OFFSET column: pushed off the left margin with a
           deliberate right gutter of whitespace, so it reads as composed editorial
-          rather than a centred paragraph. */}
+          rather than a centred block. */}
       <div className="mx-auto w-full max-w-6xl">
         <div className="lg:pl-[6%] xl:pl-[10%]">
           {/* Section label — matches the other sections' eyebrow treatment. */}
@@ -62,28 +46,20 @@ export default function HowIWork() {
             </span>
           </p>
 
-          {/* The statements. GENEROUS vertical space between them; the emptiness
-              is part of the premium feel, so do not crowd. */}
-          <div className="mt-20 space-y-24 sm:mt-24 sm:space-y-32 lg:space-y-40">
-            {STATEMENTS.map((s, i) => (
+          {/* Three statements, separated by thin sage hairline rules. */}
+          <div className="mt-14 border-t border-sage/30 sm:mt-16">
+            {STATEMENTS.map((line, i) => (
               <div
                 key={i}
-                className="grid grid-cols-[auto_1fr] gap-x-5 sm:gap-x-8 lg:gap-x-12"
+                className="grid grid-cols-[auto_1fr] items-baseline gap-x-5 border-b border-sage/30 py-8 sm:gap-x-8 sm:py-10 lg:gap-x-12"
               >
-                {/* Quiet hanging index — the one structural device. Baseline-aligned
-                    with the first line of the statement. */}
-                <span className="select-none pt-[0.35em] font-sans text-xs font-semibold tracking-[0.22em] text-sage/70 sm:text-sm">
+                {/* Quiet hanging index — the one structural device. */}
+                <span className="select-none font-sans text-xs font-semibold tracking-[0.22em] text-sage/70 sm:text-sm">
                   {String(i + 1).padStart(2, "0")}
                 </span>
-
-                <div className="max-w-3xl">
-                  <p className="font-display font-medium leading-[1.1] text-balance text-ink text-[clamp(1.9rem,4.6vw,3.75rem)]">
-                    {s.line}
-                  </p>
-                  <p className="mt-5 max-w-xl text-pretty text-base leading-relaxed text-ink/60 sm:mt-6 sm:text-lg">
-                    {s.support}
-                  </p>
-                </div>
+                <p className="max-w-3xl font-display font-medium leading-[1.12] text-balance text-ink text-[clamp(1.5rem,3.4vw,2.6rem)]">
+                  {line}
+                </p>
               </div>
             ))}
           </div>
