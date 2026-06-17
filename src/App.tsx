@@ -6,6 +6,7 @@ import Summit from "./components/Summit";
 import WhoIAm from "./components/WhoIAm";
 import SelectedWork from "./components/SelectedWork";
 import HowIWork from "./components/HowIWork";
+import KindWords from "./components/KindWords";
 import CaseStudyStub, { CASE_STUDY_PATHS } from "./components/CaseStudyStub";
 import { Thinking, Contact, Footer } from "./components/Sections";
 import Diagnostic from "./overlays/Diagnostic";
@@ -36,6 +37,7 @@ function MainScroll() {
       <WhoIAm />
       <SelectedWork />
       <HowIWork />
+      <KindWords />
       <Thinking />
       <Contact />
       <Footer />
