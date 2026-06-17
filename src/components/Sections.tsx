@@ -98,7 +98,7 @@ export function Thinking() {
     <section className="relative mx-auto w-full max-w-6xl px-6 py-24 sm:px-10 sm:py-32">
       <div className="rounded-3xl border border-sage/30 bg-sage/[0.08] p-8 sm:p-12">
         <Reveal>
-          <p className="mb-6 text-sm font-semibold uppercase tracking-[0.2em] text-teal">
+          <p className="mb-6 text-sm font-semibold uppercase tracking-[0.24em] text-teal">
             I think out loud about this
           </p>
         </Reveal>

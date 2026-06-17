@@ -385,9 +385,10 @@ function WorkStackPinned() {
         {/* Soft static warm glow the stack rests in. */}
         <div className="pointer-events-none absolute left-1/2 top-1/2 h-[60vmax] w-[60vmax] -translate-x-1/2 -translate-y-1/2 rounded-full bg-tan/15 blur-3xl" />
 
-        {/* Section label, persistent through the pin. Sized up for presence. */}
+        {/* Section label, persistent through the pin. Uses the shared section
+            eyebrow treatment so every section heading matches. */}
         <div className="pointer-events-none absolute inset-x-0 top-0 z-20 mx-auto flex w-full max-w-7xl items-center gap-4 px-6 pt-10 sm:px-10">
-          <p className="text-lg font-semibold uppercase tracking-[0.22em] text-teal sm:text-xl">
+          <p className="text-sm font-semibold uppercase tracking-[0.24em] text-teal">
             Selected Work
           </p>
           <span className="rounded-full border border-brown/30 px-2.5 py-0.5 text-[10px] font-medium tracking-[0.12em] text-brown/70">
@@ -412,7 +413,7 @@ function WorkStackStatic() {
   return (
     <div className="mx-auto w-full max-w-2xl px-6 pb-28 pt-20 sm:px-10">
       <Reveal>
-        <p className="mb-5 flex flex-wrap items-center gap-3 text-lg font-semibold uppercase tracking-[0.22em] text-teal sm:text-xl">
+        <p className="mb-5 flex flex-wrap items-center gap-3 text-sm font-semibold uppercase tracking-[0.24em] text-teal">
           Selected Work
           <span className="rounded-full border border-brown/30 px-2.5 py-0.5 text-[10px] font-medium tracking-[0.12em] text-brown/70">
             Placeholder copy
