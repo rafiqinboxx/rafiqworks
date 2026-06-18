@@ -91,7 +91,7 @@ export default function Contact() {
             <img
               src={ASSETS.botFarewell}
               alt="The guide robot, waving farewell"
-              className="w-[44%] max-w-[200px] drop-shadow-[0_24px_50px_rgba(0,0,0,0.35)] sm:w-[38%] lg:w-full lg:max-w-[300px]"
+              className="w-[74%] max-w-[300px] drop-shadow-[0_24px_50px_rgba(0,0,0,0.35)] sm:max-w-[340px] lg:w-full lg:max-w-[440px]"
               loading="lazy"
             />
           </Reveal>
