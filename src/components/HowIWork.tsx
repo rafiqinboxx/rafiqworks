@@ -31,7 +31,7 @@ export default function HowIWork() {
   return (
     <section
       id="how-i-work"
-      className="relative bg-oatmeal px-6 py-28 sm:px-10 sm:py-36 lg:py-44"
+      className="relative bg-oatmeal px-6 py-24 sm:px-10 sm:py-32 lg:py-36"
     >
       {/* Wide content sits in an OFFSET column: pushed off the left margin with a
           deliberate right gutter of whitespace, so it reads as composed editorial
@@ -47,17 +47,17 @@ export default function HowIWork() {
           </p>
 
           {/* Three statements, separated by thin sage hairline rules. */}
-          <div className="mt-14 border-t border-sage/30 sm:mt-16">
+          <div className="mt-12 border-t border-sage/30 sm:mt-14">
             {STATEMENTS.map((line, i) => (
               <div
                 key={i}
-                className="grid grid-cols-[auto_1fr] items-baseline gap-x-5 border-b border-sage/30 py-8 sm:gap-x-8 sm:py-10 lg:gap-x-12"
+                className="grid grid-cols-[auto_1fr] items-baseline gap-x-5 border-b border-sage/30 py-6 sm:gap-x-8 sm:py-8 lg:gap-x-12"
               >
                 {/* Quiet hanging index — the one structural device. */}
                 <span className="select-none font-sans text-xs font-semibold tracking-[0.22em] text-sage/70 sm:text-sm">
                   {String(i + 1).padStart(2, "0")}
                 </span>
-                <p className="max-w-3xl font-display font-medium leading-[1.12] text-balance text-ink text-[clamp(1.5rem,3.4vw,2.6rem)]">
+                <p className="max-w-3xl font-display font-medium leading-[1.12] text-balance text-ink text-[clamp(1.3rem,2.9vw,2.15rem)]">
                   {line}
                 </p>
               </div>

@@ -579,7 +579,7 @@ export default function Journey({ onComplete }: { onComplete: () => void }) {
                           delay: reduce ? 0 : 0.5 + i * 0.7,
                           ease: [0.22, 1, 0.36, 1],
                         }}
-                        className="font-display text-[clamp(1.8rem,4.4vw,3.1rem)] font-medium leading-[1.08] text-ink"
+                        className="font-display text-[clamp(1.5rem,3.6vw,2.6rem)] font-medium leading-[1.08] text-ink"
                       >
                         {line}
                       </motion.p>

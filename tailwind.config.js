@@ -13,8 +13,8 @@ export default {
         ink: "#3A2E26", // text, deep warm brown (not pure black)
       },
       fontFamily: {
-        display: ['"Cormorant Garamond"', "Georgia", "serif"],
-        sans: ['"Inter"', "system-ui", "sans-serif"],
+        display: ['"Spectral"', "Georgia", "serif"],
+        sans: ['"Hanken Grotesk"', "system-ui", "sans-serif"],
       },
       fontSize: {
         // confident display scale
