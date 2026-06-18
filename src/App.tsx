@@ -8,7 +8,8 @@ import SelectedWork from "./components/SelectedWork";
 import HowIWork from "./components/HowIWork";
 import KindWords from "./components/KindWords";
 import CaseStudyStub, { CASE_STUDY_PATHS } from "./components/CaseStudyStub";
-import { Thinking, Contact, Footer } from "./components/Sections";
+import WritingThinking from "./components/WritingThinking";
+import { Contact, Footer } from "./components/Sections";
 import Diagnostic from "./overlays/Diagnostic";
 import Blueprint from "./overlays/Blueprint";
 import Campaigns from "./overlays/Campaigns";
@@ -38,7 +39,7 @@ function MainScroll() {
       <SelectedWork />
       <HowIWork />
       <KindWords />
-      <Thinking />
+      <WritingThinking />
       <Contact />
       <Footer />
     </main>
