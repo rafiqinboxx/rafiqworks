@@ -22,6 +22,7 @@ export const ASSETS = {
   worldSurge: "/assets/world-surge.png",
   worldBuild: "/assets/world-build.png",
   photo: "/assets/photo.png",
+  botFarewell: "/assets/bot-farewell.png",
 } as const;
 
 export const WORK = [
