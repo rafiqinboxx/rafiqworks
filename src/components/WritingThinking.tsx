@@ -6,14 +6,15 @@ import { LINKS } from "../lib/site";
    humble set of outbound pointers to where the writing/thinking lives. A gentle
    off-ramp, NOT a wow moment.
 
-   Deliberately NOT cards (Selected Work and Kind Words already use cards). This
-   is a clean, light list: three full-row outbound links separated by thin sage
-   hairlines. It shares How I work's exact frame so the two typographic sections
-   read as a consistent pair: same section padding, same offset editorial column
-   (max-w-6xl + lg:pl-[6%]), same standardized eyebrow, same eyebrow-to-list
-   rhythm. Each row stacks a confident Spectral name over a muted Hanken
-   descriptor, with a subtle outbound arrow, so the rows feel intentional and
-   premium rather than thin.
+   Laid out as THREE COLUMNS side by side, read left-to-right, separated by thin
+   vertical sage hairlines. This is deliberately the opposite reading direction
+   of How I work (which stacks rows top-to-bottom with horizontal hairlines), so
+   the two adjacent typographic sections feel distinct. Text-only: no logos, no
+   image placeholders, no boxes/cards. Each column stacks a confident Spectral
+   name over a muted Hanken descriptor over a subtle outbound arrow; the whole
+   column is the outbound link.
+
+   On mobile the three columns stack full-width with generous spacing.
 
    Motion: only the calm Reveal fade/rise on entry (honors reduced-motion).
 
@@ -44,11 +45,11 @@ const POINTERS: Pointer[] = [
 export default function WritingThinking() {
   return (
     <section id="writing" className="relative bg-oatmeal px-6 py-24 sm:px-10 sm:py-32 lg:py-36">
-      {/* Same offset editorial column as How I work, so the eyebrow and content
-          sit on the identical rhythm when scrolling between the two sections. */}
+      {/* Same offset editorial column as How I work for the eyebrow position
+          (label-alignment pass deferred), but the content below reads across. */}
       <div className="mx-auto w-full max-w-6xl">
         <div className="lg:pl-[6%] xl:pl-[10%]">
-          {/* Standardized section eyebrow — identical treatment to other sections. */}
+          {/* Standardized section eyebrow. */}
           <Reveal>
             <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-semibold uppercase tracking-[0.24em] text-teal">
               Writing &amp; thinking
@@ -59,31 +60,39 @@ export default function WritingThinking() {
             </p>
           </Reveal>
 
-          {/* Light list: full-row outbound links, thin sage hairlines between. */}
-          <ul className="mt-12 border-t border-sage/30 sm:mt-14">
+          {/* Three columns, read left-to-right. Vertical sage hairlines between
+              columns on desktop; clean full-width stack on mobile. */}
+          <ul className="mt-12 grid grid-cols-1 gap-10 sm:mt-14 sm:grid-cols-3 sm:gap-0">
             {POINTERS.map((p, i) => {
               const external = p.href.startsWith("http");
               return (
-                <Reveal as="li" key={p.name} delay={i * 0.06} className="border-b border-sage/30">
+                <Reveal
+                  as="li"
+                  key={p.name}
+                  delay={i * 0.08}
+                  className={
+                    i > 0
+                      ? "sm:border-l sm:border-sage/30 sm:pl-8 lg:pl-10"
+                      : "sm:pr-8 lg:pr-10"
+                  }
+                >
                   <a
                     href={p.href}
                     {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                    className="group flex items-start justify-between gap-6 py-8 sm:gap-10 sm:py-9"
+                    className="group flex h-full flex-col items-start"
                   >
-                    <span className="flex flex-col gap-2">
-                      {/* Name — Spectral display, confident size. */}
-                      <span className="font-display text-[1.7rem] font-medium leading-tight text-ink transition-colors duration-300 group-hover:text-teal sm:text-[2.05rem]">
-                        {p.name}
-                      </span>
-                      {/* One-line descriptor — Hanken, muted. */}
-                      <span className="max-w-md font-sans text-[0.95rem] leading-snug text-ink/55 sm:text-base">
-                        {p.descriptor}
-                      </span>
+                    {/* Name — Spectral display. */}
+                    <span className="font-display text-[1.6rem] font-medium leading-tight text-ink transition-colors duration-300 group-hover:text-teal sm:text-[1.85rem]">
+                      {p.name}
                     </span>
-                    {/* Subtle outbound arrow, nudges up and out on hover. */}
+                    {/* Descriptor — Hanken, muted. */}
+                    <span className="mt-3 max-w-xs font-sans text-[0.95rem] leading-snug text-ink/55">
+                      {p.descriptor}
+                    </span>
+                    {/* Outbound arrow, nudges up and out on hover. */}
                     <span
                       aria-hidden="true"
-                      className="mt-1.5 shrink-0 font-sans text-xl text-sage transition-[transform,color] duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-teal sm:mt-2.5 sm:text-2xl"
+                      className="mt-5 font-sans text-xl text-sage transition-[transform,color] duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-teal"
                     >
                       &#8599;
                     </span>
