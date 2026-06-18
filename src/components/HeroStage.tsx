@@ -144,7 +144,7 @@ export default function HeroStage({
             <span className="block overflow-hidden pb-[0.08em]">
               <motion.span
                 style={{ y: l1Y, opacity: l1O }}
-                className="block text-[clamp(2.5rem,6.4vw,5.1rem)]"
+                className="block text-[clamp(2.5rem,5.6vw,4.3rem)]"
               >
                 Vision without execution
               </motion.span>
@@ -152,7 +152,7 @@ export default function HeroStage({
             <span className="block overflow-hidden pb-[0.08em]">
               <motion.span
                 style={{ y: l2Y, opacity: l2O }}
-                className="block text-[clamp(2.5rem,6.4vw,5.1rem)]"
+                className="block text-[clamp(2.5rem,5.6vw,4.3rem)]"
               >
                 is hallucination.
               </motion.span>
@@ -160,7 +160,7 @@ export default function HeroStage({
             <span className="mt-1 block overflow-hidden pb-[0.12em]">
               <motion.span
                 style={{ y: l3Y, opacity: l3O }}
-                className="block text-[clamp(2.7rem,6.9vw,5.45rem)] italic text-teal"
+                className="block text-[clamp(2.7rem,6vw,4.6rem)] italic text-teal"
               >
                 I do both.
               </motion.span>
