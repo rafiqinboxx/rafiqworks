@@ -32,7 +32,7 @@ const POINTERS: Pointer[] = [
   },
   {
     name: "What If",
-    descriptor: "Speculative pieces on where things are heading",
+    descriptor: "Speculative takes on what's next",
     href: "https://www.linkedin.com/newsletters/what-if%3F-7194604684785901568/",
   },
   {
