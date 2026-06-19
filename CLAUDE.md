@@ -65,10 +65,12 @@ Every main-site prompt opens with a scope lock protecting the frozen intro.
 - Alternating background tones (natural section dividers): TWO warm tones only, base oatmeal #EDE6D9 and a subtle deeper warm step (token oatmeal.deep = #E5DAC6 in tailwind.config.js; single source of truth, tweak that one value). Pattern, no two adjacent alike: Hero (untouched gradient) / Who I Am DEEPER / Selected Work base / How I Work DEEPER / Kind Words base / Writing DEEPER / Contact (untouched dark petrol). Hero and Contact sit OUTSIDE the alternation. Who I Am has no bg of its own (centered section over body oatmeal), so its deeper band is a full-bleed wrapper div added inside WhoIAm.tsx (background fill only; section layout + portrait grounding unchanged).
 
 ## PENDING (polish phase)
-1. Whole-site colour-scheme decision: the warm oatmeal palette is flagged as reading like an
-   "AI-default" look — decide deliberately whether to SHIFT to a more distinctive scheme or
-   KEEP oatmeal as the intended warm identity. (Folds in the eyebrow teal->sage reconciliation:
-   if sage is the final accent, update the light-section eyebrows from text-teal to sage.)
+1. Colour scheme: RESOLVED — KEEP original oatmeal #EDE6D9 + sage #7C9A92. Explored alternatives
+   in a temporary /palette-compare page (navy-ink on off-white, navy alternating bands, and a
+   paper + structural deep-teal band derived from the character illustration). All rejected: the
+   alternatives were not decisively better and changing would compromise for change's sake. Do NOT
+   reopen the palette question without new external reason. (The eyebrow teal->sage reconciliation
+   still stands as a separate light-section eyebrow cleanup, independent of this decision.)
 2. Selected Work case-study pages (one per later session): Healthcare AI Blueprint (run a
    confidentiality check before publishing anything from it), I-PAC subpages built from the
    source PDFs (tile -> overview -> per-state: Tamil Nadu / West Bengal / Meghalaya), and
@@ -86,6 +88,7 @@ Every main-site prompt opens with a scope lock protecting the frozen intro.
 ## Key assets
 - character-hero.png — hero portrait (frozen hero). Slight warm tint vs character-about; deferred polish item, do not chase further in code.
 - character-about.png — locked About portrait, waist-up, true-cool color. (Has baked near-oatmeal background; faintly more visible on the deeper Who I Am band — de-checkerboard is a deferred asset chore, not chased in this pass.)
+- character-about-clean.png — cleaned transparent cutout of the About portrait (fixed arm-torso negative space + top-of-head rim); now the production Who I Am portrait. Original character-about.png retained for rollback only.
 - bot-farewell.png — robot farewell pose; was used in Contact, now REMOVED. The robot/mascot is used ONLY in the intro now (not in Contact, not in Who I am). bot-farewell.png, bot-farewell-original.png, and scripts/key-bot-farewell.cjs remain in the repo but are currently unused.
 - Mascot/world/fragment assets all belong to the frozen intro.
 
