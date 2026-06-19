@@ -53,6 +53,10 @@ export default function WhoIAm() {
   const paraY = useTransform(scrollYProgress, REVEAL.paragraph, ry);
 
   return (
+    // Full-bleed deeper-tone band behind the centered section (alternating
+    // section rhythm). Background fill only; the section's own layout and the
+    // portrait's grounding are unchanged (still relative to the max-w-6xl box).
+    <div className="bg-oatmeal-deep">
     <section
       ref={ref}
       id="who"
@@ -99,5 +103,6 @@ export default function WhoIAm() {
         </motion.p>
       </div>
     </section>
+    </div>
   );
 }

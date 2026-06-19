@@ -5,7 +5,14 @@ export default {
     extend: {
       colors: {
         // Locked palette (Section 3)
-        oatmeal: "#EDE6D9", // base / background
+        oatmeal: {
+          DEFAULT: "#EDE6D9", // base / background
+          // Subtle deeper warm step for the alternating section rhythm. NOT a
+          // new hue, just a gently darker warm shade of oatmeal. Single source
+          // of truth for the "deeper" sections (Who I Am, How I Work, Writing);
+          // tweak this one value to adjust the contrast of the alternation.
+          deep: "#E5DAC6",
+        },
         tan: "#C9A88A", // warm mid-tone, cards/accents
         brown: "#8A6F5C", // deeper warm accent
         sage: "#7C9A92", // cool balancing accent (links/highlights)
