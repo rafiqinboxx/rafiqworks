@@ -44,7 +44,7 @@ const POINTERS: Pointer[] = [
 
 export default function WritingThinking() {
   return (
-    <section id="writing" className="relative bg-oatmeal px-6 py-24 sm:px-10 sm:py-32 lg:py-36">
+    <section id="writing" className="relative bg-oatmeal px-6 py-28 sm:px-10 sm:py-36 lg:py-40">
       <div className="mx-auto w-full max-w-6xl">
         {/* Standardized section eyebrow. */}
         <Reveal>

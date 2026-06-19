@@ -1,5 +1,5 @@
 import Reveal from "./Reveal";
-import { ASSETS, LINKS } from "../lib/site";
+import { LINKS } from "../lib/site";
 
 /* ==========================================================================
    SECTION 7 — "Contact". The final beat of the site, and the ONLY fully-dark
@@ -12,9 +12,10 @@ import { ASSETS, LINKS } from "../lib/site";
    no CV/resume download (both deliberately omitted): just a prominent email
    (mailto) and a quieter LinkedIn link.
 
-   Robot bookend: bot-farewell.png is the same guide who welcomed the visitor
-   in the intro, now seeing them off. A modest cameo beside the headline that
-   scales down sensibly on mobile, never dominant.
+   Layout: a single left-aligned column whose eyebrow sits on the same left line
+   as every other section. (An earlier robot cameo was removed: it read as if
+   the visitor was contacting the robot/an assistant rather than Rafiq.) The copy
+   now carries the dark close on its own, balanced by generous space.
 
    Motion: only a gentle Reveal fade/rise on entry (honors reduced-motion).
    No pinning.
@@ -32,9 +33,8 @@ export default function Contact() {
       className="relative overflow-hidden px-6 py-28 text-oatmeal sm:px-10 sm:py-36 lg:py-40"
       style={{ backgroundColor: PETROL }}
     >
-      <div className="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-10">
-        {/* Copy + actions */}
-        <div className="order-2 lg:order-1 lg:col-span-7">
+      <div className="mx-auto w-full max-w-6xl">
+        <div className="max-w-3xl">
           {/* Eyebrow — sage reads cleanly on the dark; placeholder flag. */}
           <Reveal>
             <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-semibold uppercase tracking-[0.24em] text-sage">
@@ -81,19 +81,6 @@ export default function Contact() {
                 LinkedIn
               </a>
             </div>
-          </Reveal>
-        </div>
-
-        {/* Robot bookend — the guide who welcomed the visitor sees them off.
-            Modest cameo; scales down on mobile, never dominant. */}
-        <div className="order-1 flex justify-center lg:order-2 lg:col-span-5 lg:justify-end">
-          <Reveal delay={0.12}>
-            <img
-              src={ASSETS.botFarewell}
-              alt="The guide robot, waving farewell"
-              className="w-[74%] max-w-[300px] drop-shadow-[0_24px_50px_rgba(0,0,0,0.35)] sm:max-w-[340px] lg:w-full lg:max-w-[440px]"
-              loading="lazy"
-            />
           </Reveal>
         </div>
       </div>

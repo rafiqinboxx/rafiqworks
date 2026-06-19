@@ -39,7 +39,7 @@ export default function KindWords() {
   return (
     <section
       id="kind-words"
-      className="relative bg-oatmeal px-6 py-28 sm:px-10 sm:py-36 lg:py-44"
+      className="relative bg-oatmeal px-6 py-28 sm:px-10 sm:py-36 lg:py-40"
     >
       <div className="mx-auto w-full max-w-6xl">
         {/* Section label — shared site-wide eyebrow treatment. */}
@@ -53,7 +53,7 @@ export default function KindWords() {
         </Reveal>
 
         {/* Two equal cards, side by side on desktop, stacked on mobile. */}
-        <div className="mt-16 grid grid-cols-1 gap-8 sm:mt-20 md:grid-cols-2 md:gap-10">
+        <div className="mt-12 grid grid-cols-1 gap-8 sm:mt-14 md:grid-cols-2 md:gap-10">
           {QUOTES.map((q, i) => (
             <Reveal key={q.name} delay={i * 0.1}>
               {/* Restrained card: soft rounded corners, barely-there warm fill,

@@ -387,13 +387,15 @@ function WorkStackPinned() {
 
         {/* Section label, persistent through the pin. Uses the shared section
             eyebrow treatment so every section heading matches. */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 z-20 mx-auto flex w-full max-w-7xl items-center gap-4 px-6 pt-10 sm:px-10">
-          <p className="text-sm font-semibold uppercase tracking-[0.24em] text-teal">
-            Selected Work
-          </p>
-          <span className="rounded-full border border-brown/30 px-2.5 py-0.5 text-[10px] font-medium tracking-[0.12em] text-brown/70">
-            Placeholder copy
-          </span>
+        <div className="pointer-events-none absolute inset-x-0 top-0 z-20 px-6 pt-10 sm:px-10">
+          <div className="mx-auto flex w-full max-w-6xl items-center gap-4">
+            <p className="text-sm font-semibold uppercase tracking-[0.24em] text-teal">
+              Selected Work
+            </p>
+            <span className="rounded-full border border-brown/30 px-2.5 py-0.5 text-[10px] font-medium tracking-[0.12em] text-brown/70">
+              Placeholder copy
+            </span>
+          </div>
         </div>
 
         <div className="absolute inset-0 flex items-center justify-center [perspective:1400px]">
@@ -411,9 +413,9 @@ function WorkStackPinned() {
 /* -------------------------------------------------------------------------- */
 function WorkStackStatic() {
   return (
-    <div className="mx-auto w-full max-w-2xl px-6 pb-28 pt-20 sm:px-10">
+    <div className="mx-auto w-full max-w-2xl px-6 pb-28 pt-28 sm:px-10 sm:py-36">
       <Reveal>
-        <p className="mb-5 flex flex-wrap items-center gap-3 text-sm font-semibold uppercase tracking-[0.24em] text-teal">
+        <p className="mb-6 flex flex-wrap items-center gap-3 text-sm font-semibold uppercase tracking-[0.24em] text-teal">
           Selected Work
           <span className="rounded-full border border-brown/30 px-2.5 py-0.5 text-[10px] font-medium tracking-[0.12em] text-brown/70">
             Placeholder copy
