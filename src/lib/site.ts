@@ -17,7 +17,7 @@ export const ASSETS = {
   hero: "/assets/character-hero.png" + V,
   thinking: "/assets/character-thinking.png" + V,
   guide: "/assets/character-guide.png" + V,
-  about: "/assets/character-about.png" + V,
+  about: "/assets/character-about-clean.png" + V,
   worldSpark: "/assets/world-spark.png",
   worldSurge: "/assets/world-surge.png",
   worldBuild: "/assets/world-build.png",
