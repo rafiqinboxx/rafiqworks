@@ -84,8 +84,6 @@ export default function HeroStage({
   const l3Y = useTransform(c, [0.54, 0.8], [reduce ? "0%" : "115%", "0%"], { ease: EASE });
   const l3O = useTransform(c, [0.54, 0.8], [0, 1]);
 
-  const leadOpacity = useTransform(c, [0.78, 0.92], [0, 1]);
-  const leadY = useTransform(c, [0.78, 0.92], [reduce ? 0 : 14, 0], { ease: EASE });
   const hintOpacity = useTransform(c, [0.9, 1], [0, 1]);
 
   const doBreath = breath && !reduce;
@@ -166,13 +164,6 @@ export default function HeroStage({
               </motion.span>
             </span>
           </h1>
-
-          <motion.p
-            style={{ opacity: leadOpacity, y: leadY }}
-            className="mx-auto mt-8 max-w-sm text-base text-ink/65 sm:mx-0 sm:text-lg"
-          >
-            That is the whole thesis.
-          </motion.p>
 
           <motion.span
             style={{ opacity: hintOpacity }}
