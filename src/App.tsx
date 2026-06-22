@@ -8,6 +8,7 @@ import SelectedWork from "./components/SelectedWork";
 import HowIWork from "./components/HowIWork";
 import KindWords from "./components/KindWords";
 import CaseStudyStub, { CASE_STUDY_PATHS } from "./components/CaseStudyStub";
+import HeroNamePreview from "./components/HeroNamePreview"; // TEMP — hero name-size preview, delete with route below
 import WritingThinking from "./components/WritingThinking";
 import Contact from "./components/Contact";
 import { Footer } from "./components/Sections";
@@ -65,6 +66,12 @@ export default function App() {
   // no journey and no main scroll behind it.
   if (CASE_STUDY_PATHS.includes(location.pathname)) {
     return <CaseStudyStub />;
+  }
+
+  // TEMP — throwaway hero name-size preview. Delete this block + the import and
+  // src/components/HeroNamePreview.tsx once a name size (A/B/C) is chosen.
+  if (location.pathname === "/hero-name-preview") {
+    return <HeroNamePreview />;
   }
 
   return (
