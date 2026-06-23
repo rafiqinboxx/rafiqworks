@@ -18,8 +18,8 @@ import { ASSETS } from "../lib/site";
    whileInView Reveal (which fires on mount behind the journey overlay and so
    never animates on real scroll-in). This local trigger cannot pre-fire.
 
-   NOTE: copy below is PLACEHOLDER (clearly marked in the UI). It matches the
-   intended length/line-count so the layout survives the real wording later.
+   NOTE: copy below is FINAL (lead-in + headline + body + closing line). The
+   placeholder marker has been removed.
    ========================================================================== */
 
 // Reveal cadence (fractions of the local enter-scroll 0..1). Tune the calm here.
@@ -80,26 +80,39 @@ export default function WhoIAm() {
           className="mb-6 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-sm font-semibold uppercase tracking-[0.24em] text-teal will-change-transform sm:justify-center lg:justify-start"
         >
           Who I am
-          {/* clearly-marked placeholder flag — remove when real copy lands */}
-          <span className="rounded-full border border-brown/30 px-2.5 py-0.5 text-[10px] font-medium tracking-[0.12em] text-brown/70">
-            Placeholder copy
-          </span>
+        </motion.p>
+
+        {/* Small lead-in above the headline. */}
+        <motion.p
+          style={{ opacity: lineO, y: lineY }}
+          className="mb-4 font-sans text-lg leading-relaxed text-ink/60 will-change-transform"
+        >
+          Hi, I'm Rafiq.
         </motion.p>
 
         <motion.p
           style={{ opacity: lineO, y: lineY }}
           className="font-display text-[clamp(1.9rem,3.6vw,3rem)] font-medium leading-[1.12] text-balance text-ink will-change-transform"
         >
-          I'm a project manager who turns unclear problems into systems that ship.
+          I find the pattern before the playbook.
         </motion.p>
 
         <motion.p
           style={{ opacity: paraO, y: paraY }}
           className="mx-auto mt-7 max-w-xl text-pretty text-lg leading-relaxed text-ink/70 will-change-transform lg:mx-0"
         >
-          For about eight years I've worked the arc from persuasion to scale to AI systems: moving
-          people, then millions of them, and now putting AI to work responsibly. Most of my focus is
-          AI adoption and governance, though I still run broader programs end to end.
+          Doing one thing well kept earning me the next, harder problem. That is how I have ended up
+          working across very different fields that ask for the same thing underneath: read the
+          situation before reaching for an answer, learn it fast, and earn the trust of the people in
+          it.
+        </motion.p>
+
+        {/* Closing line — its own emphasised final beat. */}
+        <motion.p
+          style={{ opacity: paraO, y: paraY }}
+          className="mx-auto mt-6 max-w-xl font-display text-[clamp(1.2rem,2.3vw,1.6rem)] font-medium leading-snug text-balance text-ink will-change-transform lg:mx-0"
+        >
+          I am at my best when one hard problem needs all of it.
         </motion.p>
       </div>
     </section>
