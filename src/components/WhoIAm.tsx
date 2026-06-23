@@ -74,18 +74,13 @@ export default function WhoIAm() {
       />
 
       {/* Statement — RIGHT, vertically centered against the grounded portrait. */}
-      <div className="w-full text-center lg:ml-auto lg:w-[52%] lg:pl-8 lg:text-left">
+      <div className="w-full text-center lg:ml-auto lg:w-[56%] lg:pl-8 lg:text-left">
+        {/* Name anchor — opens the section in place of an eyebrow. This is the
+            only place the name appears site-wide, so it greets in Spectral:
+            present and confident, but still clearly subordinate to the headline. */}
         <motion.p
           style={{ opacity: eyebrowO, y: eyebrowY }}
-          className="mb-6 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-sm font-semibold uppercase tracking-[0.24em] text-teal will-change-transform sm:justify-center lg:justify-start"
-        >
-          Who I am
-        </motion.p>
-
-        {/* Small lead-in above the headline. */}
-        <motion.p
-          style={{ opacity: lineO, y: lineY }}
-          className="mb-4 font-sans text-lg leading-relaxed text-ink/60 will-change-transform"
+          className="mb-4 font-display font-medium leading-tight text-sage text-[clamp(1.4rem,2.6vw,2rem)] will-change-transform"
         >
           Hi, I'm Rafiq.
         </motion.p>
@@ -99,7 +94,7 @@ export default function WhoIAm() {
 
         <motion.p
           style={{ opacity: paraO, y: paraY }}
-          className="mx-auto mt-7 max-w-xl text-pretty text-lg leading-relaxed text-ink/70 will-change-transform lg:mx-0"
+          className="mx-auto mt-7 max-w-2xl text-pretty text-[1.05rem] leading-relaxed text-ink/70 will-change-transform lg:mx-0"
         >
           Doing one thing well kept earning me the next, harder problem. That is how I have ended up
           working across very different fields that ask for the same thing underneath: read the
