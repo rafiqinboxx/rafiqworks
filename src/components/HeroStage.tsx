@@ -74,9 +74,6 @@ export default function HeroStage({
   const portComposeY = useTransform(c, [0.0, 0.55], [reduce ? 0 : 72, 0], { ease: EASE });
   const portScale = useTransform(c, [0.0, 0.6], [reduce ? 1 : 0.93, 1], { ease: EASE });
 
-  const kickerOpacity = useTransform(c, [0.16, 0.36], [0, 1]);
-  const kickerY = useTransform(c, [0.16, 0.36], [reduce ? 0 : 16, 0], { ease: EASE });
-
   const l1Y = useTransform(c, [0.28, 0.5], [reduce ? "0%" : "115%", "0%"], { ease: EASE });
   const l1O = useTransform(c, [0.28, 0.5], [0, 1]);
   const l2Y = useTransform(c, [0.4, 0.62], [reduce ? "0%" : "115%", "0%"], { ease: EASE });
@@ -131,13 +128,6 @@ export default function HeroStage({
         className="relative z-10 mx-auto w-full max-w-7xl px-6 sm:px-10"
       >
         <div className="mx-auto max-w-[34rem] text-center sm:mx-0 sm:max-w-[44rem] sm:text-left lg:max-w-[52rem]">
-          <motion.p
-            style={{ opacity: kickerOpacity, y: kickerY }}
-            className="mb-5 text-xs font-semibold uppercase tracking-[0.32em] text-teal sm:mb-7 sm:text-sm"
-          >
-            Rafiq
-          </motion.p>
-
           <h1 className="font-display font-medium leading-[1.02] text-balance text-ink [text-shadow:0_1px_0_rgba(237,230,217,0.6)]">
             <span className="block overflow-hidden pb-[0.08em]">
               <motion.span
