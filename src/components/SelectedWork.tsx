@@ -56,6 +56,11 @@ const RECEDE_LIFT = 30; // px a covered card lifts so its top peeks above the ne
 const TRANSITION_EASE = cubicBezier(0.66, 0, 0.34, 1);
 const STACK_BREAKPOINT = "(max-width: 1023px)"; // below this we use the plain vertical list
 
+// SINGLE SOURCE OF TRUTH for the Selected Work list heading. It renders only on
+// the mobile / reduced-motion static list (the desktop pin uses the persistent
+// eyebrow instead, so it has no separate headline). No stray legacy copy.
+const STACK_HEADLINE = "A few problems worth solving.";
+
 type Work = {
   id: string;
   route: string;
@@ -418,7 +423,7 @@ function WorkStackStatic() {
       </Reveal>
       <Reveal delay={0.05}>
         <h2 className="mb-10 font-display text-section font-medium text-balance text-ink">
-          A few problems worth solving.
+          {STACK_HEADLINE}
         </h2>
       </Reveal>
 
