@@ -39,7 +39,7 @@ export default function KindWords() {
   return (
     <section
       id="kind-words"
-      className="relative bg-oatmeal px-6 py-28 sm:px-10 sm:py-36 lg:py-40"
+      className="relative bg-oatmeal-deep px-6 py-28 sm:px-10 sm:py-36 lg:py-40"
     >
       <div className="mx-auto w-full max-w-6xl">
         {/* Section label — shared site-wide eyebrow treatment. */}

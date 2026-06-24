@@ -6,13 +6,10 @@ import Reveal from "./Reveal";
    no support copy, no actions. Its weight comes entirely from isolation —
    generous vertical space and a large, calm Spectral statement, centered.
 
-   Background = DEEPER oatmeal.deep so the beat reads as its OWN block: it gets a
-   clean tone change from Selected Work (base -> deep) on entry, rather than
-   blending into Selected Work's base. (With base before it and deep How I Work
-   after it, a single inserted block can't differ from BOTH neighbours using only
-   two tones; deep is chosen so the entry boundary off Selected Work is the crisp
-   one. Its huge isolating padding keeps it visually distinct from How I Work
-   despite the shared tone.) See note in App.tsx.
+   Background = DEEPER oatmeal.deep. The Thesis is a full section in the
+   alternating rhythm, so the whole sequence was re-cascaded when it was inserted:
+   Selected Work (base) / Thesis (DEEPER) / How I Work (base) / ... It alternates
+   cleanly with BOTH neighbours (base before, base after). See note in App.tsx.
 
    Motion: only the shared Reveal fade/rise on scroll-in (honors reduced-motion).
    No pin, no heavy animation.

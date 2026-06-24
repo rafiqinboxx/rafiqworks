@@ -32,7 +32,7 @@ export default function HowIWork() {
   return (
     <section
       id="how-i-work"
-      className="relative bg-oatmeal-deep px-6 py-28 sm:px-10 sm:py-36 lg:py-40"
+      className="relative bg-oatmeal px-6 py-28 sm:px-10 sm:py-36 lg:py-40"
     >
       {/* Wide content sits in an OFFSET column: pushed off the left margin with a
           deliberate right gutter of whitespace, so it reads as composed editorial

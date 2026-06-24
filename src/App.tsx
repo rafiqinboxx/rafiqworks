@@ -39,9 +39,10 @@ function MainScroll() {
       <Summit />
       <WhoIAm />
       <SelectedWork />
-      {/* Standalone thesis beat on the DEEPER tone: gets a clean base->deep tone
-          change off Selected Work so it reads as its own block (and breaks the
-          long base run on mobile, where Selected Work is a tall static list). */}
+      {/* Standalone thesis beat = a full section in the alternating rhythm, on
+          the DEEPER tone. The downstream sections were re-cascaded so nothing
+          collides: SelectedWork base / Thesis DEEPER / HowIWork base / KindWords
+          DEEPER / Writing base / Contact dark. */}
       <Thesis />
       <HowIWork />
       <KindWords />
