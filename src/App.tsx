@@ -5,6 +5,7 @@ import Journey from "./journey/Journey";
 import Summit from "./components/Summit";
 import WhoIAm from "./components/WhoIAm";
 import SelectedWork from "./components/SelectedWork";
+import Thesis from "./components/Thesis";
 import HowIWork from "./components/HowIWork";
 import KindWords from "./components/KindWords";
 import CaseStudyStub, { CASE_STUDY_PATHS } from "./components/CaseStudyStub";
@@ -38,6 +39,9 @@ function MainScroll() {
       <Summit />
       <WhoIAm />
       <SelectedWork />
+      {/* Standalone thesis beat (base oatmeal) -> How I Work (deeper tone):
+          base->deep keeps the flat-band alternation reading into How I Work. */}
+      <Thesis />
       <HowIWork />
       <KindWords />
       <WritingThinking />
