@@ -56,11 +56,6 @@ const RECEDE_LIFT = 30; // px a covered card lifts so its top peeks above the ne
 const TRANSITION_EASE = cubicBezier(0.66, 0, 0.34, 1);
 const STACK_BREAKPOINT = "(max-width: 1023px)"; // below this we use the plain vertical list
 
-// SINGLE SOURCE OF TRUTH for the Selected Work list heading. It renders only on
-// the mobile / reduced-motion static list (the desktop pin uses the persistent
-// eyebrow instead, so it has no separate headline). No stray legacy copy.
-const STACK_HEADLINE = "A few problems worth solving.";
-
 type Work = {
   id: string;
   route: string;
@@ -417,14 +412,9 @@ function WorkStackStatic() {
   return (
     <div className="mx-auto w-full max-w-2xl px-6 pb-28 pt-28 sm:px-10 sm:py-36">
       <Reveal>
-        <p className="mb-6 flex flex-wrap items-center gap-3 text-sm font-semibold uppercase tracking-[0.24em] text-teal">
+        <p className="mb-12 flex flex-wrap items-center gap-3 text-sm font-semibold uppercase tracking-[0.24em] text-teal sm:mb-14">
           Some of my work
         </p>
-      </Reveal>
-      <Reveal delay={0.05}>
-        <h2 className="mb-10 font-display text-section font-medium text-balance text-ink">
-          {STACK_HEADLINE}
-        </h2>
       </Reveal>
 
       <div className="flex flex-col gap-6">
