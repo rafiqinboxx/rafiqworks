@@ -256,7 +256,7 @@ function CardFace({ w, i, variant }: { w: Work; i: number; variant: "wide" | "st
         <div>
           <div className="mb-4 flex flex-wrap items-center gap-3">
             <span className="text-xs font-semibold uppercase tracking-[0.24em] text-teal">
-              Selected Work / {num}
+              Some of my work / {num}
             </span>
             <span className="rounded-full border border-brown/30 px-2.5 py-0.5 text-[10px] font-medium tracking-[0.12em] text-brown/70">
               Placeholder copy
