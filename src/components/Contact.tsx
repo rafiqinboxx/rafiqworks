@@ -20,8 +20,8 @@ import { LINKS } from "../lib/site";
    Motion: only a gentle Reveal fade/rise on entry (honors reduced-motion).
    No pinning.
 
-   NOTE: eyebrow + sub-line are flagged PLACEHOLDER pending the site-wide copy
-   pass. Email/LinkedIn are real.
+   NOTE: the eyebrow has been removed; the sub-line copy is still placeholder
+   pending the site-wide copy pass. Email/LinkedIn are real.
    ========================================================================== */
 
 const PETROL = "#243B37"; // warm-dark petrol teal — closing section only
@@ -34,19 +34,10 @@ export default function Contact() {
       style={{ backgroundColor: PETROL }}
     >
       <div className="mx-auto w-full max-w-2xl text-center">
-        {/* Eyebrow — sage reads cleanly on the dark; placeholder flag. */}
-        <Reveal>
-          <p className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-sm font-semibold uppercase tracking-[0.24em] text-sage">
-            Contact
-            <span className="rounded-full border border-oatmeal/25 px-2.5 py-0.5 text-[10px] font-medium tracking-[0.12em] text-oatmeal/55">
-              Placeholder copy
-            </span>
-          </p>
-        </Reveal>
-
+        {/* No eyebrow: the headline orients this closing section on its own. */}
         {/* Headline — Spectral, oatmeal, large. Intro callback. */}
-        <Reveal delay={0.05}>
-          <h2 className="mt-6 font-display font-medium leading-[1.05] text-balance text-oatmeal text-[clamp(2.5rem,6vw,5rem)]">
+        <Reveal>
+          <h2 className="font-display font-medium leading-[1.05] text-balance text-oatmeal text-[clamp(2.5rem,6vw,5rem)]">
             Got a problem worth solving?
           </h2>
         </Reveal>

@@ -14,8 +14,8 @@
    Motion: a single gentle fade/rise on entry via Reveal, which honors
    prefers-reduced-motion (content simply appears). No pinning, no spectacle.
 
-   NOTE: the quotes/attributions are REAL and verbatim. The label keeps a
-   "Placeholder copy" marker only while site-wide section copy is finalized.
+   NOTE: the quotes/attributions are REAL and verbatim. The eyebrow is final
+   ("People who were there") and its placeholder pill has been removed.
    ========================================================================== */
 import Reveal from "./Reveal";
 
@@ -45,10 +45,7 @@ export default function KindWords() {
         {/* Section label — shared site-wide eyebrow treatment. */}
         <Reveal>
           <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-semibold uppercase tracking-[0.24em] text-teal">
-            Kind words
-            <span className="rounded-full border border-brown/30 px-2.5 py-0.5 text-[10px] font-medium tracking-[0.12em] text-brown/70">
-              Placeholder copy
-            </span>
+            People who were there
           </p>
         </Reveal>
 

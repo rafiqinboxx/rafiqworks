@@ -18,8 +18,9 @@ import { LINKS } from "../lib/site";
 
    Motion: only the calm Reveal fade/rise on entry (honors reduced-motion).
 
-   NOTE: descriptors are PLACEHOLDER (flagged in the UI beside the label). The
-   names/links are real; real descriptor copy lands in the site-wide copy pass.
+   NOTE: descriptors are still PLACEHOLDER (real copy in the site-wide pass); the
+   names/links are real. The eyebrow is final ("Thinking in public") and its
+   placeholder pill has been removed.
    ========================================================================== */
 
 type Pointer = { name: string; descriptor: string; href: string };
@@ -49,11 +50,7 @@ export default function WritingThinking() {
         {/* Standardized section eyebrow. */}
         <Reveal>
           <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-semibold uppercase tracking-[0.24em] text-teal">
-            Writing &amp; thinking
-            {/* clearly-marked placeholder flag — remove when real copy lands */}
-            <span className="rounded-full border border-brown/30 px-2.5 py-0.5 text-[10px] font-medium tracking-[0.12em] text-brown/70">
-              Placeholder copy
-            </span>
+            Thinking in public
           </p>
         </Reveal>
 

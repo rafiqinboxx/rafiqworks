@@ -15,8 +15,9 @@
    Because there is no motion at all, prefers-reduced-motion needs nothing
    disabled here; it is honored trivially.
 
-   NOTE: copy below is PLACEHOLDER (flagged in the UI beside the label). It is
-   sized to real statement length so the layout survives the real wording later.
+   NOTE: the three statements are still placeholder, sized to real statement
+   length so the layout survives the real wording later. The eyebrow ("How I
+   work") is final and its placeholder pill has been removed.
    ========================================================================== */
 
 // Three single statements, no support lines. Placeholder, on-theme with the
@@ -41,9 +42,6 @@ export default function HowIWork() {
           {/* Section label — matches the other sections' eyebrow treatment. */}
           <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-semibold uppercase tracking-[0.24em] text-teal">
             How I work
-            <span className="rounded-full border border-brown/30 px-2.5 py-0.5 text-[10px] font-medium tracking-[0.12em] text-brown/70">
-              Placeholder copy
-            </span>
           </p>
 
           {/* Three statements, separated by thin sage hairline rules. */}
