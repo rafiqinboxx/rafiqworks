@@ -424,7 +424,7 @@ function WorkStackStatic() {
       </Reveal>
       <Reveal delay={0.05}>
         <h2 className="mb-10 font-display text-section font-medium text-balance text-ink">
-          A few problems worth solving, and what shipped.
+          A few problems worth solving.
         </h2>
       </Reveal>
 
