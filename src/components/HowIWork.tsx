@@ -7,25 +7,41 @@
    and you scroll to it like reading a beautifully set page. The stillness is the
    point: a restful, confident pause where all the quality lives in type and space.
 
-   Treatment: three PURE single statements (no support text), each an index
-   number (01/02/03) + the statement in Cormorant Garamond, separated by thin
-   sage hairline rules. No cards, no boxes. All three sit together in one
-   compact screen, set in an editorial offset column with generous space.
+   Treatment: four principles, each a hanging index number (01-04) + a bold
+   display headline and a muted supporting line, separated by thin sage hairline
+   rules. No cards, no boxes. They sit together in an editorial offset column.
 
    Because there is no motion at all, prefers-reduced-motion needs nothing
    disabled here; it is honored trivially.
 
-   NOTE: the three statements are still placeholder, sized to real statement
-   length so the layout survives the real wording later. The eyebrow ("How I
-   work") is final and its placeholder pill has been removed.
+   NOTE: copy below is FINAL. The eyebrow ("How I work") is final and its
+   placeholder pill has been removed.
    ========================================================================== */
 
-// Three single statements, no support lines. Placeholder, on-theme with the
-// "research-driven execution" thesis.
-const STATEMENTS: string[] = [
-  "I start with the question everyone skipped, then build the system that answers it.",
-  "Ship something real early, learn from first contact, and let the evidence redraw the plan.",
-  "The hard part is judgment under pressure, never the tools. I keep the human call in the loop.",
+// Four principles, each a bold headline + one supporting line. Final copy.
+type Principle = { headline: string; support: string };
+
+const PRINCIPLES: Principle[] = [
+  {
+    headline: "I start with the win.",
+    support:
+      "Before anything begins, I get clear on what winning looks like and work backwards from it. Not just to finish the work, but to finish it well.",
+  },
+  {
+    headline: "I get the right people in the room.",
+    support:
+      "I don't try to do it all alone. If someone can get us there faster or better, I bring them in, get everyone aligned on what matters, and we move together.",
+  },
+  {
+    headline: "I stay curious before I decide.",
+    support:
+      "I'd rather understand a problem properly than rush to look decisive. That understanding is usually what makes the next move the right one.",
+  },
+  {
+    headline: "I find the friction and remove it.",
+    support:
+      "Between where we are and the result, there's usually something slowing the work down. I look for it, clear it, and keep the effort moving.",
+  },
 ];
 
 export default function HowIWork() {
@@ -44,20 +60,25 @@ export default function HowIWork() {
             How I work
           </p>
 
-          {/* Three statements, separated by thin sage hairline rules. */}
+          {/* Four principles, separated by thin sage hairline rules. */}
           <div className="mt-12 border-t border-sage/30 sm:mt-14">
-            {STATEMENTS.map((line, i) => (
+            {PRINCIPLES.map((p, i) => (
               <div
                 key={i}
-                className="grid grid-cols-[auto_1fr] items-baseline gap-x-5 border-b border-sage/30 py-6 sm:gap-x-8 sm:py-8 lg:gap-x-12"
+                className="grid grid-cols-[auto_1fr] items-baseline gap-x-5 border-b border-sage/30 py-8 sm:gap-x-8 sm:py-10 lg:gap-x-12"
               >
                 {/* Quiet hanging index — the one structural device. */}
                 <span className="select-none font-sans text-xs font-semibold tracking-[0.22em] text-sage/70 sm:text-sm">
                   {String(i + 1).padStart(2, "0")}
                 </span>
-                <p className="max-w-3xl font-display font-medium leading-[1.12] text-balance text-ink text-[clamp(1.3rem,2.9vw,2.15rem)]">
-                  {line}
-                </p>
+                <div className="max-w-3xl">
+                  <p className="font-display font-medium leading-[1.12] text-balance text-ink text-[clamp(1.3rem,2.9vw,2.15rem)]">
+                    {p.headline}
+                  </p>
+                  <p className="mt-3 max-w-2xl text-pretty font-sans text-base leading-relaxed text-ink/65 sm:mt-4 sm:text-lg">
+                    {p.support}
+                  </p>
+                </div>
               </div>
             ))}
           </div>
