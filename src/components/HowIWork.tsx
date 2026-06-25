@@ -24,23 +24,21 @@ type Principle = { headline: string; support: string };
 const PRINCIPLES: Principle[] = [
   {
     headline: "I start with the win.",
-    support:
-      "Before anything begins, I get clear on what winning looks like and work backwards from it. Not just to finish the work, but to finish it well.",
+    support: "I define the result before I begin, then work backwards from there.",
   },
   {
     headline: "I get the right people in the room.",
     support:
-      "I don't try to do it all alone. If someone can get us there faster or better, I bring them in, get everyone aligned on what matters, and we move together.",
+      "I bring in the people who can make the work faster or better, then align us on the result.",
   },
   {
     headline: "I stay curious before I decide.",
     support:
-      "I'd rather understand a problem properly than rush to look decisive. That understanding is usually what makes the next move the right one.",
+      "I take the time to understand the problem properly, so the next move is grounded.",
   },
   {
     headline: "I find the friction and remove it.",
-    support:
-      "Between where we are and the result, there's usually something slowing the work down. I look for it, clear it, and keep the effort moving.",
+    support: "I find what is slowing the work down, clear it, and keep the result moving.",
   },
 ];
 
@@ -65,7 +63,7 @@ export default function HowIWork() {
             {PRINCIPLES.map((p, i) => (
               <div
                 key={i}
-                className="grid grid-cols-[auto_1fr] items-baseline gap-x-5 border-b border-sage/30 py-8 sm:gap-x-8 sm:py-10 lg:gap-x-12"
+                className="grid grid-cols-[auto_1fr] items-baseline gap-x-5 border-b border-sage/30 py-6 sm:gap-x-8 sm:py-8 lg:gap-x-12"
               >
                 {/* Quiet hanging index — the one structural device. */}
                 <span className="select-none font-sans text-xs font-semibold tracking-[0.22em] text-sage/70 sm:text-sm">
