@@ -34,19 +34,24 @@ export default function Contact() {
       style={{ backgroundColor: PETROL }}
     >
       <div className="mx-auto w-full max-w-2xl text-center">
-        {/* No eyebrow: the headline orients this closing section on its own. */}
-        {/* Headline — Spectral, oatmeal, large. Intro callback. */}
+        {/* Eyebrow — shared treatment, sage so it stays legible on the dark petrol. */}
         <Reveal>
+          <p className="mb-6 text-sm font-semibold uppercase tracking-[0.24em] text-sage">
+            Reach out
+          </p>
+        </Reveal>
+
+        {/* Headline — Spectral, oatmeal, large. */}
+        <Reveal delay={0.05}>
           <h2 className="font-display font-medium leading-[1.05] text-balance text-oatmeal text-[clamp(2.5rem,6vw,5rem)]">
-            Got a problem worth solving?
+            Let's talk about the hard part.
           </h2>
         </Reveal>
 
-        {/* Sub-line — Hanken, muted oatmeal. Placeholder. */}
+        {/* Sub-line — Hanken, muted oatmeal. */}
         <Reveal delay={0.1}>
           <p className="mx-auto mt-6 max-w-xl text-pretty font-sans text-lg leading-relaxed text-oatmeal/70 sm:text-xl">
-            If it is messy, undefined, or arrived without a plan, that is exactly the kind of thing
-            worth a conversation.
+            Especially if it's still messy or half-formed. That's the part I like.
           </p>
         </Reveal>
 
