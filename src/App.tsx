@@ -11,7 +11,6 @@ import KindWords from "./components/KindWords";
 import CaseStudyStub, { CASE_STUDY_PATHS } from "./components/CaseStudyStub";
 import WritingThinking from "./components/WritingThinking";
 import Contact from "./components/Contact";
-import { Footer } from "./components/Sections";
 import Diagnostic from "./overlays/Diagnostic";
 import Blueprint from "./overlays/Blueprint";
 import Campaigns from "./overlays/Campaigns";
@@ -48,7 +47,6 @@ function MainScroll() {
       <KindWords />
       <WritingThinking />
       <Contact />
-      <Footer />
     </main>
   );
 }
