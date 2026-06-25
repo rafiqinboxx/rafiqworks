@@ -28,13 +28,11 @@ const PRINCIPLES: Principle[] = [
   },
   {
     headline: "I get the right people in the room.",
-    support:
-      "I bring in the people who can make the work faster or better, then align us on the result.",
+    support: "I bring in the people who can make the work faster or better.",
   },
   {
     headline: "I stay curious before I decide.",
-    support:
-      "I take the time to understand the problem properly, so the next move is grounded.",
+    support: "I take the time to understand the problem before acting.",
   },
   {
     headline: "I find the friction and remove it.",
