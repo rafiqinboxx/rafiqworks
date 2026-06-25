@@ -63,7 +63,7 @@ export default function WritingThinking() {
                 <a
                   href={p.href}
                   {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                  className="group block py-9 sm:py-12"
+                  className="group block py-5 sm:py-6"
                 >
                   <div className="flex items-start justify-between gap-6">
                     <div className="flex flex-col gap-2.5">

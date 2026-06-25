@@ -61,7 +61,7 @@ export default function HowIWork() {
             {PRINCIPLES.map((p, i) => (
               <div
                 key={i}
-                className="grid grid-cols-[auto_1fr] items-baseline gap-x-5 border-b border-sage/30 py-6 sm:gap-x-8 sm:py-8 lg:gap-x-12"
+                className="grid grid-cols-[auto_1fr] items-baseline gap-x-5 border-b border-sage/30 py-5 sm:gap-x-8 sm:py-6 lg:gap-x-12"
               >
                 {/* Quiet hanging index — the one structural device. */}
                 <span className="select-none font-sans text-xs font-semibold tracking-[0.22em] text-sage/70 sm:text-sm">
