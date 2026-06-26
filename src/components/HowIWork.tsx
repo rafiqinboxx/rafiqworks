@@ -27,8 +27,8 @@ const PRINCIPLES: Principle[] = [
     support: "I face every problem with a raw love for learning something new.",
   },
   {
-    headline: "I start with the win.",
-    support: "I define the result before I begin, then work backwards from there.",
+    headline: "I read the whole board.",
+    support: "Up close every problem feels huge. Step back and the right move gets clear.",
   },
   {
     headline: "I bring in the right people.",
