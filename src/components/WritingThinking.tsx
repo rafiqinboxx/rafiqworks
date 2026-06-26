@@ -27,19 +27,19 @@ type Pointer = { name: string; descriptor: string; href: string };
 
 const POINTERS: Pointer[] = [
   {
+    name: "LinkedIn",
+    descriptor: "Where I think out loud, most days.",
+    href: "https://www.linkedin.com/in/syedrafiqahmed/recent-activity/all/",
+  },
+  {
     name: "Clarity Circuit",
-    descriptor: "Essays that simplify complex topics",
+    descriptor: "Clear, simplified knowledge on complex topics.",
     href: LINKS.clarityCircuit,
   },
   {
     name: "What If",
-    descriptor: "Speculative takes on what's next",
+    descriptor: "What if famous brands made bolder moves?",
     href: "https://www.linkedin.com/newsletters/what-if%3F-7194604684785901568/",
-  },
-  {
-    name: "LinkedIn",
-    descriptor: "Where I post and think out loud",
-    href: "https://www.linkedin.com/in/syedrafiqahmed/recent-activity/all/",
   },
 ];
 
@@ -63,7 +63,7 @@ export default function WritingThinking() {
                 <a
                   href={p.href}
                   {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                  className="group block py-5 sm:py-6"
+                  className="group block rounded-md py-5 outline-none focus-visible:ring-2 focus-visible:ring-sage focus-visible:ring-offset-2 focus-visible:ring-offset-oatmeal sm:py-6"
                 >
                   <div className="flex items-start justify-between gap-6">
                     <div className="flex flex-col gap-2.5">
