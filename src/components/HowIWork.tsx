@@ -68,7 +68,7 @@ export default function HowIWork() {
                   {String(i + 1).padStart(2, "0")}
                 </span>
                 <div className="max-w-3xl">
-                  <p className="font-display font-medium leading-[1.12] text-balance text-ink text-[clamp(1.3rem,2.9vw,2.15rem)]">
+                  <p className="font-display font-medium leading-[1.12] text-balance text-ink text-[1.1rem] sm:text-[clamp(1.3rem,2.9vw,2.15rem)]">
                     {p.headline}
                   </p>
                   <p className="mt-3 max-w-2xl text-pretty font-sans text-base leading-relaxed text-ink/65 sm:mt-4 sm:text-lg">
