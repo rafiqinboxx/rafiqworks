@@ -23,16 +23,16 @@ type Principle = { headline: string; support: string };
 
 const PRINCIPLES: Principle[] = [
   {
+    headline: "My curiosity is the starting point.",
+    support: "I face every problem with a raw love for learning something new.",
+  },
+  {
     headline: "I start with the win.",
     support: "I define the result before I begin, then work backwards from there.",
   },
   {
     headline: "I bring in the right people.",
     support: "I bring in the people who can make the work faster or better.",
-  },
-  {
-    headline: "I stay curious before I decide.",
-    support: "I take the time to understand the problem before acting.",
   },
   {
     headline: "I find the friction and remove it.",
