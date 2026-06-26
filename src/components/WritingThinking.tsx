@@ -72,7 +72,7 @@ export default function WritingThinking() {
                         {p.name}
                       </span>
                       {/* Descriptor — Hanken, muted, short. */}
-                      <span className="max-w-md font-sans text-[0.95rem] leading-snug text-ink/55 sm:text-lg">
+                      <span className="max-w-md font-sans text-[0.8rem] leading-snug text-ink/55 sm:text-lg">
                         {p.descriptor}
                       </span>
                     </div>
