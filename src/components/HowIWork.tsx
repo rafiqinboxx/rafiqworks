@@ -71,7 +71,7 @@ export default function HowIWork() {
                   <p className="font-display font-medium leading-[1.12] text-balance text-ink text-lg sm:text-[clamp(1.3rem,2.9vw,2.15rem)]">
                     {p.headline}
                   </p>
-                  <p className="mt-3 max-w-2xl text-pretty font-sans text-base leading-relaxed text-ink/65 sm:mt-4 sm:text-lg">
+                  <p className="mt-3 max-w-2xl text-pretty font-sans text-sm leading-relaxed text-ink/65 sm:mt-4 sm:text-base">
                     {p.support}
                   </p>
                 </div>
