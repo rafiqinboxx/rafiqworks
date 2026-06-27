@@ -61,47 +61,42 @@ type Work = {
   route: string;
   headline: string;
   support: string;
-  metricValue: string;
-  metricLabel: string;
+  proof: string;
 };
 
-// Order = priority = stack order = mobile list order. Copy unchanged.
+// Order = priority = stack order = mobile list order. AI-first.
 const WORKS: Work[] = [
   {
     id: "ai-diagnostic",
     route: "/work/ai-diagnostic",
-    headline: "Nobody could see how AI was really being used at work. So I measured it.",
+    headline: "Before the AI strategy, I mapped real usage.",
     support:
-      "A company-wide diagnostic that turned scattered, invisible AI habits into one clear picture leaders could finally act on.",
-    metricValue: "149",
-    metricLabel: "people surveyed, one clear signal",
-  },
-  {
-    id: "ipac",
-    route: "/work/ipac",
-    headline: "Move millions of people across states that share neither language nor mood.",
-    support:
-      "Field campaigns coordinated under pressure, where one slow decision is measured in millions of people never reached.",
-    metricValue: "7 crore",
-    metricLabel: "people reached organically",
+      "A company-wide diagnostic across four teams showed the real uses, the risks, and the gaps a policy had to address.",
+    proof: "149 surveyed",
   },
   {
     id: "blueprint",
     route: "/work/blueprint",
-    headline: "Teams wanted the speed of AI without giving up their own judgment.",
+    headline: "Healthcare AI needed a way to decide. I built the blueprint for that.",
     support:
-      "A 54-page operating framework for putting AI to work in a high-stakes setting without losing the human call.",
-    metricValue: "54",
-    metricLabel: "page operating framework",
+      "The tools, risks, costs, and controls in one reference, instead of a team piecing it together from vendor pages.",
+    proof: "Blueprint to implement AI",
+  },
+  {
+    id: "ipac",
+    route: "/work/ipac",
+    headline: "Three states. 7+ crore people. I learned what scale feels like.",
+    support:
+      "I led digital and content strategy across campaigns: social media, volunteer networks, app adoption, and digital funnels.",
+    proof: "1M+ app downloads",
   },
   {
     id: "clarity",
     route: "/work/clarity",
-    headline: "An idea is not a product until one person ships the whole thing alone.",
+    headline: "Founded Clarity Circuit to make complex topics easier to understand.",
     support:
-      "Built and ranked a product end to end, solo: the research, the design, the build, and the long tail of being found.",
-    metricValue: "Solo",
-    metricLabel: "built and ranked, end to end",
+      "I turned a clear user problem into a live education platform, owning the product, the content system, and how it got discovered.",
+    proof: "Idea to launch",
   },
 ];
 
@@ -241,20 +236,14 @@ function CardFace({ w, i, variant }: { w: Work; i: number; variant: "wide" | "st
         ].join(" ")}
       >
         <PlaceholderArt i={i} />
-        <span className="absolute bottom-3 left-3 rounded-full bg-oatmeal/75 px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.14em] text-ink/55 backdrop-blur-sm">
-          work visual coming later
-        </span>
       </div>
 
       {/* TEXT SIDE */}
       <div className={["flex flex-1 flex-col justify-between", wide ? "p-8 lg:p-10" : "p-7"].join(" ")}>
         <div>
-          <div className="mb-4 flex flex-wrap items-center gap-3">
+          <div className="mb-4">
             <span className="text-xs font-semibold uppercase tracking-[0.24em] text-teal">
               Some of my work / {num}
-            </span>
-            <span className="rounded-full border border-brown/30 px-2.5 py-0.5 text-[10px] font-medium tracking-[0.12em] text-brown/70">
-              Placeholder copy
             </span>
           </div>
           <h3
@@ -271,14 +260,10 @@ function CardFace({ w, i, variant }: { w: Work; i: number; variant: "wide" | "st
         </div>
 
         <div className="mt-6 flex flex-col items-start gap-4 sm:flex-row sm:items-end sm:justify-between sm:gap-6">
-          <div>
-            <div className="font-display text-4xl font-medium leading-none text-teal sm:text-5xl">
-              {w.metricValue}
-            </div>
-            <div className="mt-2 max-w-[15rem] text-xs uppercase tracking-[0.14em] text-ink/55">
-              {w.metricLabel}
-            </div>
-          </div>
+          {/* Left proof line — a quiet credential in place of the old big stat. */}
+          <span className="text-sm font-medium uppercase tracking-[0.14em] text-teal">
+            {w.proof}
+          </span>
           <span className="inline-flex items-center gap-2 whitespace-nowrap pb-1 text-sm font-medium uppercase tracking-[0.14em] text-ink/55 transition-colors duration-300 group-hover:text-teal">
             View case study
             <span className="transition-transform duration-300 group-hover:translate-x-1">&rarr;</span>
