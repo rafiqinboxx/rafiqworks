@@ -159,20 +159,28 @@ function CardFace({ w, i, variant }: { w: Work; i: number; variant: "wide" | "st
         wide ? "h-[min(60vh,460px)] w-[min(94vw,1060px)] flex-row" : "w-full flex-col",
       ].join(" ")}
     >
-      {/* IMAGE AREA — the real work visual, cover-fit and centered in the panel. */}
+      {/* IMAGE AREA — the real work visual, cover-fit in the panel. The panel
+          carries a deep ink-brown fallback so any sub-pixel seam at the rounded
+          mask edge reads dark (invisible against the images' dark edges) rather
+          than showing the light card background. */}
       <div
         className={[
-          "relative overflow-hidden bg-tan/20",
+          "relative overflow-hidden bg-[#2A211C]",
           wide ? "h-full w-[44%] border-r border-brown/12" : "aspect-[16/10] w-full border-b border-brown/12",
         ].join(" ")}
       >
         <img
           src={w.image}
           alt={w.alt}
-          // scale-[1.02] bleeds the image ~1% past the panel edges so no card
-          // background hairline shows through the rounded-corner clip.
-          className="absolute inset-0 h-full w-full scale-[1.02] object-cover"
-          style={{ objectPosition: w.imagePosition ?? "center" }}
+          // scale-[1.03] bleeds the image ~1.5% past the panel edges so no card
+          // background hairline shows through the rounded-corner clip. For the
+          // top-anchored image (card 04) the transform scales from the top, so
+          // the extra bleed crops from the BOTTOM and the logo stays in view.
+          className="absolute inset-0 h-full w-full scale-[1.03] object-cover"
+          style={{
+            objectPosition: w.imagePosition ?? "center",
+            transformOrigin: w.imagePosition === "top" ? "top center" : "center",
+          }}
           loading="lazy"
           draggable={false}
         />
