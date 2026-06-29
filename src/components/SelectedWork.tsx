@@ -9,6 +9,7 @@ import {
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import Reveal from "./Reveal";
+import { ASSETS } from "../lib/site";
 
 /* ==========================================================================
    SECTION 3 — "Selected Work". The site's SECOND (and final) sanctioned wow.
@@ -62,6 +63,8 @@ type Work = {
   headline: string;
   support: string;
   proof: string;
+  image: string;
+  alt: string;
 };
 
 // Order = priority = stack order = mobile list order. AI-first.
@@ -73,6 +76,8 @@ const WORKS: Work[] = [
     support:
       "A company-wide diagnostic across four teams showed the real uses, the risks, and the gaps a policy had to address.",
     proof: "149 surveyed",
+    image: ASSETS.work01,
+    alt: "AI usage diagnostic dashboard across a team",
   },
   {
     id: "blueprint",
@@ -81,6 +86,8 @@ const WORKS: Work[] = [
     support:
       "The tools, risks, costs, and controls in one reference, instead of a team piecing it together from vendor pages.",
     proof: "Blueprint to implement AI",
+    image: ASSETS.work02,
+    alt: "AI Blueprint for Healthcare document",
   },
   {
     id: "ipac",
@@ -89,6 +96,8 @@ const WORKS: Work[] = [
     support:
       "I led digital and content strategy across campaigns: social media, volunteer networks, app adoption, and digital funnels.",
     proof: "1M+ app downloads",
+    image: ASSETS.work03,
+    alt: "Large political campaign rally crowd",
   },
   {
     id: "clarity",
@@ -97,6 +106,8 @@ const WORKS: Work[] = [
     support:
       "I turned a clear user problem into a live education platform, owning the product, the content system, and how it got discovered.",
     proof: "Idea to launch",
+    image: ASSETS.work04,
+    alt: "Clarity Circuit education website",
   },
 ];
 
@@ -125,91 +136,6 @@ function useStackMode() {
 }
 
 /* -------------------------------------------------------------------------- */
-/* Warm abstract placeholder art — a TEMPORARY stand-in for the real work       */
-/* visual, so we can see the card with its image side filled. Soft overlapping  */
-/* shapes in the oatmeal/sage/terracotta palette; one variant per card.         */
-/* -------------------------------------------------------------------------- */
-type Shape =
-  | { kind: "circle"; cx: number; cy: number; r: number; fill: string; o: number }
-  | { kind: "rect"; x: number; y: number; w: number; h: number; rx: number; rot: number; fill: string; o: number };
-
-const ART: { from: string; to: string; shapes: Shape[] }[] = [
-  {
-    from: "#F3EDE2",
-    to: "#D9C3A8",
-    shapes: [
-      { kind: "circle", cx: 300, cy: 110, r: 150, fill: "#7C9A92", o: 0.32 },
-      { kind: "rect", x: 30, y: 150, w: 190, h: 190, rx: 30, rot: -10, fill: "#8A6F5C", o: 0.22 },
-      { kind: "circle", cx: 120, cy: 90, r: 70, fill: "#5E8B86", o: 0.3 },
-    ],
-  },
-  {
-    from: "#F1EEE6",
-    to: "#BFD0C7",
-    shapes: [
-      { kind: "rect", x: 180, y: -20, w: 240, h: 240, rx: 36, rot: 14, fill: "#C9A88A", o: 0.4 },
-      { kind: "circle", cx: 110, cy: 250, r: 130, fill: "#5E8B86", o: 0.3 },
-      { kind: "circle", cx: 330, cy: 300, r: 90, fill: "#8A6F5C", o: 0.2 },
-    ],
-  },
-  {
-    from: "#F4ECDE",
-    to: "#C9A88A",
-    shapes: [
-      { kind: "circle", cx: 200, cy: 160, r: 150, fill: "#7C9A92", o: 0.28 },
-      { kind: "rect", x: -30, y: 40, w: 170, h: 170, rx: 26, rot: 8, fill: "#5E8B86", o: 0.26 },
-      { kind: "circle", cx: 340, cy: 90, r: 80, fill: "#8A6F5C", o: 0.22 },
-    ],
-  },
-  {
-    from: "#EFEFE7",
-    to: "#A9C2B9",
-    shapes: [
-      { kind: "rect", x: 60, y: 120, w: 280, h: 200, rx: 34, rot: -6, fill: "#C9A88A", o: 0.38 },
-      { kind: "circle", cx: 300, cy: 80, r: 110, fill: "#8A6F5C", o: 0.24 },
-      { kind: "circle", cx: 90, cy: 70, r: 60, fill: "#5E8B86", o: 0.3 },
-    ],
-  },
-];
-
-function PlaceholderArt({ i }: { i: number }) {
-  const a = ART[i % ART.length];
-  return (
-    <svg
-      viewBox="0 0 400 400"
-      preserveAspectRatio="xMidYMid slice"
-      aria-hidden="true"
-      className="absolute inset-0 h-full w-full"
-    >
-      <defs>
-        <linearGradient id={`art-${i}`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor={a.from} />
-          <stop offset="100%" stopColor={a.to} />
-        </linearGradient>
-      </defs>
-      <rect width="400" height="400" fill={`url(#art-${i})`} />
-      {a.shapes.map((s, k) =>
-        s.kind === "circle" ? (
-          <circle key={k} cx={s.cx} cy={s.cy} r={s.r} fill={s.fill} opacity={s.o} />
-        ) : (
-          <rect
-            key={k}
-            x={s.x}
-            y={s.y}
-            width={s.w}
-            height={s.h}
-            rx={s.rx}
-            fill={s.fill}
-            opacity={s.o}
-            transform={`rotate(${s.rot} ${s.x + s.w / 2} ${s.y + s.h / 2})`}
-          />
-        )
-      )}
-    </svg>
-  );
-}
-
-/* -------------------------------------------------------------------------- */
 /* The card itself — shared by the pinned stack and the mobile list.           */
 /* "wide" = landscape (image left, text right). "stacked" = image above text.  */
 /* -------------------------------------------------------------------------- */
@@ -228,14 +154,20 @@ function CardFace({ w, i, variant }: { w: Work; i: number; variant: "wide" | "st
         wide ? "h-[min(60vh,460px)] w-[min(94vw,1060px)] flex-row" : "w-full flex-col",
       ].join(" ")}
     >
-      {/* IMAGE AREA — abstract placeholder art for now; real work visual later. */}
+      {/* IMAGE AREA — the real work visual, cover-fit and centered in the panel. */}
       <div
         className={[
           "relative overflow-hidden bg-tan/20",
           wide ? "h-full w-[44%] border-r border-brown/12" : "aspect-[16/10] w-full border-b border-brown/12",
         ].join(" ")}
       >
-        <PlaceholderArt i={i} />
+        <img
+          src={w.image}
+          alt={w.alt}
+          className="absolute inset-0 h-full w-full object-cover object-center"
+          loading="lazy"
+          draggable={false}
+        />
       </div>
 
       {/* TEXT SIDE */}
