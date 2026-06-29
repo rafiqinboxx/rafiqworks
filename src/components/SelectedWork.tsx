@@ -77,7 +77,7 @@ const WORKS: Work[] = [
   {
     id: "blueprint",
     route: "/work/blueprint",
-    headline: "Healthcare AI needed a way to decide. I built the blueprint for that.",
+    headline: "AI in Healthcare needed a clear plan. I built the blueprint for that.",
     support:
       "The tools, risks, costs, and controls in one reference, instead of a team piecing it together from vendor pages.",
     proof: "Blueprint to implement AI",
