@@ -151,7 +151,11 @@ function CardFace({ w, i, variant }: { w: Work; i: number; variant: "wide" | "st
     <Link
       to={w.route}
       className={[
-        "group relative flex overflow-hidden rounded-[1.8rem] border border-brown/15",
+        // No outer border: a single border colour can't stay invisible against
+        // both a card's dark image side and its light text side, and a faint
+        // light border showed as a hairline along card 04's dark image top.
+        // The cards stay defined by their shadow-lift + background gradient.
+        "group relative flex overflow-hidden rounded-[1.8rem]",
         // OPAQUE gradient is essential: stacked cards must fully cover the one
         // beneath, or the receding card bleeds through and headlines overlap.
         "bg-[linear-gradient(135deg,#F4EFE5_0%,#E8DFD0_100%)] shadow-lift",
