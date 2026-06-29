@@ -93,7 +93,7 @@ const WORKS: Work[] = [
   {
     id: "clarity",
     route: "/work/clarity",
-    headline: "Founded Clarity Circuit to make complex topics easier to understand.",
+    headline: "I founded Clarity Circuit to make complex topics easier to understand.",
     support:
       "I turned a clear user problem into a live education platform, owning the product, the content system, and how it got discovered.",
     proof: "Idea to launch",
