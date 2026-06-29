@@ -65,6 +65,8 @@ type Work = {
   proof: string;
   image: string;
   alt: string;
+  /** object-position for the cover-fit image. Defaults to "center". */
+  imagePosition?: string;
 };
 
 // Order = priority = stack order = mobile list order. AI-first.
@@ -108,6 +110,9 @@ const WORKS: Work[] = [
     proof: "Idea to launch",
     image: ASSETS.work04,
     alt: "Clarity Circuit education website",
+    // Logo sits near the top; anchor the cover-crop to the top so mobile (a
+    // shorter panel) keeps the logo instead of cropping it away.
+    imagePosition: "top",
   },
 ];
 
@@ -164,7 +169,10 @@ function CardFace({ w, i, variant }: { w: Work; i: number; variant: "wide" | "st
         <img
           src={w.image}
           alt={w.alt}
-          className="absolute inset-0 h-full w-full object-cover object-center"
+          // scale-[1.02] bleeds the image ~1% past the panel edges so no card
+          // background hairline shows through the rounded-corner clip.
+          className="absolute inset-0 h-full w-full scale-[1.02] object-cover"
+          style={{ objectPosition: w.imagePosition ?? "center" }}
           loading="lazy"
           draggable={false}
         />
