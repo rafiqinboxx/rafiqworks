@@ -33,19 +33,30 @@ function BackLink({ label }: { label: string }) {
 // A prose beat: teal eyebrow + a stack of paragraphs, in the narrow column.
 function Beat({ eyebrow, children }: { eyebrow: string; children: React.ReactNode }) {
   return (
-    <Reveal className="mx-auto mt-12 w-full max-w-3xl px-6 sm:mt-16 sm:px-10">
+    <Reveal className="mx-auto mt-8 w-full max-w-3xl px-6 sm:mt-10 sm:px-10">
       <p className="text-sm font-semibold uppercase tracking-[0.24em] text-teal">{eyebrow}</p>
       <div className="mt-4 space-y-5 text-lg leading-relaxed text-ink/80">{children}</div>
     </Reveal>
   );
 }
 
-// A framed artifact image: wider column, oatmeal-deep mat, soft border + lift,
-// clean (no duotone). Image is width-driven (h-auto) so each aspect ratio fits
-// and nothing clips or overflows on mobile.
-function Figure({ src, caption }: { src: string; caption: string }) {
+// A framed artifact image: oatmeal-deep mat, soft border + lift, clean (no
+// duotone). Image is width-driven (h-auto) so each aspect ratio fits and nothing
+// clips or overflows on mobile.
+//   narrow: the questionnaire is a square shot; among three wide (~1.8:1) slides
+//   it would tower over them at full column width. Capping its frame to max-w-md
+//   makes the square render ~368px tall, roughly matching the wide slides' height,
+//   and sit narrower (it is the taller shape). Aspect ratio is untouched
+//   (w-full + h-auto), no crop. On mobile both are viewport-constrained, so this
+//   has no effect there.
+function Figure({ src, caption, narrow }: { src: string; caption: string; narrow?: boolean }) {
   return (
-    <Reveal className="mx-auto mt-8 w-full max-w-3xl px-6 sm:mt-10 sm:px-10">
+    <Reveal
+      className={[
+        "mx-auto mt-8 w-full px-6 sm:mt-10 sm:px-10",
+        narrow ? "max-w-md" : "max-w-3xl",
+      ].join(" ")}
+    >
       <figure>
         <div className="overflow-hidden rounded-2xl border border-ink/10 bg-oatmeal-deep p-3 shadow-lift sm:p-4">
           <img
@@ -105,7 +116,7 @@ export default function DiagnosticCaseStudy() {
           Measuring first felt obvious. It mostly isn't.
         </p>
       </Beat>
-      <Figure src={`${IMG}/questionnaire-intro.png`} caption="The survey opened by setting the terms." />
+      <Figure src={`${IMG}/questionnaire-intro.png`} caption="The survey opened by setting the terms." narrow />
 
       {/* What we asked */}
       <Beat eyebrow="What we asked">
@@ -201,7 +212,7 @@ export default function DiagnosticCaseStudy() {
       </Beat>
 
       {/* Bottom back link */}
-      <div className="mx-auto mt-12 w-full max-w-3xl px-6 pb-20 sm:mt-16 sm:px-10 sm:pb-28">
+      <div className="mx-auto mt-8 w-full max-w-3xl px-6 pb-20 sm:mt-10 sm:px-10 sm:pb-28">
         <Reveal>
           <BackLink label="Back to work" />
         </Reveal>
