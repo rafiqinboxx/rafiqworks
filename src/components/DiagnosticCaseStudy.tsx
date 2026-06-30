@@ -7,7 +7,8 @@ import Reveal from "./Reveal";
    standalone, shareable page rendered at /work/ai-diagnostic (wired in App.tsx).
 
    Long-form prose in a centred max-w-3xl column; the four artifact images break
-   wider (up to max-w-5xl) so the deck slides stay legible. Built only on the
+   constrained to the text-column width (max-w-3xl) so they don't overpower the
+   prose. Built only on the
    site's existing tokens (oatmeal / ink / teal / sage, font-display, text-section,
    shadow-lift). Content blocks use the shared <Reveal> for entrance, the same way
    KindWords does. Copy is verbatim and must not be edited.
@@ -32,9 +33,9 @@ function BackLink({ label }: { label: string }) {
 // A prose beat: teal eyebrow + a stack of paragraphs, in the narrow column.
 function Beat({ eyebrow, children }: { eyebrow: string; children: React.ReactNode }) {
   return (
-    <Reveal className="mx-auto mt-20 w-full max-w-3xl px-6 sm:mt-28 sm:px-10">
+    <Reveal className="mx-auto mt-12 w-full max-w-3xl px-6 sm:mt-16 sm:px-10">
       <p className="text-sm font-semibold uppercase tracking-[0.24em] text-teal">{eyebrow}</p>
-      <div className="mt-6 space-y-6 text-lg leading-relaxed text-ink/80">{children}</div>
+      <div className="mt-4 space-y-5 text-lg leading-relaxed text-ink/80">{children}</div>
     </Reveal>
   );
 }
@@ -44,7 +45,7 @@ function Beat({ eyebrow, children }: { eyebrow: string; children: React.ReactNod
 // and nothing clips or overflows on mobile.
 function Figure({ src, caption }: { src: string; caption: string }) {
   return (
-    <Reveal className="mx-auto mt-12 w-full max-w-5xl px-6 sm:mt-16 sm:px-10">
+    <Reveal className="mx-auto mt-8 w-full max-w-3xl px-6 sm:mt-10 sm:px-10">
       <figure>
         <div className="overflow-hidden rounded-2xl border border-ink/10 bg-oatmeal-deep p-3 shadow-lift sm:p-4">
           <img
@@ -83,7 +84,7 @@ export default function DiagnosticCaseStudy() {
         <p className="text-sm font-semibold uppercase tracking-[0.24em] text-teal">
           Some of my work / 01
         </p>
-        <h1 className="mt-6 font-display text-section font-medium leading-[1.1] text-balance text-ink">
+        <h1 className="mt-6 font-display text-section font-bold leading-[1.1] text-balance text-ink">
           Before the AI strategy, I mapped real usage.
         </h1>
         <p className="mt-6 max-w-2xl text-pretty text-xl leading-relaxed text-ink/70">
@@ -200,7 +201,7 @@ export default function DiagnosticCaseStudy() {
       </Beat>
 
       {/* Bottom back link */}
-      <div className="mx-auto mt-20 w-full max-w-3xl px-6 pb-20 sm:mt-28 sm:px-10 sm:pb-28">
+      <div className="mx-auto mt-12 w-full max-w-3xl px-6 pb-20 sm:mt-16 sm:px-10 sm:pb-28">
         <Reveal>
           <BackLink label="Back to work" />
         </Reveal>
