@@ -9,6 +9,7 @@ import Thesis from "./components/Thesis";
 import HowIWork from "./components/HowIWork";
 import KindWords from "./components/KindWords";
 import CaseStudyStub, { CASE_STUDY_PATHS } from "./components/CaseStudyStub";
+import DiagnosticCaseStudy from "./components/DiagnosticCaseStudy";
 import WritingThinking from "./components/WritingThinking";
 import Contact from "./components/Contact";
 import Diagnostic from "./overlays/Diagnostic";
@@ -64,10 +65,11 @@ export default function App() {
   const [journeyDone, setJourneyDone] = useState(false);
   const showJourney = !journeyDone && location.pathname === "/";
 
-  // Selected Work tiles route to their OWN shareable case-study pages (stubs for
-  // now). These are standalone pages, not overlays: render the page alone, with
-  // no journey and no main scroll behind it.
+  // Selected Work tiles route to their OWN shareable case-study pages. These are
+  // standalone pages, not overlays: render the page alone, with no journey and no
+  // main scroll behind it. Card 01 has its real page built; the rest are stubs.
   if (CASE_STUDY_PATHS.includes(location.pathname)) {
+    if (location.pathname === "/work/ai-diagnostic") return <DiagnosticCaseStudy />;
     return <CaseStudyStub />;
   }
 
