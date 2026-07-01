@@ -98,7 +98,7 @@ export default function DiagnosticCaseStudy() {
           Before the AI strategy, I mapped real usage.
         </h1>
         <p className="mt-6 max-w-2xl text-pretty text-xl leading-relaxed text-ink/70">
-          Before policy, workflows, or training, I asked a smaller question first: what is everyone
+          Before policy, workflows, or training, I asked a simpler question first: what is everyone
           already doing?
         </p>
       </Reveal>
