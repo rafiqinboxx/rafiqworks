@@ -122,3 +122,32 @@ Reserved for elsewhere (NOT Selected Work tiles):
 - Notion Press (team-building + Rs 1 crore revenue) -> Who I am / How I work narrative.
 - "What If?" newsletter (speculative thinking) -> Writing/Thinking section.
 Build order: build the Level 1 grid (four tiles) first this session; case-study pages come one per later session.
+
+## SESSION LOG — 2026-07-01: Card 01 case-study page built + reusable case-study pattern
+
+### Card 01 (AI Usage Diagnostic) — DONE
+- Standalone case-study page: `src/components/DiagnosticCaseStudy.tsx`. Route `/work/ai-diagnostic`, wired in `src/App.tsx` inside the `CASE_STUDY_PATHS.includes(location.pathname)` block: `if (location.pathname === "/work/ai-diagnostic") return <DiagnosticCaseStudy />; return <CaseStudyStub />;`. The card and its `route` in `SelectedWork.tsx` are unchanged.
+- Copy is FINAL (verbatim, first person). Do NOT modify unless explicitly asked.
+- Four images load from `/assets/` — files live in `public/assets/` (same folder as every other site image; component const `IMG = "/assets"`): `questionnaire-intro.png`, `org-snapshot.png`, `team-snapshot.png`, `roadmap.png`. (These were moved here from the repo root during this session; `questionnaire-intro` had a stray double `.png` extension that was fixed.)
+- Layout is a standalone page (NOT an in-page overlay): `<main className="min-h-screen bg-oatmeal">`, `window.scrollTo(0,0)` on mount; top back link → opening (eyebrow + headline + sub) → alternating prose beats and framed images with captions → close block (no eyebrow) → bottom back link.
+
+### Reusable case-study page pattern — MATCH THIS for cards 02-04
+Rendered standalone via an `App.tsx` early-return for the card's `/work/*` path (add a branch like card 01's). Only existing tokens — no raw hex, no `tailwind.config` changes. Wrap blocks in the shared `<Reveal>` (default inView mode) for entrance.
+- Page shell: `<main className="min-h-screen bg-oatmeal">`; every block is centered `mx-auto w-full ... px-6 sm:px-10`.
+- Prose column width: `max-w-3xl`.
+- Back links (top + bottom), styled exactly like `CaseStudyStub`'s: `group inline-flex items-center gap-2 text-sm font-medium uppercase tracking-[0.16em] text-teal transition-colors hover:text-ink`, with a leading `←` that nudges on hover. Top label "Back" (top wrapper `pt-14 sm:pt-20`); bottom label "Back to work".
+- Opening: eyebrow "Some of my work / NN" + `<h1 className="mt-6 font-display text-section font-bold leading-[1.1] text-balance text-ink">` + sub `<p className="mt-6 max-w-2xl text-pretty text-xl leading-relaxed text-ink/70">`.
+- Section eyebrow labels (current FINAL style): `text-sm font-bold uppercase tracking-[0.24em] text-teal`. NOTE the weight is `font-bold` here — deliberately heavier than the main-site sections' `font-semibold` eyebrows — so labels read as clear section markers on a long page.
+- Within-section spacing (leave as-is): each section's body is `<div className="mt-4 space-y-5 text-lg leading-relaxed text-ink/80">` — eyebrow→first paragraph = `mt-4`; paragraph→paragraph = `space-y-5`.
+- Between-section rhythm: each section (and the close block, and the bottom back-link wrapper) carries top margin `mt-7 sm:mt-8` (28px mobile / 32px desktop) — this is the gap from one section's end to the next eyebrow. Deliberately tightened.
+- Framed images (artifacts): each in a `<Reveal>` at `mt-8 sm:mt-10` from its beat, width `max-w-3xl`. Frame = `<div className="overflow-hidden rounded-2xl border border-ink/10 bg-oatmeal-deep p-3 shadow-lift sm:p-4">` (oatmeal-deep mat, soft `border-ink/10`, `rounded-2xl`, `shadow-lift`). Image = `block h-auto w-full rounded-xl`, `loading="lazy"`, `alt=""`. Caption = `<figcaption className="mt-4 text-center text-sm italic text-ink/55">`. NO duotone / no filter — images render clean.
+  - Exception for a near-square image sitting among wide (~1.8:1) slides: pass it `narrow`, which swaps the figure to `max-w-md` (instead of `max-w-3xl`) so its rendered height roughly matches the wide slides and it does not dominate. Aspect ratio untouched (still `w-full h-auto`, no crop). Card 01 uses this for `questionnaire-intro.png` only.
+- Close: final paragraphs with NO eyebrow (same `space-y-5 text-lg leading-relaxed text-ink/80` block), then the bottom back link.
+
+### Remaining case-study pages — NOT yet built
+`/work/blueprint`, `/work/ipac`, `/work/clarity` still render the placeholder `CaseStudyStub` (`src/components/CaseStudyStub.tsx`; its `TITLES` map defines `CASE_STUDY_PATHS`). Build each as its own page per the pattern above and add an `App.tsx` branch like card 01. Per the locked Selected Work structure, I-PAC (`/work/ipac`) is the one that eventually goes three levels deep (overview + per-state pages, from the source PDFs); the others are single case-study pages. Run the confidentiality check before publishing anything from the Healthcare AI Blueprint.
+
+### Other load-bearing notes for a fresh session
+- Card → route mapping lives in `SelectedWork.tsx` `WORKS[].route` (`/work/ai-diagnostic`, `/work/blueprint`, `/work/ipac`, `/work/clarity`) — do not change these routes.
+- The stale `overlayFor` switch in `App.tsx` still lists old `/work/diagnostic` etc. overlay routes; those are NOT the card routes and are unrelated to the case-study pages — leave them alone.
+- Preview screenshots of the MAIN scroll are blocked by the frozen intro overlay at `/`; case-study pages render standalone (no journey), so they screenshot fine at their `/work/*` URL.
