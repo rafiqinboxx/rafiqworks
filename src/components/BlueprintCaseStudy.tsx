@@ -49,17 +49,17 @@ function Beat({ eyebrow, children }: { eyebrow: string; children: React.ReactNod
 // filter). Image is width-driven (h-auto) so each aspect ratio fits and nothing
 // clips or overflows on mobile. The three wide images render at full column
 // width; their differing aspect ratios each set their own height.
-//   narrow: the readiness image is nearly square, so at full column width it
-//   towers over the wide (~2:1) slides. Capping its frame to max-w-md brings its
-//   rendered height into proportion with the others (same treatment as the
-//   diagnostic page's square questionnaire). Aspect ratio is untouched
-//   (w-full + h-auto), no crop.
+//   narrow: the readiness image is nearly square, so at the full column width it
+//   towers over the wide (~2:1) slides. Capping its frame to max-w-[38rem] (a
+//   middle size, roughly halfway between the full column and the tighter max-w-md
+//   it first used) keeps it in proportion with the others while still reading
+//   comfortably. Aspect ratio is untouched (w-full + h-auto), no crop.
 function Figure({ src, caption, narrow }: { src: string; caption: string; narrow?: boolean }) {
   return (
     <Reveal
       className={[
         "mx-auto mt-8 w-full px-6 sm:mt-10 sm:px-10",
-        narrow ? "max-w-md" : "max-w-3xl",
+        narrow ? "max-w-[38rem]" : "max-w-3xl",
       ].join(" ")}
     >
       <figure>
