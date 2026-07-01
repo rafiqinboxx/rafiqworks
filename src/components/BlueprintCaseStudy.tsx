@@ -1,0 +1,250 @@
+import { useEffect } from "react";
+import { Link } from "react-router-dom";
+import Reveal from "./Reveal";
+
+/* ==========================================================================
+   Case-study page for Selected Work card 02 — the Healthcare AI Blueprint. A
+   standalone, shareable page rendered at /work/blueprint (wired in App.tsx).
+
+   Matches card 01 (DiagnosticCaseStudy) exactly: long-form prose in a centred
+   max-w-3xl column; framed artifact images (oatmeal-deep mat, soft border +
+   lift, italic caption, no filter); the same back links, eyebrow style/weight,
+   and section spacing. Copy is verbatim and must not be edited.
+
+   The four images have different aspect ratios (orchestration/deployment wide,
+   readiness tall, approval-matrix wide); each is framed centred in its own
+   width-driven container, no forced height and no crop. Images and the PDF load
+   from /assets/ (where every other site asset lives).
+   ========================================================================== */
+
+// Reusable back link, styled exactly like CaseStudyStub's.
+function BackLink({ label }: { label: string }) {
+  return (
+    <Link
+      to="/"
+      className="group inline-flex items-center gap-2 text-sm font-medium uppercase tracking-[0.16em] text-teal transition-colors hover:text-ink"
+    >
+      <span className="transition-transform duration-300 group-hover:-translate-x-1">&larr;</span>
+      {label}
+    </Link>
+  );
+}
+
+// A prose beat: bold teal eyebrow + a stack of paragraphs, in the narrow column.
+// Between-section gap = this Reveal's top margin (mt-7 sm:mt-8). Within-section
+// spacing (eyebrow -> paragraphs, paragraph -> paragraph) matches card 01.
+function Beat({ eyebrow, children }: { eyebrow: string; children: React.ReactNode }) {
+  return (
+    <Reveal className="mx-auto mt-7 w-full max-w-3xl px-6 sm:mt-8 sm:px-10">
+      <p className="text-sm font-bold uppercase tracking-[0.24em] text-teal">{eyebrow}</p>
+      <div className="mt-4 space-y-5 text-lg leading-relaxed text-ink/80">{children}</div>
+    </Reveal>
+  );
+}
+
+// A framed artifact image: oatmeal-deep mat, soft border + lift, clean (no
+// filter). Image is width-driven (h-auto) so each aspect ratio fits and nothing
+// clips or overflows on mobile. All four blueprint images render at full column
+// width; their differing aspect ratios each set their own height.
+function Figure({ src, caption }: { src: string; caption: string }) {
+  return (
+    <Reveal className="mx-auto mt-8 w-full max-w-3xl px-6 sm:mt-10 sm:px-10">
+      <figure>
+        <div className="overflow-hidden rounded-2xl border border-ink/10 bg-oatmeal-deep p-3 shadow-lift sm:p-4">
+          <img
+            src={src}
+            alt=""
+            loading="lazy"
+            draggable={false}
+            className="block h-auto w-full rounded-xl"
+          />
+        </div>
+        <figcaption className="mt-4 text-center text-sm italic text-ink/55">{caption}</figcaption>
+      </figure>
+    </Reveal>
+  );
+}
+
+const IMG = "/assets";
+
+export default function BlueprintCaseStudy() {
+  // Standalone page: start at the top, not wherever the grid was scrolled to.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
+
+  return (
+    <main className="min-h-screen bg-oatmeal">
+      {/* Top back link */}
+      <div className="mx-auto w-full max-w-3xl px-6 pt-14 sm:px-10 sm:pt-20">
+        <Reveal>
+          <BackLink label="Back" />
+        </Reveal>
+      </div>
+
+      {/* Opening */}
+      <Reveal className="mx-auto mt-10 w-full max-w-3xl px-6 sm:mt-14 sm:px-10">
+        <p className="text-sm font-bold uppercase tracking-[0.24em] text-teal">
+          Some of my work / 02
+        </p>
+        <h1 className="mt-6 font-display text-section font-bold leading-[1.1] text-balance text-ink">
+          AI in Healthcare needed a clear plan. I built the blueprint for that.
+        </h1>
+        <p className="mt-6 max-w-2xl text-pretty text-xl leading-relaxed text-ink/70">
+          A vendor-neutral reference for what to route, what to verify, what to govern, and what to
+          budget. Built in healthcare, on a method that travels.
+        </p>
+      </Reveal>
+
+      {/* Why I built it */}
+      <Beat eyebrow="Why I built it">
+        <p>
+          Every organization rushing into AI hits the same wall. Not &ldquo;which tool is best,&rdquo;
+          but &ldquo;how do we actually put this into a business where the output matters and the
+          mistakes are expensive.&rdquo;
+        </p>
+        <p>
+          There was no single answer to point people to. The useful information was scattered across
+          research papers, regulatory guidance, vendor documentation, benchmarks, and cost models,
+          each with a piece of the picture and none with the whole. I brought it into one working
+          reference: a way to move from &ldquo;we should use AI&rdquo; to &ldquo;here is how we route
+          it, verify it, govern it, and pay for it.&rdquo;
+        </p>
+        <p>
+          Healthcare was the hardest test case I knew: real consequences, real regulation, real data
+          you cannot afford to leak. But almost none of the method is about healthcare. It&rsquo;s
+          about implementing AI anywhere the stakes are real.
+        </p>
+      </Beat>
+
+      {/* The core idea */}
+      <Beat eyebrow="The core idea: don't pick one AI, orchestrate several">
+        <p>
+          The most common mistake is treating AI as one thing, a single tool you adopt and roll out.
+          It isn&rsquo;t. No model is best at everything, and betting a whole organization on one is
+          how you end up with the wrong tool for most of the work.
+        </p>
+        <p>
+          The better model is orchestration: route each task to the tool built for it. Research to
+          the one that cites sources, drafting to the one tuned for writing, reasoning to the one
+          built for it, and a human review step before anything consequential leaves. That principle
+          doesn&rsquo;t care what industry you&rsquo;re in.
+        </p>
+      </Beat>
+      <Figure
+        src={`${IMG}/blueprint-orchestration.png`}
+        caption="The orchestration model: route, execute, verify, use."
+      />
+
+      {/* Before the tools, the readiness */}
+      <Beat eyebrow="Before the tools, the readiness">
+        <p>
+          The instinct is to start with the tool. The document starts earlier, with a question most
+          rollouts skip: is the organization actually ready?
+        </p>
+        <p>
+          So it includes a readiness assessment, a checklist any company can run against itself
+          before spending a rupee: is there a budget and an owner, can IT provision and secure the
+          tools, is there a rule for what data can go where, are the workflows even documented. You
+          score it, and the score tells you whether to start or to fix the gaps first. It&rsquo;s the
+          least glamorous page in the document and the one I&rsquo;d point a leader to first.
+        </p>
+        <p>
+          It also starts with the data. Before choosing a model, the document asks whether the
+          underlying records are complete, accurate, current, and governed. If the data is broken,
+          the AI output will be broken too. Data is the asset. The AI is just the thing that renders
+          it.
+        </p>
+      </Beat>
+      <Figure
+        src={`${IMG}/blueprint-readiness.png`}
+        caption="The readiness assessment, run before any tool decision."
+      />
+
+      {/* Governing by consequence */}
+      <Beat eyebrow="Governing by consequence">
+        <p>
+          Not every AI use carries the same risk, so not every use should clear the same bar.
+          Drafting an internal email is not the same as supporting a clinical decision, approving a
+          claim, or flagging a safety risk, and treating them the same is how organizations either
+          freeze out of caution or move recklessly.
+        </p>
+        <p>
+          The document maps use cases to risk levels, and escalates the review to match. Low-risk
+          work gets a light touch. High-consequence work gets qualified human ownership before
+          anything acts. Some things are simply prohibited. It turns &ldquo;be careful with AI&rdquo;
+          into a table someone can actually apply.
+        </p>
+      </Beat>
+      <Figure
+        src={`${IMG}/blueprint-approval-matrix.png`}
+        caption="Use cases mapped to risk, with review escalating by consequence."
+      />
+
+      {/* Choosing how to deploy */}
+      <Beat eyebrow="Choosing how to deploy">
+        <p>
+          Once an organization is ready and knows how it will govern AI, one decision remains: how to
+          actually run it. There are three broad paths, which I label Model A, B, and C in the
+          document. Model A orchestrates several specialized tools. Model B commits to a single
+          enterprise platform. Model C is a custom build using direct API access and routing logic.
+          Each trades off differently on speed, cost, control, and the engineering it demands.
+        </p>
+        <p>
+          There&rsquo;s no universal right answer, so the document doesn&rsquo;t pretend there is. It
+          lays the three side by side on the things that actually decide it, setup time, cost,
+          lock-in, engineering needed, and lets a leader match the model to their reality instead of
+          a vendor&rsquo;s pitch.
+        </p>
+      </Beat>
+      <Figure
+        src={`${IMG}/blueprint-deployment.png`}
+        caption="Three deployment models, compared on what actually decides the choice."
+      />
+
+      {/* What's in the full document */}
+      <Beat eyebrow="What's in the full document">
+        <p>
+          The page is the shape. The document is the depth: 54 pages across foundations, tools,
+          verification and risk, governance, deployment, and operations. It&rsquo;s built on 100+
+          cited sources, and it&rsquo;s honest about its own limits, what it is, what it isn&rsquo;t,
+          and where the judgment is mine versus the evidence&rsquo;s.
+        </p>
+        <p>
+          The specific numbers in it are a snapshot and will age. The method underneath, what to
+          measure, how to route, verify, and govern, doesn&rsquo;t.
+        </p>
+        <div className="pt-2">
+          <a
+            href={`${IMG}/blueprint.pdf`}
+            download="Blueprint.pdf"
+            className="group inline-flex items-center justify-center gap-2 rounded-full bg-teal px-8 py-4 text-base font-semibold text-oatmeal shadow-lift transition-transform duration-300 hover:-translate-y-0.5"
+          >
+            Download the full blueprint (PDF, 54 pages)
+            <span className="transition-transform duration-300 group-hover:translate-y-0.5">
+              &darr;
+            </span>
+          </a>
+        </div>
+      </Beat>
+
+      {/* Close — no eyebrow */}
+      <Reveal className="mx-auto mt-7 w-full max-w-3xl px-6 sm:mt-8 sm:px-10">
+        <div className="space-y-5 text-lg leading-relaxed text-ink/80">
+          <p>
+            This is the manual I wanted to hand people when they asked me where to start with AI.
+            Built in healthcare, but the questions it answers, what&rsquo;s ready, what&rsquo;s risky,
+            what needs review, what&rsquo;s worth paying for, are the same in any serious AI rollout.
+          </p>
+        </div>
+      </Reveal>
+
+      {/* Bottom back link */}
+      <div className="mx-auto mt-7 w-full max-w-3xl px-6 pb-20 sm:mt-8 sm:px-10 sm:pb-28">
+        <Reveal>
+          <BackLink label="Back to work" />
+        </Reveal>
+      </div>
+    </main>
+  );
+}

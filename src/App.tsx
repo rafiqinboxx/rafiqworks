@@ -10,6 +10,7 @@ import HowIWork from "./components/HowIWork";
 import KindWords from "./components/KindWords";
 import CaseStudyStub, { CASE_STUDY_PATHS } from "./components/CaseStudyStub";
 import DiagnosticCaseStudy from "./components/DiagnosticCaseStudy";
+import BlueprintCaseStudy from "./components/BlueprintCaseStudy";
 import WritingThinking from "./components/WritingThinking";
 import Contact from "./components/Contact";
 import Diagnostic from "./overlays/Diagnostic";
@@ -55,7 +56,12 @@ function MainScroll() {
 export default function App() {
   const location = useLocation();
   const overlay = overlayFor(location.pathname);
-  useScrollLock(overlay !== null);
+  // Standalone case-study pages (see the early return below) render alone and
+  // never show an overlay, so they must never be scroll-locked. Guard against a
+  // stale overlayFor() match on a shared path (e.g. /work/blueprint) locking the
+  // body out from under a long, scrollable case-study page.
+  const isCaseStudyPath = CASE_STUDY_PATHS.includes(location.pathname);
+  useScrollLock(overlay !== null && !isCaseStudyPath);
 
   // The journey plays in front of the main site on every visit (no skip-memory
   // yet). It only mounts at "/", so deep links to overlays bypass it. On
@@ -70,6 +76,7 @@ export default function App() {
   // main scroll behind it. Card 01 has its real page built; the rest are stubs.
   if (CASE_STUDY_PATHS.includes(location.pathname)) {
     if (location.pathname === "/work/ai-diagnostic") return <DiagnosticCaseStudy />;
+    if (location.pathname === "/work/blueprint") return <BlueprintCaseStudy />;
     return <CaseStudyStub />;
   }
 
