@@ -17,11 +17,14 @@ import Reveal from "./Reveal";
    from /assets/ (where every other site asset lives).
    ========================================================================== */
 
-// Reusable back link, styled exactly like CaseStudyStub's.
+// Reusable back link, styled exactly like CaseStudyStub's. Returns to the main
+// site's Selected Work section; the { skipIntro } nav-state tells App not to
+// replay the intro (the reader already passed it on the way in).
 function BackLink({ label }: { label: string }) {
   return (
     <Link
-      to="/"
+      to="/#work"
+      state={{ skipIntro: true }}
       className="group inline-flex items-center gap-2 text-sm font-medium uppercase tracking-[0.16em] text-teal transition-colors hover:text-ink"
     >
       <span className="transition-transform duration-300 group-hover:-translate-x-1">&larr;</span>
@@ -44,11 +47,21 @@ function Beat({ eyebrow, children }: { eyebrow: string; children: React.ReactNod
 
 // A framed artifact image: oatmeal-deep mat, soft border + lift, clean (no
 // filter). Image is width-driven (h-auto) so each aspect ratio fits and nothing
-// clips or overflows on mobile. All four blueprint images render at full column
+// clips or overflows on mobile. The three wide images render at full column
 // width; their differing aspect ratios each set their own height.
-function Figure({ src, caption }: { src: string; caption: string }) {
+//   narrow: the readiness image is nearly square, so at full column width it
+//   towers over the wide (~2:1) slides. Capping its frame to max-w-md brings its
+//   rendered height into proportion with the others (same treatment as the
+//   diagnostic page's square questionnaire). Aspect ratio is untouched
+//   (w-full + h-auto), no crop.
+function Figure({ src, caption, narrow }: { src: string; caption: string; narrow?: boolean }) {
   return (
-    <Reveal className="mx-auto mt-8 w-full max-w-3xl px-6 sm:mt-10 sm:px-10">
+    <Reveal
+      className={[
+        "mx-auto mt-8 w-full px-6 sm:mt-10 sm:px-10",
+        narrow ? "max-w-md" : "max-w-3xl",
+      ].join(" ")}
+    >
       <figure>
         <div className="overflow-hidden rounded-2xl border border-ink/10 bg-oatmeal-deep p-3 shadow-lift sm:p-4">
           <img
@@ -159,6 +172,7 @@ export default function BlueprintCaseStudy() {
       <Figure
         src={`${IMG}/blueprint-readiness.png`}
         caption="The readiness assessment, run before any tool decision."
+        narrow
       />
 
       {/* Governing by consequence */}
@@ -205,7 +219,7 @@ export default function BlueprintCaseStudy() {
       {/* What's in the full document */}
       <Beat eyebrow="What's in the full document">
         <p>
-          The page is the shape. The document is the depth: 54 pages across foundations, tools,
+          The page is the shape. The document is the depth: foundations, tools,
           verification and risk, governance, deployment, and operations. It&rsquo;s built on 100+
           cited sources, and it&rsquo;s honest about its own limits, what it is, what it isn&rsquo;t,
           and where the judgment is mine versus the evidence&rsquo;s.
@@ -220,7 +234,7 @@ export default function BlueprintCaseStudy() {
             download="Blueprint.pdf"
             className="group inline-flex items-center justify-center gap-2 rounded-full bg-teal px-8 py-4 text-base font-semibold text-oatmeal shadow-lift transition-transform duration-300 hover:-translate-y-0.5"
           >
-            Download the full blueprint (PDF, 54 pages)
+            Download the full blueprint (PDF)
             <span className="transition-transform duration-300 group-hover:translate-y-0.5">
               &darr;
             </span>

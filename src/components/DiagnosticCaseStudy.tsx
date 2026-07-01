@@ -15,11 +15,14 @@ import Reveal from "./Reveal";
    Selected Work card images). They render clean (no filter).
    ========================================================================== */
 
-// Reusable back link, styled exactly like CaseStudyStub's.
+// Reusable back link, styled exactly like CaseStudyStub's. Returns to the main
+// site's Selected Work section; the { skipIntro } nav-state tells App not to
+// replay the intro (the reader already passed it on the way in).
 function BackLink({ label }: { label: string }) {
   return (
     <Link
-      to="/"
+      to="/#work"
+      state={{ skipIntro: true }}
       className="group inline-flex items-center gap-2 text-sm font-medium uppercase tracking-[0.16em] text-teal transition-colors hover:text-ink"
     >
       <span className="transition-transform duration-300 group-hover:-translate-x-1">&larr;</span>

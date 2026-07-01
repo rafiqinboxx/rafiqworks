@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { useScrollLock } from "./lib/useScrollLock";
 import Journey from "./journey/Journey";
@@ -69,7 +69,47 @@ export default function App() {
   // The journey's own scroll-driven hero compose ends in a state matching the
   // summit at rest, so the unmount swap is seamless.
   const [journeyDone, setJourneyDone] = useState(false);
-  const showJourney = !journeyDone && location.pathname === "/";
+
+  // A reader returning from a case study has already passed the intro; replaying
+  // it is a bad experience. The case-study "Back" links navigate to "/" with a
+  // { skipIntro } nav-state flag (and a #work hash). Honour it in showJourney so
+  // the journey never mounts (not even for one frame), and mark the session done
+  // so any later "/" navigation stays skipped too.
+  const skipIntro = (location.state as { skipIntro?: boolean } | null)?.skipIntro === true;
+  const showJourney = !journeyDone && !skipIntro && location.pathname === "/";
+
+  // On such a return, land the reader on the Selected Work section rather than
+  // the hero. MainScroll renders synchronously (journey suppressed), so the
+  // #work anchor exists by the next frame. Re-run the scroll a few times over
+  // ~0.7s because the hero/about images above #work load after this navigation
+  // and shift layout as they arrive; a single scroll would drift. Bail out the
+  // moment the reader scrolls so we never fight their input.
+  useEffect(() => {
+    if (!skipIntro) return;
+    setJourneyDone(true);
+    if (location.pathname !== "/" || location.hash !== "#work") return;
+
+    let active = true;
+    const toWork = () => {
+      if (active) document.getElementById("work")?.scrollIntoView({ block: "start" });
+    };
+    const stop = () => {
+      active = false;
+    };
+    window.addEventListener("wheel", stop, { once: true, passive: true });
+    window.addEventListener("touchstart", stop, { once: true, passive: true });
+
+    const raf = requestAnimationFrame(toWork);
+    const timers = [120, 350, 700].map((d) => window.setTimeout(toWork, d));
+
+    return () => {
+      active = false;
+      cancelAnimationFrame(raf);
+      timers.forEach(clearTimeout);
+      window.removeEventListener("wheel", stop);
+      window.removeEventListener("touchstart", stop);
+    };
+  }, [skipIntro, location.pathname, location.hash]);
 
   // Selected Work tiles route to their OWN shareable case-study pages. These are
   // standalone pages, not overlays: render the page alone, with no journey and no
