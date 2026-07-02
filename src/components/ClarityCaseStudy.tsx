@@ -56,7 +56,9 @@ function Prose({ children }: { children: React.ReactNode }) {
   );
 }
 
-type Img = { src: string; caption: string; tall?: boolean };
+// capClass: optional per-image height cap for `tall` images (defaults to
+// max-h-96). Used to trim the LinkedIn screenshot a touch below the default.
+type Img = { src: string; caption: string; tall?: boolean; capClass?: string };
 
 // The shared framed image + caption: oatmeal-deep mat, soft border + lift, clean
 // (no filter). Landscape images are width-driven (w-full, h-auto) and fill the
@@ -66,7 +68,7 @@ type Img = { src: string; caption: string; tall?: boolean };
 //   image renders at); the width shrinks to preserve aspect ratio, the frame hugs
 //   the image (inline-block) and centres in the column. No crop, no distortion;
 //   max-w-full keeps it inside the column on narrow screens.
-function Frame({ src, caption, tall }: Img) {
+function Frame({ src, caption, tall, capClass }: Img) {
   return (
     <figure className={tall ? "text-center" : undefined}>
       <div
@@ -82,7 +84,7 @@ function Frame({ src, caption, tall }: Img) {
           draggable={false}
           className={
             tall
-              ? "mx-auto block h-auto max-h-96 w-auto max-w-full rounded-xl"
+              ? `mx-auto block h-auto ${capClass ?? "max-h-96"} w-auto max-w-full rounded-xl`
               : "block h-auto w-full rounded-xl"
           }
         />
@@ -93,10 +95,10 @@ function Frame({ src, caption, tall }: Img) {
 }
 
 // A single framed image, centred in the same column as the prose.
-function Figure({ src, caption, tall }: Img) {
+function Figure({ src, caption, tall, capClass }: Img) {
   return (
     <Reveal className="mx-auto mt-8 w-full max-w-3xl px-6 sm:mt-10 sm:px-10">
-      <Frame src={src} caption={caption} tall={tall} />
+      <Frame src={src} caption={caption} tall={tall} capClass={capClass} />
     </Reveal>
   );
 }
@@ -244,7 +246,12 @@ export default function ClarityCaseStudy() {
           once interviewed me, started following along.
         </p>
       </Beat>
-      <Figure src={`${IMG}/clarity-linkedin.png`} caption="The LinkedIn page built to send readers back." tall />
+      <Figure
+        src={`${IMG}/clarity-linkedin.png`}
+        caption="The LinkedIn page built to send readers back."
+        tall
+        capClass="max-h-[22rem]"
+      />
 
       {/* It worked */}
       <Beat eyebrow="It worked">
@@ -260,9 +267,14 @@ export default function ClarityCaseStudy() {
       <Figure src={`${IMG}/clarity-rank-fluid.png`} caption="The piece on fluid intelligence, ranking." tall />
       <Prose>
         <p>
-          They held for a period. I have not touched the articles since, and search has moved on, so
-          the positions are not what they were. The point was never to run a site forever. It was to
-          find out if I could build one that ranked, from nothing, and I did.
+          At its peak it drew over five thousand readers a month for a sustained stretch, most of them
+          from Korea, Japan, and the United States, which told me the work had reached well beyond
+          where it was made.
+        </p>
+        <p>
+          I have since handed the day to day to a partner who keeps it running, and I still help with
+          the SEO when it is needed. We have both moved to other priorities for now, so it is quieter
+          than it was, but it was built to outlast my daily attention, and it has.
         </p>
       </Prose>
       <Figure src={`${IMG}/clarity-footer.png`} caption="The foot of the site." />
