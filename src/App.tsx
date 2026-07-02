@@ -12,6 +12,7 @@ import CaseStudyStub, { CASE_STUDY_PATHS } from "./components/CaseStudyStub";
 import DiagnosticCaseStudy from "./components/DiagnosticCaseStudy";
 import BlueprintCaseStudy from "./components/BlueprintCaseStudy";
 import IpacCaseStudy from "./components/IpacCaseStudy";
+import ClarityCaseStudy from "./components/ClarityCaseStudy";
 import WritingThinking from "./components/WritingThinking";
 import Contact from "./components/Contact";
 import Diagnostic from "./overlays/Diagnostic";
@@ -119,6 +120,7 @@ export default function App() {
     if (location.pathname === "/work/ai-diagnostic") return <DiagnosticCaseStudy />;
     if (location.pathname === "/work/blueprint") return <BlueprintCaseStudy />;
     if (location.pathname === "/work/ipac") return <IpacCaseStudy />;
+    if (location.pathname === "/work/clarity") return <ClarityCaseStudy />;
     return <CaseStudyStub />;
   }
 
