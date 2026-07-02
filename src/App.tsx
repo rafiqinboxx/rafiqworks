@@ -11,6 +11,7 @@ import KindWords from "./components/KindWords";
 import CaseStudyStub, { CASE_STUDY_PATHS } from "./components/CaseStudyStub";
 import DiagnosticCaseStudy from "./components/DiagnosticCaseStudy";
 import BlueprintCaseStudy from "./components/BlueprintCaseStudy";
+import IpacCaseStudy from "./components/IpacCaseStudy";
 import WritingThinking from "./components/WritingThinking";
 import Contact from "./components/Contact";
 import Diagnostic from "./overlays/Diagnostic";
@@ -117,6 +118,7 @@ export default function App() {
   if (CASE_STUDY_PATHS.includes(location.pathname)) {
     if (location.pathname === "/work/ai-diagnostic") return <DiagnosticCaseStudy />;
     if (location.pathname === "/work/blueprint") return <BlueprintCaseStudy />;
+    if (location.pathname === "/work/ipac") return <IpacCaseStudy />;
     return <CaseStudyStub />;
   }
 
