@@ -46,19 +46,36 @@ function Beat({ eyebrow, children }: { eyebrow: string; children: React.ReactNod
   );
 }
 
+type Img = { src: string; caption: string; tall?: boolean };
+
 // The shared framed image + caption used by both single and paired figures:
-// oatmeal-deep mat, soft border + lift, clean (no filter). Width-driven (h-auto)
-// so each aspect ratio sets its own height and nothing clips or overflows.
-function Frame({ src, caption }: { src: string; caption: string }) {
+// oatmeal-deep mat, soft border + lift, clean (no filter). Landscape images are
+// width-driven (w-full, h-auto) and fill the column.
+//   tall: portrait/square screenshots (a social post, an app-store page, a video
+//   thumbnail) would tower over the landscape photos at the full column width. For
+//   those, cap the displayed height (max-h-96 = 384px, about the height a landscape
+//   image renders at) and let the width shrink to preserve aspect ratio, then hug
+//   the frame to the image (inline-block) and centre it in the column. No crop,
+//   no distortion; max-w-full keeps it inside the column on narrow screens.
+function Frame({ src, caption, tall }: Img) {
   return (
-    <figure>
-      <div className="overflow-hidden rounded-2xl border border-ink/10 bg-oatmeal-deep p-3 shadow-lift sm:p-4">
+    <figure className={tall ? "text-center" : undefined}>
+      <div
+        className={[
+          "overflow-hidden rounded-2xl border border-ink/10 bg-oatmeal-deep p-3 shadow-lift sm:p-4",
+          tall ? "inline-block max-w-full" : "",
+        ].join(" ")}
+      >
         <img
           src={src}
           alt=""
           loading="lazy"
           draggable={false}
-          className="block h-auto w-full rounded-xl"
+          className={
+            tall
+              ? "mx-auto block h-auto max-h-96 w-auto max-w-full rounded-xl"
+              : "block h-auto w-full rounded-xl"
+          }
         />
       </div>
       <figcaption className="mt-4 text-center text-sm italic text-ink/55">{caption}</figcaption>
@@ -66,13 +83,11 @@ function Frame({ src, caption }: { src: string; caption: string }) {
   );
 }
 
-type Img = { src: string; caption: string };
-
 // A single framed image, centred in the same column as the prose.
-function Figure({ src, caption }: Img) {
+function Figure({ src, caption, tall }: Img) {
   return (
     <Reveal className="mx-auto mt-8 w-full max-w-3xl px-6 sm:mt-10 sm:px-10">
-      <Frame src={src} caption={caption} />
+      <Frame src={src} caption={caption} tall={tall} />
     </Reveal>
   );
 }
@@ -85,8 +100,8 @@ function Figure({ src, caption }: Img) {
 function FigurePair({ a, b }: { a: Img; b: Img }) {
   return (
     <>
-      <Figure src={a.src} caption={a.caption} />
-      <Figure src={b.src} caption={b.caption} />
+      <Figure {...a} />
+      <Figure {...b} />
     </>
   );
 }
@@ -199,6 +214,7 @@ export default function IpacCaseStudy() {
         b={{
           src: `${IMG}/ipac-makkalinkural-proof.jpg`,
           caption: "The series traveled far beyond the team that made it.",
+          tall: true,
         }}
       />
 
@@ -224,6 +240,7 @@ export default function IpacCaseStudy() {
         b={{
           src: `${IMG}/ipac-wecard-proof.jpg`,
           caption: "The explainer video crossed 700K views.",
+          tall: true,
         }}
       />
 
@@ -246,6 +263,7 @@ export default function IpacCaseStudy() {
         a={{
           src: `${IMG}/ipac-didirdoot-install.jpg`,
           caption: "A million-plus downloads on the Play Store.",
+          tall: true,
         }}
         b={{
           src: `${IMG}/ipac-didirdoot-tasks.jpg`,
