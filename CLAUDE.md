@@ -177,7 +177,7 @@ Rendered standalone via an `App.tsx` early-return for the card's `/work/*` path 
 ### Four-card status
 - 01 AI Diagnostic — DONE (`/work/ai-diagnostic`, `DiagnosticCaseStudy.tsx`).
 - 02 AI Blueprint — DONE (`/work/blueprint`, `BlueprintCaseStudy.tsx`). (Email-gate before PDF still PLANNED.)
-- 03 I-PAC Campaigns — DONE (`/work/ipac`, `IpacCaseStudy.tsx`). (Per-state depth not built; single page.)
+- 03 I-PAC Campaigns — DONE (`/work/ipac`, `IpacCaseStudy.tsx`). (Single consolidated page by design; no pending per-state work.)
 - 04 Clarity Circuit — NOT built. `/work/clarity` still renders `CaseStudyStub` (from `src/components/CaseStudyStub.tsx`; its `TITLES` map defines `CASE_STUDY_PATHS`). Frame as "built and ranked a product end to end, alone." Add an `App.tsx` branch when built.
 
 ### Reusable case-study page pattern — CURRENT (match this for card 04)
