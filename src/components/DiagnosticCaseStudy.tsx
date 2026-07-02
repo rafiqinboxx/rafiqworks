@@ -37,7 +37,9 @@ function BackLink({ label }: { label: string }) {
 function Beat({ eyebrow, children }: { eyebrow: string; children: React.ReactNode }) {
   return (
     <Reveal className="mx-auto mt-7 w-full max-w-3xl px-6 sm:mt-8 sm:px-10">
-      <p className="text-sm font-bold uppercase tracking-[0.24em] text-teal">{eyebrow}</p>
+      <p className="font-display text-2xl font-bold leading-tight text-pretty text-ink sm:text-3xl">
+        {eyebrow}
+      </p>
       <div className="mt-4 space-y-5 text-lg leading-relaxed text-ink/80">{children}</div>
     </Reveal>
   );

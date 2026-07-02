@@ -38,7 +38,9 @@ function BackLink({ label }: { label: string }) {
 function Beat({ eyebrow, children }: { eyebrow: string; children: React.ReactNode }) {
   return (
     <Reveal className="mx-auto mt-7 w-full max-w-3xl px-6 sm:mt-8 sm:px-10">
-      <p className="text-sm font-bold uppercase tracking-[0.24em] text-teal">{eyebrow}</p>
+      <p className="font-display text-2xl font-bold leading-tight text-pretty text-ink sm:text-3xl">
+        {eyebrow}
+      </p>
       <div className="mt-4 space-y-5 text-lg leading-relaxed text-ink/80">{children}</div>
     </Reveal>
   );
@@ -75,17 +77,17 @@ function Figure({ src, caption }: Img) {
   );
 }
 
-// Two framed images from one section. Side by side on desktop (a touch wider than
-// the prose column so each stays legible), stacked on mobile. Top-aligned so
-// mismatched aspect ratios read cleanly without stretching to a shared height.
+// Two framed images from one section, stacked vertically. Each renders as a plain
+// single Figure, so every image on the page (paired or single) shares the same
+// prose-column width (max-w-3xl) and lines up on both edges; height follows each
+// image's own aspect ratio (no forced height, no crop). Stacking avoids the uneven
+// look side-by-side gave the sections whose two images have mismatched ratios.
 function FigurePair({ a, b }: { a: Img; b: Img }) {
   return (
-    <Reveal className="mx-auto mt-8 w-full max-w-5xl px-6 sm:mt-10 sm:px-10">
-      <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-2">
-        <Frame src={a.src} caption={a.caption} />
-        <Frame src={b.src} caption={b.caption} />
-      </div>
-    </Reveal>
+    <>
+      <Figure src={a.src} caption={a.caption} />
+      <Figure src={b.src} caption={b.caption} />
+    </>
   );
 }
 
@@ -201,7 +203,7 @@ export default function IpacCaseStudy() {
       />
 
       {/* WE Card — Meghalaya */}
-      <Beat eyebrow="I helped a flagship programme land in a skeptical state: WE Card, Meghalaya">
+      <Beat eyebrow="I made a flagship programme land: WE Card">
         <p>
           Some campaigns come from the top, and the job is to take a big mandate and make it land with
           millions. WE Card was one: a financial-inclusion scheme promising women a monthly transfer,
@@ -252,7 +254,7 @@ export default function IpacCaseStudy() {
       />
 
       {/* Trinamoole Nabo Jowar — West Bengal */}
-      <Beat eyebrow="And then I led at full scale: Trinamoole Nabo Jowar, West Bengal">
+      <Beat eyebrow="And then I led at full scale: Trinamoole Nabo Jowar">
         <p>
           My last campaign was my biggest. As Digital Communications Lead I ran a team of 25-plus
           across every platform, for a statewide effort built to rebuild trust with the public after a
