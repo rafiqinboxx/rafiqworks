@@ -49,9 +49,9 @@ export default function WritingThinking() {
       <div className="mx-auto w-full max-w-6xl">
         {/* Standardized section eyebrow. */}
         <Reveal>
-          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-semibold uppercase tracking-[0.24em] text-teal">
+          <h2 className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-semibold uppercase tracking-[0.24em] text-teal-deep">
             Thinking in public
-          </p>
+          </h2>
         </Reveal>
 
         {/* Full-width bands, full-width sage hairline rules between them. */}
@@ -72,7 +72,7 @@ export default function WritingThinking() {
                         {p.name}
                       </span>
                       {/* Descriptor — Hanken, muted, short. */}
-                      <span className="max-w-md font-sans text-sm leading-snug text-ink/55 sm:text-base">
+                      <span className="max-w-md font-sans text-base leading-snug text-ink/70">
                         {p.descriptor}
                       </span>
                     </div>

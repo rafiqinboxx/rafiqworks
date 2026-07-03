@@ -194,7 +194,7 @@ function CardFace({ w, i, variant }: { w: Work; i: number; variant: "wide" | "st
       <div className={["flex flex-1 flex-col justify-between", wide ? "p-8 lg:p-10" : "p-7"].join(" ")}>
         <div>
           <div className="mb-4">
-            <span className="text-xs font-semibold uppercase tracking-[0.24em] text-teal">
+            <span className="text-xs font-semibold uppercase tracking-[0.24em] text-teal-deep">
               Some of my work / {num}
             </span>
           </div>
@@ -206,17 +206,17 @@ function CardFace({ w, i, variant }: { w: Work; i: number; variant: "wide" | "st
           >
             {w.headline}
           </h3>
-          <p className="mt-4 max-w-md text-pretty text-base leading-relaxed text-ink/65">
+          <p className="mt-4 max-w-md text-pretty text-base leading-relaxed text-ink/70">
             {w.support}
           </p>
         </div>
 
         <div className="mt-6 flex flex-col items-start gap-4 sm:flex-row sm:items-end sm:justify-between sm:gap-6">
           {/* Left proof line — a quiet credential in place of the old big stat. */}
-          <span className="text-sm font-medium uppercase tracking-[0.14em] text-teal">
+          <span className="text-sm font-medium uppercase tracking-[0.14em] text-teal-deep">
             {w.proof}
           </span>
-          <span className="inline-flex items-center gap-2 whitespace-nowrap pb-1 text-sm font-medium uppercase tracking-[0.14em] text-ink/55 transition-colors duration-300 group-hover:text-teal">
+          <span className="inline-flex items-center gap-2 whitespace-nowrap pb-1 text-sm font-medium uppercase tracking-[0.14em] text-ink/70 transition-colors duration-300 group-hover:text-teal-deep">
             View case study
             <span className="transition-transform duration-300 group-hover:translate-x-1">&rarr;</span>
           </span>
@@ -326,9 +326,9 @@ function WorkStackPinned() {
             eyebrow treatment so every section heading matches. */}
         <div className="pointer-events-none absolute inset-x-0 top-0 z-20 px-6 pt-10 sm:px-10">
           <div className="mx-auto flex w-full max-w-6xl items-center gap-4">
-            <p className="text-sm font-semibold uppercase tracking-[0.24em] text-teal">
+            <h2 className="text-sm font-semibold uppercase tracking-[0.24em] text-teal-deep">
               Some of my work
-            </p>
+            </h2>
           </div>
         </div>
 
@@ -349,9 +349,9 @@ function WorkStackStatic() {
   return (
     <div className="mx-auto w-full max-w-2xl px-6 pb-28 pt-28 sm:px-10 sm:py-36">
       <Reveal>
-        <p className="mb-12 flex flex-wrap items-center gap-3 text-sm font-semibold uppercase tracking-[0.24em] text-teal sm:mb-14">
+        <h2 className="mb-12 flex flex-wrap items-center gap-3 text-sm font-semibold uppercase tracking-[0.24em] text-teal-deep sm:mb-14">
           Some of my work
-        </p>
+        </h2>
       </Reveal>
 
       <div className="flex flex-col gap-6">

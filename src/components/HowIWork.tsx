@@ -52,9 +52,9 @@ export default function HowIWork() {
       <div className="mx-auto w-full max-w-6xl">
         <div className="lg:pl-[6%] xl:pl-[10%]">
           {/* Section label — matches the other sections' eyebrow treatment. */}
-          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-semibold uppercase tracking-[0.24em] text-teal">
+          <h2 className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-semibold uppercase tracking-[0.24em] text-teal-deep">
             How I work
-          </p>
+          </h2>
 
           {/* Four principles, separated by thin sage hairline rules. */}
           <div className="mt-12 border-t border-sage/30 sm:mt-14">
@@ -71,7 +71,7 @@ export default function HowIWork() {
                   <p className="font-display font-medium leading-[1.12] text-balance text-ink text-lg sm:text-[clamp(1.3rem,2.9vw,2.15rem)]">
                     {p.headline}
                   </p>
-                  <p className="mt-3 max-w-2xl text-pretty font-sans text-sm leading-relaxed text-ink/65 sm:mt-4 sm:text-base">
+                  <p className="mt-3 max-w-2xl text-pretty font-sans text-base leading-relaxed text-ink/70 sm:mt-4">
                     {p.support}
                   </p>
                 </div>

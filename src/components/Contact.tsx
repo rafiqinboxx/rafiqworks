@@ -63,7 +63,7 @@ export default function Contact() {
         >
           <a
             href={LINKS.emailHref}
-            className="group inline-flex items-center justify-center gap-2 rounded-full bg-oatmeal px-8 py-4 text-base font-semibold text-[#243B37] shadow-lift transition-transform duration-300 hover:-translate-y-0.5"
+            className="group inline-flex items-center justify-center gap-2 rounded-full bg-oatmeal px-8 py-4 text-base font-semibold text-[#243B37] shadow-lift transition-transform duration-300 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oatmeal focus-visible:ring-offset-2 focus-visible:ring-offset-[#243B37]"
           >
             {LINKS.email}
             <span className="transition-transform duration-300 group-hover:translate-x-1">
@@ -74,7 +74,7 @@ export default function Contact() {
             href={LINKS.linkedin}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-2 rounded-full border border-oatmeal/30 px-8 py-4 text-base font-medium text-oatmeal/85 transition-colors duration-300 hover:border-oatmeal hover:text-oatmeal"
+            className="inline-flex items-center justify-center gap-2 rounded-full border border-oatmeal/30 px-8 py-4 text-base font-medium text-oatmeal/85 transition-colors duration-300 hover:border-oatmeal hover:text-oatmeal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oatmeal focus-visible:ring-offset-2 focus-visible:ring-offset-[#243B37]"
           >
             LinkedIn
           </a>

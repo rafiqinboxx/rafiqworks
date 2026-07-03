@@ -16,7 +16,12 @@ export default {
         tan: "#C9A88A", // warm mid-tone, cards/accents
         brown: "#8A6F5C", // deeper warm accent
         sage: "#7C9A92", // cool balancing accent (links/highlights)
-        teal: "#5E8B86", // deeper cool accent (his shirt)
+        teal: {
+          DEFAULT: "#5E8B86", // deeper cool accent (his shirt); large elements + button fills
+          // Small uppercase eyebrow/label text only: same hue, ~1/3 toward ink so
+          // small labels clear the 4.5:1 contrast floor on the warm oatmeal.
+          deep: "#516A64",
+        },
         ink: "#3A2E26", // text, deep warm brown (not pure black)
       },
       fontFamily: {

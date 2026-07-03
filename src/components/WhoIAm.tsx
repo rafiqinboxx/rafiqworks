@@ -68,7 +68,7 @@ export default function WhoIAm() {
       <img
         src={ASSETS.about}
         alt="Rafiq, relaxed"
-        className="w-[82%] max-w-[420px] object-contain object-bottom drop-shadow-[0_26px_50px_rgba(58,46,38,0.16)] lg:absolute lg:bottom-0 lg:left-0 lg:h-[600px] lg:w-auto lg:max-w-none"
+        className="aspect-[4/5] w-[82%] max-w-[420px] object-contain object-bottom drop-shadow-[0_26px_50px_rgba(58,46,38,0.16)] lg:aspect-auto lg:absolute lg:bottom-0 lg:left-0 lg:h-[600px] lg:w-auto lg:max-w-none"
         draggable={false}
         loading="lazy"
       />
@@ -85,12 +85,12 @@ export default function WhoIAm() {
           Hi, I'm Rafiq.
         </motion.p>
 
-        <motion.p
+        <motion.h2
           style={{ opacity: lineO, y: lineY }}
           className="font-display text-[clamp(1.9rem,3.6vw,3rem)] font-medium leading-[1.12] text-balance text-ink will-change-transform"
         >
           I find the pattern before the playbook.
-        </motion.p>
+        </motion.h2>
 
         <motion.p
           style={{ opacity: paraO, y: paraY }}
