@@ -98,11 +98,12 @@ export default function HeroStage({
 
       {/* MID PLANE — the portrait, grounded. Desktop: tall on the right,
           rising from the floor, soft-masked so it melds into the oatmeal
-          (a presence, not a billboard). Mobile: centered behind the text. */}
+          (a presence, not a billboard). Mobile: a crisp (unmasked) full-width
+          figure grounded on the bottom edge, sitting below the headline. */}
       <motion.div style={{ y: portParY }} className="pointer-events-none absolute inset-0">
         <motion.div
           style={{ opacity: portOpacity, y: portComposeY, scale: portScale }}
-          className="absolute bottom-0 left-1/2 h-[56vh] max-h-[540px] -translate-x-1/2 will-change-transform sm:left-auto sm:right-[-5vw] sm:h-[90vh] sm:max-h-[860px] sm:translate-x-0 lg:right-[-2vw]"
+          className="absolute inset-x-0 bottom-0 flex h-[54vh] max-h-[520px] justify-center will-change-transform sm:left-auto sm:right-[-5vw] sm:block sm:h-[90vh] sm:max-h-[860px] lg:right-[-2vw]"
         >
           <motion.img
             src={HERO_SRC}
@@ -112,9 +113,16 @@ export default function HeroStage({
             className="h-full w-auto object-contain object-bottom drop-shadow-[0_40px_70px_rgba(58,46,38,0.18)] will-change-transform"
             style={{
               opacity: narrow ? HERO_PORTRAIT_OPACITY.mobile : HERO_PORTRAIT_OPACITY.desktop,
-              WebkitMaskImage:
-                "radial-gradient(120% 115% at 58% 32%, #000 42%, transparent 86%)",
-              maskImage: "radial-gradient(120% 115% at 58% 32%, #000 42%, transparent 86%)",
+              // Desktop keeps the soft radial mask so the figure melds into the
+              // oatmeal (a presence, not a billboard). Mobile drops it entirely
+              // so the figure renders crisp and grounds cleanly on the bottom edge.
+              ...(narrow
+                ? null
+                : {
+                    WebkitMaskImage:
+                      "radial-gradient(120% 115% at 58% 32%, #000 42%, transparent 86%)",
+                    maskImage: "radial-gradient(120% 115% at 58% 32%, #000 42%, transparent 86%)",
+                  }),
             }}
             draggable={false}
             loading="eager"
@@ -125,7 +133,7 @@ export default function HeroStage({
       {/* FRONT PLANE — the words. The hero. Moves least. */}
       <motion.div
         style={{ y: textParY }}
-        className="relative z-10 mx-auto w-full max-w-7xl px-6 sm:px-10"
+        className="relative z-10 mx-auto w-full max-w-7xl self-start px-6 pt-[9vh] sm:self-center sm:px-10 sm:pt-0"
       >
         <div className="mx-auto max-w-[34rem] text-center sm:mx-0 sm:max-w-[44rem] sm:text-left lg:max-w-[52rem]">
           <h1 className="font-display font-medium leading-[1.02] text-balance text-ink [text-shadow:0_1px_0_rgba(237,230,217,0.6)]">
