@@ -704,7 +704,7 @@ export default function Journey({ onComplete }: { onComplete: () => void }) {
       {/* Persistent skip intro */}
       <button
         onClick={finish}
-        className="group absolute right-5 top-5 z-[70] rounded-full border border-brown/25 bg-oatmeal/70 px-4 py-2 text-xs font-medium uppercase tracking-[0.16em] text-ink/70 backdrop-blur transition-colors duration-300 hover:border-sage hover:text-ink sm:right-8 sm:top-8"
+        className="group absolute right-5 top-5 z-[70] rounded-full bg-teal-deep px-4 py-2 text-xs font-medium uppercase tracking-[0.16em] text-oatmeal transition-colors duration-300 hover:bg-ink sm:right-8 sm:top-8"
       >
         Skip intro
         <span className="ml-2 inline-block transition-transform duration-300 group-hover:translate-x-0.5">

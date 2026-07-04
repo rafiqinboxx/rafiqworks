@@ -20,6 +20,26 @@ import Blueprint from "./overlays/Blueprint";
 import Campaigns from "./overlays/Campaigns";
 import About from "./overlays/About";
 
+// Once-per-session intro memory. sessionStorage is per-tab and clears when the
+// tab/window closes, so a refresh / back-nav / re-open in the SAME session skips
+// the intro, but a genuinely new session plays it again. Wrapped in try/catch
+// because storage can throw (private mode / disabled cookies).
+const INTRO_SEEN_KEY = "introSeen";
+function introSeen() {
+  try {
+    return sessionStorage.getItem(INTRO_SEEN_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+function rememberIntroSeen() {
+  try {
+    sessionStorage.setItem(INTRO_SEEN_KEY, "1");
+  } catch {
+    /* storage unavailable — fall back to in-memory only for this load */
+  }
+}
+
 /** Maps an overlay route to its component (null = no overlay, show main only). */
 function overlayFor(pathname: string) {
   switch (pathname) {
@@ -70,7 +90,9 @@ export default function App() {
   // complete (or skip) it unmounts and the existing main scroll takes over.
   // The journey's own scroll-driven hero compose ends in a state matching the
   // summit at rest, so the unmount swap is seamless.
-  const [journeyDone, setJourneyDone] = useState(false);
+  // Initialise from session memory: if the intro was already seen this session,
+  // start done so the visitor lands straight on the main site (no intro, no flash).
+  const [journeyDone, setJourneyDone] = useState(introSeen);
 
   // A reader returning from a case study has already passed the intro; replaying
   // it is a bad experience. The case-study "Back" links navigate to "/" with a
@@ -88,6 +110,7 @@ export default function App() {
   // moment the reader scrolls so we never fight their input.
   useEffect(() => {
     if (!skipIntro) return;
+    rememberIntroSeen();
     setJourneyDone(true);
     if (location.pathname !== "/" || location.hash !== "#work") return;
 
@@ -132,7 +155,14 @@ export default function App() {
           and unmounts instantly on close, so it can never get stuck open. */}
       <MainScroll />
       {overlay}
-      {showJourney && <Journey onComplete={() => setJourneyDone(true)} />}
+      {showJourney && (
+        <Journey
+          onComplete={() => {
+            rememberIntroSeen();
+            setJourneyDone(true);
+          }}
+        />
+      )}
     </>
   );
 }
