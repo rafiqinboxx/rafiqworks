@@ -80,7 +80,7 @@ export default function WhoIAm() {
             present and confident, but still clearly subordinate to the headline. */}
         <motion.p
           style={{ opacity: eyebrowO, y: eyebrowY }}
-          className="mb-4 font-display font-medium leading-tight text-sage text-[clamp(1.4rem,2.6vw,2rem)] will-change-transform"
+          className="mb-4 font-display font-medium leading-tight text-teal-deep text-[clamp(1.4rem,2.6vw,2rem)] will-change-transform"
         >
           Hi, I'm Rafiq.
         </motion.p>
