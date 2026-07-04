@@ -44,9 +44,9 @@ export default function KindWords() {
       <div className="mx-auto w-full max-w-6xl">
         {/* Section label — shared site-wide eyebrow treatment. */}
         <Reveal>
-          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-semibold uppercase tracking-[0.24em] text-teal">
+          <h2 className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-semibold uppercase tracking-[0.24em] text-teal-deep">
             People who were there
-          </p>
+          </h2>
         </Reveal>
 
         {/* Two equal cards, side by side on desktop, stacked on mobile. */}

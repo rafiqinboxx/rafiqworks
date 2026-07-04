@@ -22,10 +22,10 @@ export default function Thesis() {
       className="relative bg-oatmeal-deep px-6 py-32 sm:px-10 sm:py-40 lg:py-48"
     >
       <Reveal className="mx-auto w-full max-w-5xl text-center">
-        <p className="font-display font-medium leading-[1.18] text-balance text-ink text-[clamp(1.85rem,4.2vw,3.5rem)]">
+        <h2 className="font-display font-medium leading-[1.18] text-balance text-ink text-[clamp(1.85rem,4.2vw,3.5rem)]">
           As expertise becomes easier to access, the edge moves to learning fast, seeing the
           pattern, and executing well.
-        </p>
+        </h2>
       </Reveal>
     </section>
   );
