@@ -6,24 +6,27 @@ import { useRef } from "react";
    in FIRST person: the voice flips from the robot narrator to the subject
    speaking plainly himself.
 
-   TEXT-ONLY, by design. The portrait was removed because it duplicated the hero
-   figure (same person, same style). Rather than leave a hole, the section is
-   recomposed as an editorial masthead:
-     - a small teal-deep first-person kicker,
-     - an oversized, LEFT-aligned Spectral statement (the masthead — deliberately
-       larger than the centered Thesis line and never centered, so the two never
-       read alike),
-     - the reading text (body + closing) dropped into the LOWER-RIGHT on desktop,
-       which sets up an asymmetric diagonal against the masthead. The open
-       upper-right / lower-left is active negative space, not a gap.
-     - a thin sage hairline lifts the closing line into its own final beat.
-   On mobile it all stacks into one left-aligned column.
+   TEXT-ONLY, by design (the portrait duplicated the hero figure and was removed;
+   the image file is kept on disk). Composed as a two-column editorial spread
+   organized by a full-height vertical sage rule (the site's hairline, turned
+   vertical). The rule earns its place by dividing two real halves of the beat:
+     - LEFT = the VOICE (Spectral display): the kicker opens it, the big
+       statement dominates the top, and the closing line anchors the BOTTOM of
+       the column (so the lower-left, previously an empty void, is now the
+       resolved final beat).
+     - RIGHT = the ELABORATION (Hanken prose): the working detail, vertically
+       centered against the voice.
+   A modest min-height gives the rule real vertical presence and pins the closing
+   to the floor. On mobile the columns collapse to the proven single left-aligned
+   stack (kicker -> statement -> body -> hairline -> closing); the vertical rule
+   only exists at lg and up.
+
+   This is deliberately left-aligned and multi-part so it never reads like the
+   centered Thesis aphorism.
 
    Only the text carries the gentle scroll-reveal, driven by this section's OWN
-   scroll position (a local useScroll), NOT the shared whileInView Reveal (which
-   fires on mount behind the journey overlay). This local trigger cannot pre-fire.
-
-   Copy is FINAL and unchanged.
+   scroll position (a local useScroll), NOT the shared whileInView Reveal. Copy
+   is FINAL and unchanged.
    ========================================================================== */
 
 // Reveal cadence (fractions of the local enter-scroll 0..1). Staggered so the
@@ -68,41 +71,48 @@ export default function WhoIAm() {
         id="who"
         className="mx-auto w-full max-w-6xl px-6 py-28 sm:px-10 sm:py-36 lg:py-40"
       >
-        {/* Kicker — first-person eyebrow in the established small teal-deep style. */}
-        <motion.p
-          style={{ opacity: kickerO, y: kickerY }}
-          className="text-sm font-semibold uppercase tracking-[0.24em] text-teal-deep will-change-transform"
-        >
-          Hi, I&apos;m Rafiq.
-        </motion.p>
-
-        {/* Masthead — the oversized statement. Left-aligned, dominant; this is
-            what fills the space the portrait used to hold. */}
-        <motion.h2
-          style={{ opacity: stmtO, y: stmtY }}
-          className="mt-6 max-w-4xl font-display font-medium leading-[1.05] text-balance text-ink text-[clamp(2.1rem,4.8vw,3.9rem)] will-change-transform sm:mt-7"
-        >
-          I find the pattern before the playbook.
-        </motion.h2>
-
-        {/* Reading zone — offset to the lower right on desktop (asymmetric
-            diagonal against the masthead); a plain stacked column on mobile. */}
-        <div className="mt-12 sm:mt-16 lg:mt-24 lg:ml-auto lg:w-1/2">
+        {/* Two-column spread. DOM order (kicker, statement, body, closing) IS the
+            mobile order; on lg the four beats are placed by column/row so the
+            voice sits left and the prose right, divided by the rule (border-l on
+            the body). Row 3 grows (1fr) so the closing self-ends to the floor. */}
+        <div className="grid gap-0 lg:min-h-[480px] lg:grid-cols-2 lg:grid-rows-[auto_auto_1fr]">
+          {/* Kicker — first-person eyebrow, established small teal-deep style. */}
           <motion.p
-            style={{ opacity: bodyO, y: bodyY }}
-            className="max-w-xl text-pretty font-sans text-lg leading-relaxed text-ink/70 will-change-transform"
+            style={{ opacity: kickerO, y: kickerY }}
+            className="text-sm font-semibold uppercase tracking-[0.24em] text-teal-deep will-change-transform lg:col-start-1 lg:row-start-1 lg:pr-16"
           >
-            Doing one thing well kept earning me the next, harder problem. That is how I have ended up
-            working across very different fields that ask for the same thing underneath: read the
-            situation before reaching for an answer, learn it fast, and earn the trust of the people
-            in it.
+            Hi, I&apos;m Rafiq.
           </motion.p>
 
+          {/* Statement — the largest element; opens the voice column. */}
+          <motion.h2
+            style={{ opacity: stmtO, y: stmtY }}
+            className="mt-6 font-display font-medium leading-[1.05] text-balance text-ink text-[clamp(2.1rem,4.4vw,3.6rem)] will-change-transform lg:col-start-1 lg:row-start-2 lg:pr-16"
+          >
+            I find the pattern before the playbook.
+          </motion.h2>
+
+          {/* Body — the elaboration; right column, vertically centered, divided
+              from the voice by the full-height sage rule. */}
+          <motion.div
+            style={{ opacity: bodyO, y: bodyY }}
+            className="mt-12 will-change-transform lg:col-start-2 lg:row-start-1 lg:row-span-3 lg:mt-0 lg:flex lg:items-center lg:border-l lg:border-sage/30 lg:pl-16"
+          >
+            <p className="max-w-xl text-pretty font-sans text-lg leading-relaxed text-ink/70">
+              Doing one thing well kept earning me the next, harder problem. That is how I have ended
+              up working across very different fields that ask for the same thing underneath: read the
+              situation before reaching for an answer, learn it fast, and earn the trust of the people
+              in it.
+            </p>
+          </motion.div>
+
+          {/* Closing — the final beat of the voice, anchored to the floor of the
+              left column on desktop; a hairline-lifted beat on mobile. */}
           <motion.div
             style={{ opacity: closeO, y: closeY }}
-            className="mt-8 max-w-xl border-t border-sage/30 pt-6 will-change-transform sm:mt-10 sm:pt-8"
+            className="mt-10 border-t border-sage/30 pt-6 will-change-transform lg:col-start-1 lg:row-start-3 lg:mt-0 lg:self-end lg:pr-16 lg:pt-8"
           >
-            <p className="font-display font-medium leading-snug text-balance text-ink text-[clamp(1.3rem,2.3vw,1.85rem)]">
+            <p className="max-w-md font-display font-medium leading-snug text-balance text-ink text-[clamp(1.3rem,2.1vw,1.75rem)]">
               I am at my best when one hard problem needs all of it.
             </p>
           </motion.div>
