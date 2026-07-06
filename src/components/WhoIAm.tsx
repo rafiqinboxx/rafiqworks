@@ -56,17 +56,6 @@ export default function WhoIAm() {
   const op: [number, number] = reduce ? [1, 1] : [0, 1];
   const ry: [number, number] = reduce ? [0, 0] : [REVEAL.rise, 0];
 
-  // TEMPORARY A/B for the name treatment (fallback preserved). Default (no
-  // param) keeps the current kicker; ?name=big previews a more prominent name
-  // (larger + heavier + tighter tracking) that still stays below the statement.
-  // Remove this switch once the treatment is confirmed.
-  const bigName =
-    typeof window !== "undefined" &&
-    new URLSearchParams(window.location.search).get("name") === "big";
-  const nameClass = bigName
-    ? "font-bold uppercase tracking-[0.14em] text-teal-deep text-[clamp(1.35rem,2.4vw,1.95rem)]"
-    : "font-semibold uppercase tracking-[0.2em] text-teal-deep text-[clamp(1.1rem,1.8vw,1.5rem)]";
-
   const kickerO = useTransform(scrollYProgress, REVEAL.kicker, op);
   const kickerY = useTransform(scrollYProgress, REVEAL.kicker, ry);
   const stmtO = useTransform(scrollYProgress, REVEAL.statement, op);
@@ -94,7 +83,7 @@ export default function WhoIAm() {
               uppercase teal-deep treatment. */}
           <motion.p
             style={{ opacity: kickerO, y: kickerY }}
-            className={`${nameClass} will-change-transform lg:col-start-1 lg:row-start-1 lg:pr-16`}
+            className="font-semibold uppercase tracking-[0.2em] text-teal-deep text-[clamp(1.1rem,1.8vw,1.5rem)] will-change-transform lg:col-start-1 lg:row-start-1 lg:pr-16"
           >
             Hi, I&apos;m Rafiq.
           </motion.p>
