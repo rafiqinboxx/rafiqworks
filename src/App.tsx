@@ -4,7 +4,6 @@ import { useScrollLock } from "./lib/useScrollLock";
 import Journey from "./journey/Journey";
 import Summit from "./components/Summit";
 import WhoIAm from "./components/WhoIAm";
-import WhoIAmCorner from "./components/WhoIAmCorner";
 import SelectedWork from "./components/SelectedWork";
 import Thesis from "./components/Thesis";
 import HowIWork from "./components/HowIWork";
@@ -57,20 +56,11 @@ function overlayFor(pathname: string) {
   }
 }
 
-// Who I Am composition A/B. Committed default is the left-aligned "set page"
-// ("left"); "corner" is the diagonal/corner alternate (WhoIAmCorner). Flip this
-// constant to change the default, or override live per page-load with the URL
-// param ?who=corner / ?who=left (no rebuild needed for a side-by-side compare).
-const WHO_I_AM_VARIANT: "left" | "corner" = "left";
-
 function MainScroll() {
-  const whoParam = new URLSearchParams(window.location.search).get("who");
-  const whoVariant =
-    whoParam === "corner" ? "corner" : whoParam === "left" ? "left" : WHO_I_AM_VARIANT;
   return (
     <main>
       <Summit />
-      {whoVariant === "corner" ? <WhoIAmCorner /> : <WhoIAm />}
+      <WhoIAm />
       <SelectedWork />
       {/* Standalone thesis beat = a full section in the alternating rhythm, on
           the DEEPER tone. The downstream sections were re-cascaded so nothing
