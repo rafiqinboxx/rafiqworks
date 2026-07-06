@@ -221,7 +221,7 @@ function CardFace({ w, i, variant }: { w: Work; i: number; variant: "wide" | "st
           <h3
             className={[
               "font-display font-medium leading-[1.08] text-balance text-ink",
-              wide ? "text-[clamp(1.7rem,2.3vw,2.5rem)]" : "text-[clamp(1.6rem,6vw,2.1rem)]",
+              wide ? "text-[clamp(1.7rem,2.3vw,2.5rem)]" : "text-[clamp(1.4rem,5vw,2.1rem)]",
             ].join(" ")}
           >
             {w.headline}
