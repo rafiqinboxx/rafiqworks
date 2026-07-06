@@ -133,7 +133,7 @@ export default function HeroStage({
       {/* FRONT PLANE — the words. The hero. Moves least. */}
       <motion.div
         style={{ y: textParY }}
-        className="relative z-10 mx-auto w-full max-w-7xl self-start px-6 pt-[9vh] sm:self-center sm:px-10 sm:pt-0"
+        className="relative z-10 mx-auto w-full max-w-7xl px-6 pb-[54vh] sm:self-center sm:px-10 sm:pb-0"
       >
         <div className="mx-auto max-w-[34rem] text-center sm:mx-0 sm:max-w-[44rem] sm:text-left lg:max-w-[52rem]">
           <h1 className="font-display font-medium leading-[1.02] text-balance text-ink [text-shadow:0_1px_0_rgba(237,230,217,0.6)]">
@@ -165,7 +165,7 @@ export default function HeroStage({
 
           <motion.span
             style={{ opacity: hintOpacity }}
-            className="mt-10 inline-flex items-center gap-3 text-xs font-medium uppercase tracking-[0.2em] text-ink/55 sm:text-sm"
+            className="mt-10 hidden items-center gap-3 text-xs font-medium uppercase tracking-[0.2em] text-ink/55 sm:text-sm lg:inline-flex"
           >
             Keep going
             <span className="inline-block animate-bounce text-base">&darr;</span>
