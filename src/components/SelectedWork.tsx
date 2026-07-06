@@ -194,10 +194,13 @@ function CardFace({ w, i, variant }: { w: Work; i: number; variant: "wide" | "st
       <div className={["flex flex-1 flex-col justify-between", wide ? "p-8 lg:p-10" : "p-7"].join(" ")}>
         <div>
           {wide ? (
-            // DESKTOP kicker — full section label + index, unchanged.
+            // DESKTOP kicker — index only. "Some of my work" is dropped because the
+            // section already shows that label persistently at the top of the pin,
+            // so repeating it on every card is redundant (same reasoning as mobile).
+            // The proof stays in the roomy footer below, where it is not crowded.
             <div className="mb-4">
               <span className="text-xs font-semibold uppercase tracking-[0.24em] text-teal-deep">
-                Some of my work / {num}
+                {num}
               </span>
             </div>
           ) : (
