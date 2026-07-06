@@ -193,11 +193,28 @@ function CardFace({ w, i, variant }: { w: Work; i: number; variant: "wide" | "st
       {/* TEXT SIDE */}
       <div className={["flex flex-1 flex-col justify-between", wide ? "p-8 lg:p-10" : "p-7"].join(" ")}>
         <div>
-          <div className="mb-4">
-            <span className="text-xs font-semibold uppercase tracking-[0.24em] text-teal-deep">
-              Some of my work / {num}
-            </span>
-          </div>
+          {wide ? (
+            // DESKTOP kicker — full section label + index, unchanged.
+            <div className="mb-4">
+              <span className="text-xs font-semibold uppercase tracking-[0.24em] text-teal-deep">
+                Some of my work / {num}
+              </span>
+            </div>
+          ) : (
+            // MOBILE meta strip — the words "Some of my work" repeat the section
+            // heading on every card, so drop them and keep only the progression
+            // index (the works are priority-ordered). The proof rides up here as a
+            // quiet right-aligned credential, so it stays visible for persuasion
+            // without adding another stacked line to the crowded card body.
+            <div className="mb-5 flex items-baseline justify-between gap-4">
+              <span className="text-xs font-semibold uppercase tracking-[0.24em] text-teal-deep">
+                {num}
+              </span>
+              <span className="text-right text-xs font-medium uppercase tracking-[0.14em] text-teal-deep">
+                {w.proof}
+              </span>
+            </div>
+          )}
           <h3
             className={[
               "font-display font-medium leading-[1.08] text-balance text-ink",
@@ -211,16 +228,28 @@ function CardFace({ w, i, variant }: { w: Work; i: number; variant: "wide" | "st
           </p>
         </div>
 
-        <div className="mt-6 flex flex-col items-start gap-4 sm:flex-row sm:items-end sm:justify-between sm:gap-6">
-          {/* Left proof line — a quiet credential in place of the old big stat. */}
-          <span className="text-sm font-medium uppercase tracking-[0.14em] text-teal-deep">
-            {w.proof}
-          </span>
-          <span className="inline-flex items-center gap-2 whitespace-nowrap pb-1 text-sm font-medium uppercase tracking-[0.14em] text-ink/70 transition-colors duration-300 group-hover:text-teal-deep">
-            View case study
-            <span className="transition-transform duration-300 group-hover:translate-x-1">&rarr;</span>
-          </span>
-        </div>
+        {wide ? (
+          // DESKTOP footer — proof line + CTA, unchanged.
+          <div className="mt-6 flex flex-col items-start gap-4 sm:flex-row sm:items-end sm:justify-between sm:gap-6">
+            {/* Left proof line — a quiet credential in place of the old big stat. */}
+            <span className="text-sm font-medium uppercase tracking-[0.14em] text-teal-deep">
+              {w.proof}
+            </span>
+            <span className="inline-flex items-center gap-2 whitespace-nowrap pb-1 text-sm font-medium uppercase tracking-[0.14em] text-ink/70 transition-colors duration-300 group-hover:text-teal-deep">
+              View case study
+              <span className="transition-transform duration-300 group-hover:translate-x-1">&rarr;</span>
+            </span>
+          </div>
+        ) : (
+          // MOBILE footer — proof already sits in the top strip, so the tail is a
+          // single uncrowded CTA with room to breathe.
+          <div className="mt-7">
+            <span className="inline-flex items-center gap-2 whitespace-nowrap text-sm font-medium uppercase tracking-[0.14em] text-ink/70 transition-colors duration-300 group-hover:text-teal-deep">
+              View case study
+              <span className="transition-transform duration-300 group-hover:translate-x-1">&rarr;</span>
+            </span>
+          </div>
+        )}
       </div>
     </Link>
   );
