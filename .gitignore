@@ -17,3 +17,6 @@ npm-debug.log*
 # env
 .env
 .env.*
+
+# globally-installed design skills (frontend-design, ui-ux-pro-max, etc.) — tooling, not portfolio code
+.claude/skills/
