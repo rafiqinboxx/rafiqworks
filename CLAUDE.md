@@ -231,10 +231,24 @@ Two design skills are installed globally (`~/.claude/skills/`): **frontend-desig
 - OPEN, IN-PROGRESS DECISION: we are actively comparing this left-aligned "set page" against a refined "diagonal / corner" alternative (an earlier 2x2 name-led grid put the name top-left, statement top-right, body bottom-left, right-aligned closing bottom-right — it was judged scattered, but a REFINED diagonal version is on the table). NOT yet decided which to keep. Prior text-only attempts that FAILED and must NOT be repeated: centered big-type block (too like Thesis + empty); text in a narrow right column (large left void, looked like a missing image); vertical-rules-only (thin/under-composed); four fragments scattered to the four corners (no reading flow, empty middle/bottom). The recurring lesson: DO NOT "fill space by spreading text apart" — concentrate into a composed block with a clear reading path and let whitespace frame it. When revisiting, USE the frontend-design skill and, if genuinely unsolvable text-only, say an asset is needed rather than shipping a thin layout.
 
 ### PENDING (still open)
-1. WHO I AM composition — decide between the committed left-aligned "set page" and the refined diagonal/corner alternative (see above). OPEN.
+1. WHO I AM composition — RESOLVED/DONE (2026-07-06). Finalized as the single corner layout; the left-aligned "set page" and all name/who experiments + toggles are removed. See the 2026-07-06 session log below. Do NOT reopen.
 2. Selected Work MOBILE card decluttering — the mobile case-study cards feel busy; a decluttering pass is planned, NOT yet done.
 3. Full-site VISUAL PASS with the design skills (frontend-design + ui-ux-pro-max) — planned for LATER, once the section work settles.
 4. Blueprint EMAIL-GATE before the PDF download — planned, NOT built (currently a plain direct download).
 5. DEPLOYMENT to Hostinger — deferred (not done). The prod build serves `public/assets/*` (incl. the PDF as `application/pdf`) correctly; the Vite DEV server's SPA-fallback serving `.pdf`/`.bin` as text/html is a dev-only quirk.
 6. Case-study kickers/back-links still use plain `text-teal` (not `teal-deep`) — minor contrast inconsistency vs the main-site eyebrows, not yet reconciled.
 - Still standing from before: real-copy pass on any remaining placeholder markers; intro pacing (now helped by once-per-session + the clearer skip button); palette decision RESOLVED (keep oatmeal + sage/teal, do not reopen).
+
+## SESSION LOG — 2026-07-06: Who I Am FINALIZED (single corner layout; all variants/toggles removed)
+
+### Who I Am — DONE (composition decision closed)
+- Who I Am is now a SINGLE, permanent CORNER layout in `src/components/WhoIAm.tsx` — no variants, no URL params, no toggles. This closes the long-open "Who I Am composition" decision (was PENDING #1).
+- The layout (text-only, no portrait) is an ASYMMETRIC two-column editorial spread, DOM order = mobile order (name -> statement -> body -> closing):
+  - LEFT column (the VOICE, Spectral): small uppercase teal-deep name kicker "Hi, I'm Rafiq." at top -> the DOMINANT statement "I find the pattern before the playbook." (`text-[clamp(2.1rem,4.4vw,3.6rem)]`, the single largest element) -> a BOLD sage dividing rule (`border-t-2 border-sage`) -> the closing "I am at my best when one hard problem needs all of it." anchored to the FLOOR of the column (lower-left).
+  - RIGHT column (the ELABORATION, Hanken prose): the body paragraph, vertically centered, divided from the voice by a full-height vertical sage hairline (`lg:border-l lg:border-sage/30`). Two-column split only at `lg`+; collapses to the single left-aligned stack below that. `lg:min-h-[480px]` gives the vertical rule presence and pins the closing to the floor.
+- Still on the DEEPER warm band (full-bleed `bg-oatmeal-deep` wrapper); still the local `useScroll` staggered text reveal (honors reduced motion); copy is FINAL/unchanged. The `<h2>` is the statement; the name kicker sits above it. Holds desktop + 375px (verified, no h-overflow).
+- History of the decision (all now settled, do NOT reopen): the left-aligned single-column "set page" variant, a diagonal/corner variant, a `WhoIAmCorner.tsx` file, a `WHO_I_AM_VARIANT` constant + `?who=corner`/`?who=left` toggle in App.tsx, and a `?name=big` enlarged-name experiment were ALL built and then REMOVED. The kept version deliberately does NOT enlarge the name (the enlarged name competed with the statement and was discarded); the name stays a confident-but-subordinate kicker while the statement remains the single dominant element.
+- App.tsx renders a plain `<WhoIAm />` (no variant wiring). `WhoIAmCorner.tsx` is deleted. No `?who`/`?name` params remain anywhere in `src/`.
+
+### PENDING unchanged
+Items 2-6 in the 2026-07-05 PENDING block still stand (Selected Work mobile card decluttering, full-site visual pass, Blueprint email-gate, Hostinger deployment, case-study `text-teal` -> `teal-deep` reconciliation). Who I Am is off the list.
