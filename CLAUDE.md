@@ -252,3 +252,14 @@ Two design skills are installed globally (`~/.claude/skills/`): **frontend-desig
 
 ### PENDING unchanged
 Items 2-6 in the 2026-07-05 PENDING block still stand (Selected Work mobile card decluttering, full-site visual pass, Blueprint email-gate, Hostinger deployment, case-study `text-teal` -> `teal-deep` reconciliation). Who I Am is off the list.
+
+## SESSION LOG — 2026-07-06: Selected Work MOBILE card decluttered (closes PENDING #2)
+
+### Selected Work mobile card — DONE (breathing-room / focus pass)
+- ONLY the mobile card (`CardFace` `variant="stacked"`, the vertical-list fallback used at `<lg` OR reduced-motion) was recomposed for focus over density. The DESKTOP `variant="wide"` card is byte-for-byte UNCHANGED (the kicker div + footer row are rendered by a `wide ? ... : ...` branch, so the wide branch is the original markup verbatim). The card-stack scroll animation + pin were NOT touched — no change to `PinnedCard`, `WorkStackPinned`, the per-card `windows` math, or any pacing constant.
+- What changed on the mobile card (applied identically to all four tiles):
+  - KICKER decluttered: "Some of my work / 0N" -> just the index "0N". The words "Some of my work" repeated the section `<h2>` on every card (5x on the page); dropped as redundant. Kept the numeral because the works are priority-ordered (real sequence), so it encodes progression.
+  - PROOF line KEPT (not cut) but REPOSITIONED: it moves up onto the SAME meta strip as the index, right-aligned (`flex items-baseline justify-between`), still `text-xs ... uppercase tracking-[0.14em] text-teal-deep`. This keeps the persuasion stat ("149 surveyed", "1M+ app downloads", etc.) visible while REMOVING a whole stacked line from the card body, so it stops crowding the tail.
+  - FOOTER simplified: because proof rode up to the strip, the mobile footer is now a single, uncrowded "View case study ->" CTA (was proof + CTA stacked). Spacing opened up slightly (`mb-5` under the strip, `mt-7` above the CTA).
+  - Net mobile reading path: index/credential strip -> headline -> support -> CTA (was kicker -> headline -> support -> proof -> CTA, five back-to-back stops).
+- Verified at 375px: no horizontal overflow; every meta strip is a single 16px line (even the longest proof, "BLUEPRINT TO IMPLEMENT AI", fits without wrapping); treatment consistent across all four cards; no console errors. Existing design system only (teal-deep, Spectral/Hanken, existing type scale) — no new colours/fonts/motion. This closes the "Selected Work MOBILE card decluttering" PENDING item.
