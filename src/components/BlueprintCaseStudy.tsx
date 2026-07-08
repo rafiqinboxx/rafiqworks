@@ -113,22 +113,27 @@ export default function BlueprintCaseStudy() {
 
       {/* Why I built it */}
       <Beat eyebrow="Why I built it">
+        <p>Every organization rushing into AI hits the same wall.</p>
         <p>
-          Every organization rushing into AI hits the same wall. Not &ldquo;which tool is best,&rdquo;
-          but &ldquo;how do we actually put this into a business where the output matters and the
-          mistakes are expensive.&rdquo;
+          Not &ldquo;which tool is best,&rdquo; but &ldquo;how do we actually put this into a business
+          where the output matters and the mistakes are expensive.&rdquo;
         </p>
         <p>
           There was no single answer to point people to. The useful information was scattered across
           research papers, regulatory guidance, vendor documentation, benchmarks, and cost models,
-          each with a piece of the picture and none with the whole. I brought it into one working
-          reference: a way to move from &ldquo;we should use AI&rdquo; to &ldquo;here is how we route
-          it, verify it, govern it, and pay for it.&rdquo;
+          each with a piece of the picture and none with the whole.
         </p>
         <p>
-          Healthcare was the hardest test case I knew: real consequences, real regulation, real data
-          you cannot afford to leak. But almost none of the method is about healthcare. It&rsquo;s
-          about implementing AI anywhere the stakes are real.
+          I brought it into one working reference: a way to move from &ldquo;we should use AI&rdquo;
+          to &ldquo;here is how we route it, verify it, govern it, and pay for it.&rdquo;
+        </p>
+        <p>
+          Healthcare was the hardest test case I knew: real consequences, real regulation, and real
+          patient data you cannot afford to mishandle.
+        </p>
+        <p>
+          But almost none of the method is about healthcare. It&rsquo;s about implementing AI anywhere
+          the stakes are real.
         </p>
       </Beat>
 
@@ -136,15 +141,18 @@ export default function BlueprintCaseStudy() {
       <Beat eyebrow="The core idea: don't pick one AI, orchestrate several">
         <p>
           The most common mistake is treating AI as one thing, a single tool you adopt and roll out.
-          It isn&rsquo;t. No model is best at everything, and betting a whole organization on one is
-          how you end up with the wrong tool for most of the work.
+        </p>
+        <p>It isn&rsquo;t.</p>
+        <p>
+          No model is best at everything, and betting a whole organization on one is how you end up
+          with the wrong tool for most of the work.
         </p>
         <p>
           The better model is orchestration: route each task to the tool built for it. Research to
           the one that cites sources, drafting to the one tuned for writing, reasoning to the one
-          built for it, and a human review step before anything consequential leaves. That principle
-          doesn&rsquo;t care what industry you&rsquo;re in.
+          built for it, and a human review step before anything consequential leaves.
         </p>
+        <p>That principle applies beyond healthcare.</p>
       </Beat>
       <Figure
         src={`${IMG}/blueprint-orchestration.png`}
@@ -153,23 +161,32 @@ export default function BlueprintCaseStudy() {
 
       {/* Before the tools, the readiness */}
       <Beat eyebrow="Before the tools, the readiness">
+        <p>The instinct is to start with the tool.</p>
         <p>
-          The instinct is to start with the tool. The document starts earlier, with a question most
-          rollouts skip: is the organization actually ready?
+          The document starts earlier, with a question most rollouts skip: is the organization
+          actually ready?
         </p>
         <p>
-          So it includes a readiness assessment, a checklist any company can run against itself
-          before spending a rupee: is there a budget and an owner, can IT provision and secure the
-          tools, is there a rule for what data can go where, are the workflows even documented. You
-          score it, and the score tells you whether to start or to fix the gaps first. It&rsquo;s the
-          least glamorous page in the document and the one I&rsquo;d point a leader to first.
+          So it includes a readiness assessment: a checklist any company can run before spending on
+          tools.
+        </p>
+        <p>
+          Is there a budget and an owner? Can IT provision and secure the tools? Is there a rule for
+          what data can go where? Are the workflows even documented?
+        </p>
+        <p>
+          You score it, and the score tells you whether to start or to fix the gaps first.
+        </p>
+        <p>
+          It&rsquo;s the least glamorous page in the document and the one I&rsquo;d point a leader to
+          first.
         </p>
         <p>
           It also starts with the data. Before choosing a model, the document asks whether the
-          underlying records are complete, accurate, current, and governed. If the data is broken,
-          the AI output will be broken too. Data is the asset. The AI is just the thing that renders
-          it.
+          underlying records are complete, accurate, current, and governed.
         </p>
+        <p>If the data is broken, the AI output will be broken too.</p>
+        <p>Data is the asset. AI only renders what the system gives it.</p>
       </Beat>
       <Figure
         src={`${IMG}/blueprint-readiness.png`}
@@ -181,15 +198,23 @@ export default function BlueprintCaseStudy() {
       <Beat eyebrow="Governing by consequence">
         <p>
           Not every AI use carries the same risk, so not every use should clear the same bar.
-          Drafting an internal email is not the same as supporting a clinical decision, approving a
-          claim, or flagging a safety risk, and treating them the same is how organizations either
-          freeze out of caution or move recklessly.
         </p>
         <p>
-          The document maps use cases to risk levels, and escalates the review to match. Low-risk
-          work gets a light touch. High-consequence work gets qualified human ownership before
-          anything acts. Some things are simply prohibited. It turns &ldquo;be careful with AI&rdquo;
-          into a table someone can actually apply.
+          Drafting an internal email is not the same as supporting a clinical decision, approving a
+          claim, or flagging a safety risk.
+        </p>
+        <p>
+          Treating them the same is how organizations either freeze out of caution or move recklessly.
+        </p>
+        <p>
+          The document maps use cases to risk levels, and escalates the review to match.
+        </p>
+        <p>
+          Low-risk work gets a light touch. High-consequence work gets qualified human ownership
+          before any output is used. Some things are simply prohibited.
+        </p>
+        <p>
+          It turns &ldquo;be careful with AI&rdquo; into a table someone can actually apply.
         </p>
       </Beat>
       <Figure
@@ -201,16 +226,27 @@ export default function BlueprintCaseStudy() {
       <Beat eyebrow="Choosing how to deploy">
         <p>
           Once an organization is ready and knows how it will govern AI, one decision remains: how to
-          actually run it. There are three broad paths, which I label Model A, B, and C in the
-          document. Model A orchestrates several specialized tools. Model B commits to a single
-          enterprise platform. Model C is a custom build using direct API access and routing logic.
+          actually run it.
+        </p>
+        <p>
+          There are three broad paths, which I label Model A, B, and C in the document.
+        </p>
+        <p>
+          Model A orchestrates several specialized tools. Model B commits to a single enterprise
+          platform. Model C is a custom build using direct API access and routing logic.
+        </p>
+        <p>
           Each trades off differently on speed, cost, control, and the engineering it demands.
         </p>
         <p>
-          There&rsquo;s no universal right answer, so the document doesn&rsquo;t pretend there is. It
-          lays the three side by side on the things that actually decide it, setup time, cost,
-          lock-in, engineering needed, and lets a leader match the model to their reality instead of
-          a vendor&rsquo;s pitch.
+          There&rsquo;s no universal right answer, so the document doesn&rsquo;t pretend there is.
+        </p>
+        <p>
+          It lays the three models side by side on the factors that actually decide the choice: setup
+          time, cost, lock-in, and engineering needed.
+        </p>
+        <p>
+          That lets a leader match the model to their reality instead of a vendor&rsquo;s pitch.
         </p>
       </Beat>
       <Figure
@@ -221,14 +257,16 @@ export default function BlueprintCaseStudy() {
       {/* What's in the full document */}
       <Beat eyebrow="What's in the full document">
         <p>
-          The page is the shape. The document is the depth: foundations, tools,
-          verification and risk, governance, deployment, and operations. It&rsquo;s built on 100+
-          cited sources, and it&rsquo;s honest about its own limits, what it is, what it isn&rsquo;t,
-          and where the judgment is mine versus the evidence&rsquo;s.
+          The page is the shape. The document is the depth: foundations, tools, verification and
+          risk, governance, deployment, and operations.
         </p>
         <p>
-          The specific numbers in it are a snapshot and will age. The method underneath, what to
-          measure, how to route, verify, and govern, doesn&rsquo;t.
+          It&rsquo;s built on 100+ cited sources, and it&rsquo;s honest about its own limits: what it
+          is, what it isn&rsquo;t, and where the judgment is mine versus the evidence&rsquo;s.
+        </p>
+        <p>The prices, benchmarks, and vendor details are a snapshot; they will age.</p>
+        <p>
+          The method underneath - what to measure, how to route, verify, and govern - will not.
         </p>
         <div className="pt-2">
           <a
@@ -249,8 +287,11 @@ export default function BlueprintCaseStudy() {
         <div className="space-y-5 text-lg leading-relaxed text-ink/80">
           <p>
             This is the manual I wanted to hand people when they asked me where to start with AI.
-            Built in healthcare, but the questions it answers, what&rsquo;s ready, what&rsquo;s risky,
-            what needs review, what&rsquo;s worth paying for, are the same in any serious AI rollout.
+          </p>
+          <p>
+            Built in healthcare, but the questions it answers are the same in any serious AI rollout:
+            what&rsquo;s ready, what&rsquo;s risky, what needs review, and what&rsquo;s worth paying
+            for.
           </p>
         </div>
       </Reveal>
