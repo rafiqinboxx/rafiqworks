@@ -1,5 +1,30 @@
 # Rafiq Portfolio — Project Memory (Claude Code reads this first, every session)
 
+## ⚠️ THIS FOLDER = 3D HERO EXPERIMENT SANDBOX (throwaway copy)
+This folder ("3D Experiment") is a DUPLICATE of the finished v1 site, made ONLY to experiment
+with a scroll-scrubbed video hero (the "Apple product page" frame-sequence technique). The real
+site lives in a separate folder and is NOT affected by anything done here. In THIS copy only,
+the normally-frozen hero/intro area may be touched for the hero experiment; everything else
+stays off-limits as usual.
+- STATUS (2026-07-08): the scrub MECHANISM is BUILT and VERIFIED with placeholder frames.
+  `src/components/HeroScrub.tsx` preloads an ordered frame array, draws to a `<canvas>` via
+  requestAnimationFrame, maps hero scroll progress (Summit's `depth` MotionValue, 0 at top ->
+  1 scrolled through) to frame index, shows the static hero image until all frames decode
+  (and stays on it if any frame fails), and renders a single static frame 0 under
+  prefers-reduced-motion (no scrub).
+- GATED behind `USE_SCRUB` in `src/components/HeroStage.tsx` (top of file). DEFAULT `false`
+  = the current static hero, byte-identical behaviour. Flip to `true` to preview the scrub.
+  The canvas replaces ONLY the portrait `<motion.img>` inside the mid plane; all compose/
+  parallax wrappers and the intro->hero seam are untouched (the journey's arrival drives
+  `depth` as a constant 0, so the scrub sits on frame 0 during the intro).
+- FRAMES: 30 THROWAWAY placeholders in `public/assets/hero-frames/` (frame-000..029.png,
+  640x800, hue-shift + big frame number + orbiting dot + progress bar), generated locally by
+  `scripts/gen-hero-frames.cjs` (pure Node built-ins, minimal PNG encoder, NO external
+  service, NO paid generation). Real Higgsfield/video frames are NOT generated yet; when they
+  exist, drop them in that folder and update `SCRUB_FRAMES`/`FRAME_COUNT` in HeroScrub.tsx.
+- `.claude/launch.json` here uses `autoPort` (no fixed 5173) so this sandbox's dev server
+  never collides with the real site's.
+
 ## How to use this file
 This is the source of truth for the project. Follow these rules and constraints in every session.
 Update the "Section status" block whenever a section is finished. If anything here conflicts with a chat instruction, ask before proceeding.

@@ -1,5 +1,6 @@
 import { cubicBezier, motion, useTransform, type MotionValue } from "framer-motion";
 import { useEffect, useState } from "react";
+import HeroScrub, { SCRUB_FRAMES } from "./HeroScrub";
 
 /* ==========================================================================
    THE HERO — the payoff of the journey and the anchor of the main site.
@@ -18,6 +19,11 @@ import { useEffect, useState } from "react";
 
 const HERO_SRC = "/assets/character-hero.png?v=2";
 const EASE = cubicBezier(0.22, 1, 0.36, 1);
+
+/** SCROLL-SCRUB HERO EXPERIMENT — flip to `true` to preview the frame-sequence
+    scrub (HeroScrub canvas, placeholder frames in /assets/hero-frames/).
+    `false` = the current static hero portrait, byte-identical behaviour. */
+const USE_SCRUB: boolean = false;
 
 /** px of translate per unit of `depth`, per plane. Front moves least. */
 const PARALLAX = { text: 10, portrait: 40, bg: 82 };
@@ -105,6 +111,29 @@ export default function HeroStage({
           style={{ opacity: portOpacity, y: portComposeY, scale: portScale }}
           className="absolute inset-x-0 bottom-0 flex h-[54vh] max-h-[520px] justify-center will-change-transform sm:left-auto sm:right-[-5vw] sm:block sm:h-[90vh] sm:max-h-[860px] lg:right-[-2vw]"
         >
+          {USE_SCRUB ? (
+            <HeroScrub
+              frames={SCRUB_FRAMES}
+              fallbackSrc={HERO_SRC}
+              // Summit drives `depth` 0→1 as the page scrolls past the hero;
+              // the journey's arrival drives it as a constant 0 (= frame 0),
+              // so the intro→hero seam is untouched.
+              progress={depth}
+              reduce={reduce}
+              className="h-full w-auto object-contain object-bottom drop-shadow-[0_40px_70px_rgba(58,46,38,0.18)]"
+              style={{
+                opacity: narrow ? HERO_PORTRAIT_OPACITY.mobile : HERO_PORTRAIT_OPACITY.desktop,
+                ...(narrow
+                  ? null
+                  : {
+                      WebkitMaskImage:
+                        "radial-gradient(120% 115% at 58% 32%, #000 42%, transparent 86%)",
+                      maskImage:
+                        "radial-gradient(120% 115% at 58% 32%, #000 42%, transparent 86%)",
+                    }),
+              }}
+            />
+          ) : (
           <motion.img
             src={HERO_SRC}
             alt=""
@@ -127,6 +156,7 @@ export default function HeroStage({
             draggable={false}
             loading="eager"
           />
+          )}
         </motion.div>
       </motion.div>
 
