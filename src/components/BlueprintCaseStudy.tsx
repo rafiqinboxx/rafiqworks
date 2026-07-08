@@ -140,7 +140,7 @@ export default function BlueprintCaseStudy() {
       {/* The core idea */}
       <Beat eyebrow="The core idea: don't pick one AI, orchestrate several">
         <p>
-          The most common mistake is treating AI as one thing, a single tool you adopt and roll out.
+          The most common mistake is treating AI as one thing, a single tool you roll out.
         </p>
         <p>It isn&rsquo;t.</p>
         <p>
@@ -286,7 +286,7 @@ export default function BlueprintCaseStudy() {
       <Reveal className="mx-auto mt-7 w-full max-w-3xl px-6 sm:mt-8 sm:px-10">
         <div className="space-y-5 text-lg leading-relaxed text-ink/80">
           <p>
-            This is the manual I wanted to hand people when they asked me where to start with AI.
+            This is the manual I wanted to hand people when they asked where to start with AI.
           </p>
           <p>
             Built in healthcare, but the questions it answers are the same in any serious AI rollout:
