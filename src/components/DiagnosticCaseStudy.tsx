@@ -115,11 +115,13 @@ export default function DiagnosticCaseStudy() {
           was the natural path here too.
         </p>
         <p>
-          But it would have been easy to build all of that on a false picture. The honest move was
-          to measure first. Before deciding how AI should be used, find out how it already was. So I
-          surveyed the four largest teams and asked them plainly, in a form that opened with one
-          line: not a performance review. People underreport what they think they're being judged
-          on, and I needed the truth, not the safe answer.
+          But it would have been easy to build all of that on a false picture. Before deciding how AI
+          should be used, I wanted to understand how it was already being used.
+        </p>
+        <p>
+          So I surveyed the four largest teams and opened the form with one clear line: this was not
+          a performance review. People underreport when they feel judged, and I needed the truth, not
+          the safe answer.
         </p>
       </Beat>
       <Figure src={`${IMG}/questionnaire-intro.png`} caption="The survey opened by setting the terms." narrow />
@@ -128,15 +130,21 @@ export default function DiagnosticCaseStudy() {
       <Beat eyebrow="What I found">
         <p>
           Of 149 people across four teams, 97.3% were already using AI, with nearly half using it
-          every day. This hadn't come from a formal rollout. People had adopted the tools on their
-          own and built them into the work: summarizing notes, research, and drafting client replies
-          were the top three use cases, with 94, 89, and 75 people relying on them.
+          every day.
         </p>
         <p>
-          And they weren't using one tool, they were using everything. ChatGPT led with 138
-          mentions, more than every other tool combined, then Gemini at 95 and Perplexity at 39,
-          trailed by a handful of others. Eight-plus tools in the wild, none of them coordinated. By
-          the time policy entered the conversation, AI was already part of how the company ran.
+          This hadn't come from a formal rollout. People had adopted the tools on their own and built
+          them into their work. The top three use cases were summarizing notes, research, and
+          drafting client replies, with 94, 89, and 75 people relying on them.
+        </p>
+        <p>And they weren't using one tool, they were using everything.</p>
+        <p>
+          ChatGPT led with 138 mentions, more than every other tool combined. Gemini followed at 95,
+          Perplexity at 39, and a handful of other tools showed up behind them.
+        </p>
+        <p>
+          Eight-plus tools were already in use, with no shared system around them. By the time policy
+          entered the conversation, AI was already part of how the company ran.
         </p>
       </Beat>
       <Figure src={`${IMG}/org-snapshot.png`} caption="The organisation-level picture." />
@@ -145,41 +153,56 @@ export default function DiagnosticCaseStudy() {
       <Beat eyebrow="The number that misled">
         <p>97.3% looks like a finished job. It wasn't.</p>
         <p>
-          Because for three of the four teams, the typical person was saving under thirty minutes a
-          day. High usage, modest returns. The company didn't have an adoption problem, it had a
-          depth problem, and the impressive headline number was hiding it. Everyone had picked up the
-          tools. Almost no one had gone deep. That gap, between using AI and getting meaningful value
-          from it, was the real problem to solve, and you could only see it once you stopped looking
-          at the average.
+          For three of the four teams, the typical person was saving under thirty minutes a day. High
+          usage, modest returns.
+        </p>
+        <p>
+          The company didn't have an adoption problem. It had a depth problem. And the impressive
+          headline number was hiding it.
+        </p>
+        <p>Everyone had picked up the tools. Almost no one had gone deep.</p>
+        <p>
+          That gap between using AI and getting meaningful value from it was the real problem to
+          solve. I could only see it once I stopped looking at the average.
         </p>
       </Beat>
 
       {/* Why the teams split */}
       <Beat eyebrow="Why the teams split">
         <p>
-          So I broke it down by team, and the tidy number fell apart in a way that turned out to make
-          complete sense.
+          So I broke the numbers down by team, and the tidy company-level picture fell apart in a way
+          that made complete sense.
         </p>
         <p>
           One team lived inside these tools, at full usage, most of them saving one to two hours a
           day and some saving more. Another team used AI just as widely but barely gained from it,
-          more than half saving under thirty minutes. Same company, same week, same tools available,
-          and one team was getting several times the return of another.
+          more than half saving under thirty minutes.
         </p>
         <p>
-          The difference wasn't skill or willingness. It was the shape of the work. The teams that
-          gained the most had thinking time, room to research, test, and build AI into how they
-          worked. The teams that gained the least worked in tighter operational loops, with less
-          uninterrupted time to experiment or redesign their own workflows. They wanted AI as much as
-          anyone. They just had no gaps to use it in, so they reached for it in the seconds between
-          tasks and never got past the surface. The deep teams even found different tools,
-          specialized ones like NotebookLM that the higher-volume teams never had time to discover.
-          Adoption wasn't a function of how much people liked AI. It was a function of whether their
-          day left any room for it.
+          Same company, same week, same tools available, and one team was getting several times the
+          return of another.
+        </p>
+        <p>The difference wasn't skill or willingness. It was the shape of the work.</p>
+        <p>
+          The teams that gained the most had thinking time, room to research, test, and build AI into
+          how they worked. The teams that gained the least worked in tighter operational loops, with
+          less uninterrupted time to experiment or redesign their own workflows.
+        </p>
+        <p>
+          They wanted AI as much as anyone. They had fewer gaps in the day to use it properly, so
+          they reached for it in the seconds between tasks and never got past surface-level usage.
+        </p>
+        <p>
+          The deeper-use teams even discovered specialised tools like NotebookLM. The higher-volume
+          teams never had the time to get that far.
+        </p>
+        <p>
+          That changed how I looked at adoption. It was not just about whether people liked AI. It
+          was about whether their workday gave them room to use it well.
         </p>
         <p>
           That changed the shape of the next step. The policy could be company-wide, but the
-          workflows and the training couldn't be generic.
+          workflows and training couldn't be generic.
         </p>
       </Beat>
       <Figure src={`${IMG}/team-snapshot.png`} caption="One team, up close." />
@@ -188,14 +211,23 @@ export default function DiagnosticCaseStudy() {
       <Beat eyebrow="What high usage was quietly costing">
         <p>Looking this closely also surfaced what informal adoption had exposed.</p>
         <p>
-          Sensitive information was entering public AI tools with no rule for what was allowed.
-          AI-drafted client messages were sometimes leaving without a review step. The same habits
-          that saved time were also creating exposure, and because usage was informal, ownership of
-          that risk was unclear. None of it was reckless. It's just what happens when adoption runs
-          ahead of any agreement on how the tools should be used: no shared line on what's safe to
-          paste, no review step before something reaches a client, no standard anyone had signed up
-          to. The diagnostic didn't create those gaps. It made them visible, which is the part that's
-          easy to skip and the reason the policy that came next had something real to fix.
+          Sensitive company information was entering public AI tools with no clear rule for what was
+          allowed. AI-drafted client messages were sometimes going out without a review step.
+        </p>
+        <p>
+          The same habits that saved time were also creating exposure. And because usage was
+          informal, ownership of that risk was unclear.
+        </p>
+        <p>None of it looked reckless. It looked like what happens when adoption runs ahead of agreement.</p>
+        <p>
+          There was no shared line on what was safe to paste. No standard review step before
+          something reached a client. No common understanding of which tools were approved, which
+          tasks were safe, and where the risks began.
+        </p>
+        <p>The diagnostic didn't create those gaps. It made them visible.</p>
+        <p>
+          That was the part that would have been easiest to skip. It was also the reason the policy
+          that followed had something real to fix.
         </p>
       </Beat>
 
@@ -203,16 +235,18 @@ export default function DiagnosticCaseStudy() {
       <Beat eyebrow="Where it led">
         <p>
           The study was step one of five, and it was built that way on purpose: measure, then set
-          policy, then redesign the workflows, then train, then scale. You can't write a sensible
-          rule for something you haven't looked at.
+          policy, then redesign the workflows, then train, then scale.
         </p>
+        <p>You cannot write a useful rule for a process you have not looked at.</p>
         <p>
-          And the next steps weren't guesses. When I'd asked people the one task they wished AI would
-          take off their hands, the answers clustered hard: data entry, note-taking, follow-ups,
-          transcription, and review-heavy admin. The roadmap became much clearer from what people had
-          already told me they needed. The diagnostic became the basis for the AI policy that
-          followed, what data could go where, what needed review, which tools were approved, and gave
-          the rollout a starting point based on evidence, not assumption.
+          And the next steps weren't guesses. When I asked people the one task they wished AI would
+          take off their hands, the answers clustered around data entry, note-taking, follow-ups,
+          transcription, and review-heavy admin.
+        </p>
+        <p>The roadmap became clearer because people had already told us where the friction was.</p>
+        <p>
+          The diagnostic became the basis for the AI policy that followed: what data could go where,
+          what needed review, which tools were approved, and where the rollout should begin.
         </p>
       </Beat>
       <Figure src={`${IMG}/roadmap.png`} caption="The diagnostic was step one." />
@@ -222,10 +256,10 @@ export default function DiagnosticCaseStudy() {
         <div className="space-y-5 text-lg leading-relaxed text-ink/80">
           <p>
             The most useful part of this project was also the least technical: not skipping the
-            measurement step. Strategy came later. First, we needed to know what was actually
-            happening.
+            measurement step.
           </p>
-          <p>That picture is easy to skip. It's also where the useful strategy starts.</p>
+          <p>Strategy came later. First, I needed to know what was actually happening.</p>
+          <p>That picture is easy to skip. But it is where a useful AI strategy actually starts.</p>
         </div>
       </Reveal>
 
