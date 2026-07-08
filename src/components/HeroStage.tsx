@@ -1,6 +1,6 @@
 import { cubicBezier, motion, useTransform, type MotionValue } from "framer-motion";
 import { useEffect, useState } from "react";
-import HeroScrub, { SCRUB_FRAMES } from "./HeroScrub";
+import HeroScrub, { SCRUB_FRAMES_PLACEHOLDER, SCRUB_FRAMES_REAL } from "./HeroScrub";
 
 /* ==========================================================================
    THE HERO — the payoff of the journey and the anchor of the main site.
@@ -21,9 +21,14 @@ const HERO_SRC = "/assets/character-hero.png?v=2";
 const EASE = cubicBezier(0.22, 1, 0.36, 1);
 
 /** SCROLL-SCRUB HERO EXPERIMENT — flip to `true` to preview the frame-sequence
-    scrub (HeroScrub canvas, placeholder frames in /assets/hero-frames/).
-    `false` = the current static hero portrait, byte-identical behaviour. */
+    scrub (HeroScrub canvas). `false` = the current static hero portrait,
+    byte-identical behaviour. */
 const USE_SCRUB: boolean = false;
+/** Which frame set the scrub draws: "real" = the transparent hero-cutout
+    look-test frames (/assets/hero-frames-real/), "placeholder" = the numbered
+    opaque test cards (/assets/hero-frames/). */
+const SCRUB_SOURCE: "real" | "placeholder" = "real";
+const SCRUB_FRAME_SET = SCRUB_SOURCE === "real" ? SCRUB_FRAMES_REAL : SCRUB_FRAMES_PLACEHOLDER;
 
 /** px of translate per unit of `depth`, per plane. Front moves least. */
 const PARALLAX = { text: 10, portrait: 40, bg: 82 };
@@ -113,7 +118,7 @@ export default function HeroStage({
         >
           {USE_SCRUB ? (
             <HeroScrub
-              frames={SCRUB_FRAMES}
+              frames={SCRUB_FRAME_SET}
               fallbackSrc={HERO_SRC}
               // Summit drives `depth` 0→1 as the page scrolls past the hero;
               // the journey's arrival drives it as a constant 0 (= frame 0),

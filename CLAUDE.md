@@ -17,11 +17,29 @@ stays off-limits as usual.
   The canvas replaces ONLY the portrait `<motion.img>` inside the mid plane; all compose/
   parallax wrappers and the intro->hero seam are untouched (the journey's arrival drives
   `depth` as a constant 0, so the scrub sits on frame 0 during the intro).
-- FRAMES: 30 THROWAWAY placeholders in `public/assets/hero-frames/` (frame-000..029.png,
-  640x800, hue-shift + big frame number + orbiting dot + progress bar), generated locally by
-  `scripts/gen-hero-frames.cjs` (pure Node built-ins, minimal PNG encoder, NO external
-  service, NO paid generation). Real Higgsfield/video frames are NOT generated yet; when they
-  exist, drop them in that folder and update `SCRUB_FRAMES`/`FRAME_COUNT` in HeroScrub.tsx.
+- FRAMES, two switchable sets (pick via `SCRUB_SOURCE: "real" | "placeholder"` next to
+  `USE_SCRUB` in HeroStage.tsx; both exported from HeroScrub.tsx):
+  1. `public/assets/hero-frames/` — 30 opaque numbered test cards (640x800, hue-shift +
+     frame number + orbiting dot + progress bar), by `scripts/gen-hero-frames.cjs`.
+  2. `public/assets/hero-frames-real/` — 30 TRANSPARENT real-art look-test frames (720x900
+     RGBA) built from the actual hero cutout `character-hero.png` by
+     `scripts/gen-hero-frames-real.cjs` (pure-Node PNG decode->affine transform->encode,
+     premultiplied-alpha bilinear so edges never fringe; frame 0 = identity, then a small
+     horizontal drift + 4-degree rotation about bottom-center so scrubbing is visible while
+     the figure stays grounded). NO external service, NO paid generation for either set.
+- LOOK-TEST RESULT (2026-07-08, verified at 1280px desktop with the radial mask active):
+  the real cutout scrubs through the canvas and MELDS INTO THE OATMEAL exactly like the
+  static `<img>` — no visible box, no halo, at top (frame 0, pixel-equivalent to the static
+  hero), mid (frame 15) and late (frame 20/27) scroll. MASK RECONCILIATION: none needed.
+  The desktop radial mask was already designed for a transparent cutout (the static img
+  wears the same mask); the earlier "boxed card" read came purely from the OPAQUE
+  placeholder cards, which is inherent to that test set, not a mask bug. The only code
+  change required for alpha was adding `ctx.clearRect` before each `drawImage` in
+  HeroScrub.tsx so transparent frames never show the previous frame through.
+  VERDICT: the visual pipeline is PROVEN for real (Higgsfield) frames — as long as the real
+  frames are transparent-background cutouts in the current art style, the scrub is a drop-in.
+  Real Higgsfield/video frames are STILL NOT generated; when they exist, drop them into
+  `hero-frames-real/` (or a new folder) and update `SCRUB_FRAMES_REAL`/`FRAME_COUNT`.
 - `.claude/launch.json` here uses `autoPort` (no fixed 5173) so this sandbox's dev server
   never collides with the real site's.
 

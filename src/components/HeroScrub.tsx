@@ -27,9 +27,17 @@ import type { MotionValue } from "framer-motion";
    ========================================================================== */
 
 const FRAME_COUNT = 30;
-export const SCRUB_FRAMES: string[] = Array.from(
+/** Numbered opaque test cards (scripts/gen-hero-frames.cjs). */
+export const SCRUB_FRAMES_PLACEHOLDER: string[] = Array.from(
   { length: FRAME_COUNT },
   (_, i) => `/assets/hero-frames/frame-${String(i).padStart(3, "0")}.png`
+);
+/** Real-art look-test: the transparent hero cutout with a small per-frame
+    drift/rotation, alpha preserved (scripts/gen-hero-frames-real.cjs).
+    Frame 0 is the untransformed cutout = matches the static hero at rest. */
+export const SCRUB_FRAMES_REAL: string[] = Array.from(
+  { length: FRAME_COUNT },
+  (_, i) => `/assets/hero-frames-real/frame-${String(i).padStart(3, "0")}.png`
 );
 
 export default function HeroScrub({
@@ -109,6 +117,10 @@ export default function HeroScrub({
     const draw = (idx: number) => {
       if (idx === drawnRef.current) return;
       drawnRef.current = idx;
+      // Clear first: frames can be transparent cutouts (alpha PNGs), so the
+      // previous frame must never show through. The canvas itself stays
+      // transparent and composites over the oatmeal exactly like an <img>.
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.drawImage(imgs[idx], 0, 0);
       canvas.dataset.frame = String(idx); // debug/verification hook
     };
