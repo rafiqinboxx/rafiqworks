@@ -77,6 +77,10 @@ export default function HeroStage({
   reduce,
   scrubSourceOverride,
   forceScrub,
+  scrubProgress,
+  textProgress,
+  flatMeld,
+  scrubReducedProgress,
 }: {
   composeProgress: MotionValue<number>;
   depth: MotionValue<number>;
@@ -87,6 +91,21 @@ export default function HeroStage({
       USE_SCRUB / SCRUB_SOURCE constants above. */
   scrubSourceOverride?: ScrubSource;
   forceScrub?: boolean;
+  /** EXPERIMENT (/1080 pinned v2) opt-ins — the main route passes none of
+      these, so its behaviour is byte-identical:
+      - scrubProgress: drive the canvas frames from this MotionValue instead of
+        `depth` (the pinned route's pin progress).
+      - textProgress: drive the headline line reveals + KEEP GOING hint from
+        this MotionValue instead of `composeProgress` (scroll-synced text).
+      - flatMeld: the route bg is a flat colour matched to the clip's baked bg,
+        so hide the ambient gradient blobs and drop the canvas mask +
+        drop-shadow (an opaque rectangle would show both as a box edge).
+      - scrubReducedProgress: forwarded to HeroScrub — which single frame the
+        reduced-motion static canvas shows (pinned route wants the END frame). */
+  scrubProgress?: MotionValue<number>;
+  textProgress?: MotionValue<number>;
+  flatMeld?: boolean;
+  scrubReducedProgress?: number;
 }) {
   const useScrub = forceScrub ?? USE_SCRUB;
   const scrubFrames = SCRUB_FRAME_SETS[scrubSourceOverride ?? SCRUB_SOURCE];
@@ -107,27 +126,34 @@ export default function HeroStage({
   const portComposeY = useTransform(c, [0.0, 0.55], [reduce ? 0 : 72, 0], { ease: EASE });
   const portScale = useTransform(c, [0.0, 0.6], [reduce ? 1 : 0.93, 1], { ease: EASE });
 
-  const l1Y = useTransform(c, [0.28, 0.5], [reduce ? "0%" : "115%", "0%"], { ease: EASE });
-  const l1O = useTransform(c, [0.28, 0.5], [0, 1]);
-  const l2Y = useTransform(c, [0.4, 0.62], [reduce ? "0%" : "115%", "0%"], { ease: EASE });
-  const l2O = useTransform(c, [0.4, 0.62], [0, 1]);
-  const l3Y = useTransform(c, [0.54, 0.8], [reduce ? "0%" : "115%", "0%"], { ease: EASE });
-  const l3O = useTransform(c, [0.54, 0.8], [0, 1]);
+  // Text driver: composeProgress by default; the pinned /1080 experiment
+  // passes textProgress so the reveals ride the pin's scroll progress instead.
+  const t = textProgress ?? c;
+  const l1Y = useTransform(t, [0.28, 0.5], [reduce ? "0%" : "115%", "0%"], { ease: EASE });
+  const l1O = useTransform(t, [0.28, 0.5], [0, 1]);
+  const l2Y = useTransform(t, [0.4, 0.62], [reduce ? "0%" : "115%", "0%"], { ease: EASE });
+  const l2O = useTransform(t, [0.4, 0.62], [0, 1]);
+  const l3Y = useTransform(t, [0.54, 0.8], [reduce ? "0%" : "115%", "0%"], { ease: EASE });
+  const l3O = useTransform(t, [0.54, 0.8], [0, 1]);
 
-  const hintOpacity = useTransform(c, [0.9, 1], [0, 1]);
+  const hintOpacity = useTransform(t, [0.9, 1], [0, 1]);
 
   const doBreath = breath && !reduce;
 
   return (
     <>
-      {/* BACK PLANE — soft warm ambient, furthest, moves most */}
-      <motion.div style={{ y: bgParY }} className="pointer-events-none absolute inset-0">
-        <motion.div style={{ opacity: bgOpacity, scale: bgScale }} className="absolute inset-0">
-          <div className="absolute right-[6%] top-[8%] h-[52vmax] w-[52vmax] rounded-full bg-tan/35 blur-3xl" />
-          <div className="absolute -left-[12%] bottom-[-6%] h-[40vmax] w-[40vmax] rounded-full bg-sage/25 blur-3xl" />
-          <div className="absolute left-[40%] top-[28%] h-[26vmax] w-[26vmax] rounded-full bg-brown/10 blur-3xl" />
+      {/* BACK PLANE — soft warm ambient, furthest, moves most. Hidden under
+          flatMeld: the experiment route's flat bg must stay perfectly flat so
+          the clip's baked background is indistinguishable from the page. */}
+      {!flatMeld && (
+        <motion.div style={{ y: bgParY }} className="pointer-events-none absolute inset-0">
+          <motion.div style={{ opacity: bgOpacity, scale: bgScale }} className="absolute inset-0">
+            <div className="absolute right-[6%] top-[8%] h-[52vmax] w-[52vmax] rounded-full bg-tan/35 blur-3xl" />
+            <div className="absolute -left-[12%] bottom-[-6%] h-[40vmax] w-[40vmax] rounded-full bg-sage/25 blur-3xl" />
+            <div className="absolute left-[40%] top-[28%] h-[26vmax] w-[26vmax] rounded-full bg-brown/10 blur-3xl" />
+          </motion.div>
         </motion.div>
-      </motion.div>
+      )}
 
       {/* MID PLANE — the portrait, grounded. Desktop: tall on the right,
           rising from the floor, soft-masked so it melds into the oatmeal
@@ -144,13 +170,20 @@ export default function HeroStage({
               fallbackSrc={HERO_SRC}
               // Summit drives `depth` 0→1 as the page scrolls past the hero;
               // the journey's arrival drives it as a constant 0 (= frame 0),
-              // so the intro→hero seam is untouched.
-              progress={depth}
+              // so the intro→hero seam is untouched. The pinned /1080 route
+              // overrides with its own pin progress via scrubProgress.
+              progress={scrubProgress ?? depth}
               reduce={reduce}
-              className="h-full w-auto object-contain object-bottom drop-shadow-[0_40px_70px_rgba(58,46,38,0.18)]"
+              reducedProgress={scrubReducedProgress}
+              // flatMeld: no mask and no drop-shadow — on the matched flat bg
+              // both would draw the opaque canvas rectangle as a visible box.
+              className={
+                "h-full w-auto object-contain object-bottom" +
+                (flatMeld ? "" : " drop-shadow-[0_40px_70px_rgba(58,46,38,0.18)]")
+              }
               style={{
                 opacity: narrow ? HERO_PORTRAIT_OPACITY.mobile : HERO_PORTRAIT_OPACITY.desktop,
-                ...(narrow
+                ...(narrow || flatMeld
                   ? null
                   : {
                       WebkitMaskImage:

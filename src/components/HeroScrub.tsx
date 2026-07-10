@@ -46,10 +46,13 @@ export const SCRUB_FRAMES_720: string[] = Array.from(
   { length: 97 },
   (_, i) => `/assets/hero-frames-720/frame-${String(i).padStart(3, "0")}.webp`
 );
-/** REAL clip, 1080p VAN 2.7 render (sharper; skin color-corrected toward
-    hero-endframe-reference.png). 96 frames @ 12fps, cropped 929x1080. */
+/** REAL clip, 1080p VAN 2.7 render — THE WINNER (v2). Sharper; skin
+    color-corrected toward hero-endframe-reference.png at HALF the v1 strength
+    (huesaturation sat 0.15 / intensity -0.25 on r+y). Re-trimmed: starts at
+    source frame f-029 (~1s of typing before the laptop close begins at f-041),
+    ends at f-096 = 68 frames @ 12fps (~5.7s of source), cropped 929x1080. */
 export const SCRUB_FRAMES_1080: string[] = Array.from(
-  { length: 96 },
+  { length: 68 },
   (_, i) => `/assets/hero-frames-1080/frame-${String(i).padStart(3, "0")}.webp`
 );
 
@@ -58,6 +61,7 @@ export default function HeroScrub({
   fallbackSrc,
   progress,
   reduce,
+  reducedProgress = 0,
   className,
   style,
 }: {
@@ -68,6 +72,10 @@ export default function HeroScrub({
   /** Scroll progress 0..1 across the hero section. */
   progress: MotionValue<number>;
   reduce: boolean | null;
+  /** Which progress the single static reduced-motion frame represents.
+      Default 0 (frame 0, the main-route behaviour); the pinned /1080
+      experiment passes 1 so reduced motion shows the SETTLED end frame. */
+  reducedProgress?: number;
   className?: string;
   style?: CSSProperties;
 }) {
@@ -144,7 +152,7 @@ export default function HeroScrub({
       canvas.dataset.frame = String(idx); // debug/verification hook
     };
 
-    draw(reduce ? 0 : indexFor(progress.get()));
+    draw(indexFor(reduce ? reducedProgress : progress.get()));
     if (reduce) return; // reduced motion: one static frame, no scrubbing
 
     const unsubscribe = progress.on("change", (p: number) => {
@@ -157,7 +165,7 @@ export default function HeroScrub({
       unsubscribe();
       cancelAnimationFrame(rafRef.current);
     };
-  }, [ready, reduce, progress]);
+  }, [ready, reduce, progress, reducedProgress]);
 
   if (!ready) {
     return (

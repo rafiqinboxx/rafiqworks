@@ -93,6 +93,42 @@ stays off-limits as usual.
     index exactly proportional to scroll; hero TEXT plane byte-identical (headline + KEEP
     GOING untouched, front plane above canvas); no console errors; `tsc -b && vite build`
     clean; reduced-motion path unchanged (frame 0 static, plus Summit zeroes `depth`).
+- V2 HERO ON /1080 (2026-07-10, second pass — implements the first review's five fixes).
+  The 720 set is RETIRED from consideration (assets + /720 route left in place, no further
+  work). /1080 now renders `PinnedHero1080` in `src/components/ScrubCompare.tsx` (still
+  EXPERIMENT — DELETE BEFORE ANY MERGE), not the old ScrubPreview:
+  1. SKIN dialed back to HALF strength: `huesaturation=hue=0:saturation=0.15:
+     intensity=-0.25:colors=r+y` (was 0.3/-0.5, read too tanned). Lands between the
+     whitewashed original and v1's tan, close to the reference's light-brown. Judged via a
+     4-way strip (ref | before | v1 | v2) on settle frame f-090.
+  2. RE-TRIMMED: starts at source frame f-029 (natural mid-typing; the laptop close begins
+     at f-041, so ~1s of typing remains), still ends at f-096 -> 68 frames @ 12fps ≈ 5.7s
+     of source. Set regenerated: `public/assets/hero-frames-1080/` = 68 WebP, 2.9MB.
+  3. FLAT BG MELD: the route (and its hero section) paint flat `#E8E2D1` — MEASURED from
+     the v2 frames' edges (frames 000/034/067, corners + edge strips within ±2 levels);
+     NOT site oatmeal #EDE6D9. HeroStage gained opt-in `flatMeld` (hides the ambient
+     gradient blobs, drops the canvas radial mask AND drop-shadow — both would draw the
+     opaque rectangle as a box). No box edge at any scroll position, verified.
+  4. SCROLL-PIN + ONE-WAY LATCH: Selected Work's pattern (tall wrapper + sticky 100svh +
+     useScroll over the wrapper). `HERO_PIN_SCROLL_VH = 220` (the single tuning knob) in
+     ScrubCompare.tsx. Pin progress drives scrub frames (`scrubProgress`) AND headline
+     reveals (`textProgress`, same 0.28-0.8 windows; KEEP GOING at 0.9-1) — fully
+     scroll-controlled. Progress is an explicit MotionValue snapped to exactly 1 at latch
+     (a useTransform clamp does NOT emit on state flip; the final frame wouldn't paint).
+     On latch the wrapper collapses to 100svh and the removed height is subtracted from
+     scrollY in the same layout pass (no jump); the pin can never re-engage, scrolling up
+     leaves him settled on frame 67 (verified both directions). Reduced motion: no pin,
+     no scrub, static settled hero via HeroScrub's new `reducedProgress` prop (=1 -> end
+     frame; default 0 keeps the main route's frame-0 behaviour).
+  5. MOBILE (375px, verified): the 0.86 portrait crop actually composes well — headline
+     stacked above, figure grounded full-width, flat bg melds, no overflow, pin + latch
+     functional. RECOMMENDATION: still ship desktop-scrub + mobile-STATIC (settled end
+     frame) — the 220vh scroll hijack on touch plus URL-bar viewport churn is the risk,
+     not the crop. Decision deferred to review.
+  - New OPT-IN props (main route passes none; its behaviour byte-identical, verified:
+    static img, 3 gradient blobs, radial mask, paper-veil, no pin): HeroStage
+    `scrubProgress` / `textProgress` / `flatMeld` / `scrubReducedProgress`; HeroScrub
+    `reducedProgress`. USE_SCRUB still DEFAULT FALSE.
 - `.claude/launch.json` here uses `autoPort` (no fixed 5173) so this sandbox's dev server
   never collides with the real site's.
 
