@@ -6,7 +6,7 @@ import {
   useInView,
 } from "framer-motion";
 import { useRef } from "react";
-import HeroStage from "./HeroStage";
+import HeroStage, { type ScrubSource } from "./HeroStage";
 
 /**
  * THE REVEAL / main-site hero. The journey's scroll-composed arrival resolves
@@ -14,7 +14,15 @@ import HeroStage from "./HeroStage";
  * handoff is seamless. Here the hero is already composed; depth parallax is
  * driven by scrolling the page past it, and the ambient breath is always on.
  */
-export default function Summit() {
+export default function Summit({
+  scrubSourceOverride,
+  forceScrub,
+}: {
+  /** EXPERIMENT ROUTES ONLY (/720, /1080, /compare) — forwarded to HeroStage.
+      The main route renders a bare <Summit /> and follows the flags. */
+  scrubSourceOverride?: ScrubSource;
+  forceScrub?: boolean;
+} = {}) {
   const reduce = useReducedMotion();
   const ref = useRef<HTMLElement>(null);
 
@@ -34,7 +42,14 @@ export default function Summit() {
       ref={ref}
       className="relative flex min-h-[100svh] items-center overflow-hidden paper-veil"
     >
-      <HeroStage composeProgress={composed} depth={depth} breath={inView} reduce={reduce} />
+      <HeroStage
+        composeProgress={composed}
+        depth={depth}
+        breath={inView}
+        reduce={reduce}
+        scrubSourceOverride={scrubSourceOverride}
+        forceScrub={forceScrub}
+      />
     </section>
   );
 }

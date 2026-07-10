@@ -15,6 +15,8 @@ import IpacCaseStudy from "./components/IpacCaseStudy";
 import ClarityCaseStudy from "./components/ClarityCaseStudy";
 import WritingThinking from "./components/WritingThinking";
 import Contact from "./components/Contact";
+// EXPERIMENT ROUTES — DELETE BEFORE ANY MERGE (scrub source comparison pages)
+import { ScrubPreview, ScrubCompareSideBySide } from "./components/ScrubCompare";
 import Diagnostic from "./overlays/Diagnostic";
 import Blueprint from "./overlays/Blueprint";
 import Campaigns from "./overlays/Campaigns";
@@ -135,6 +137,13 @@ export default function App() {
       window.removeEventListener("touchstart", stop);
     };
   }, [skipIntro, location.pathname, location.hash]);
+
+  // EXPERIMENT ROUTES — DELETE BEFORE ANY MERGE. Dev-only pages to judge the
+  // real clip renders in the actual hero composition. Standalone (no journey:
+  // the journey only mounts at "/"), additive, never linked from the site.
+  if (location.pathname === "/720") return <ScrubPreview source="720" />;
+  if (location.pathname === "/1080") return <ScrubPreview source="1080" />;
+  if (location.pathname === "/compare") return <ScrubCompareSideBySide />;
 
   // Selected Work tiles route to their OWN shareable case-study pages. These are
   // standalone pages, not overlays: render the page alone, with no journey and no

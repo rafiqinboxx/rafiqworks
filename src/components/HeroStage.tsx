@@ -1,6 +1,11 @@
 import { cubicBezier, motion, useTransform, type MotionValue } from "framer-motion";
 import { useEffect, useState } from "react";
-import HeroScrub, { SCRUB_FRAMES_PLACEHOLDER, SCRUB_FRAMES_REAL } from "./HeroScrub";
+import HeroScrub, {
+  SCRUB_FRAMES_PLACEHOLDER,
+  SCRUB_FRAMES_REAL,
+  SCRUB_FRAMES_720,
+  SCRUB_FRAMES_1080,
+} from "./HeroScrub";
 
 /* ==========================================================================
    THE HERO — the payoff of the journey and the anchor of the main site.
@@ -24,11 +29,19 @@ const EASE = cubicBezier(0.22, 1, 0.36, 1);
     scrub (HeroScrub canvas). `false` = the current static hero portrait,
     byte-identical behaviour. */
 const USE_SCRUB: boolean = false;
-/** Which frame set the scrub draws: "real" = the transparent hero-cutout
-    look-test frames (/assets/hero-frames-real/), "placeholder" = the numbered
-    opaque test cards (/assets/hero-frames/). */
-const SCRUB_SOURCE: "real" | "placeholder" = "real";
-const SCRUB_FRAME_SET = SCRUB_SOURCE === "real" ? SCRUB_FRAMES_REAL : SCRUB_FRAMES_PLACEHOLDER;
+/** Which frame set the scrub draws:
+    "720"         = REAL clip, Seedance 2.0 Lite (accurate warm skin), WebP
+    "1080"        = REAL clip, VAN 2.7 (sharper, skin color-corrected), WebP
+    "real"        = transparent hero-cutout look-test (hero-frames-real/)
+    "placeholder" = numbered opaque test cards (hero-frames/) */
+export type ScrubSource = "720" | "1080" | "real" | "placeholder";
+const SCRUB_SOURCE: ScrubSource = "720";
+const SCRUB_FRAME_SETS: Record<ScrubSource, string[]> = {
+  "720": SCRUB_FRAMES_720,
+  "1080": SCRUB_FRAMES_1080,
+  real: SCRUB_FRAMES_REAL,
+  placeholder: SCRUB_FRAMES_PLACEHOLDER,
+};
 
 /** px of translate per unit of `depth`, per plane. Front moves least. */
 const PARALLAX = { text: 10, portrait: 40, bg: 82 };
@@ -62,12 +75,21 @@ export default function HeroStage({
   depth,
   breath,
   reduce,
+  scrubSourceOverride,
+  forceScrub,
 }: {
   composeProgress: MotionValue<number>;
   depth: MotionValue<number>;
   breath: boolean;
   reduce: boolean | null;
+  /** EXPERIMENT ROUTES ONLY (/720, /1080, /compare): force a frame source for
+      this instance. The main route never passes these — it follows the
+      USE_SCRUB / SCRUB_SOURCE constants above. */
+  scrubSourceOverride?: ScrubSource;
+  forceScrub?: boolean;
 }) {
+  const useScrub = forceScrub ?? USE_SCRUB;
+  const scrubFrames = SCRUB_FRAME_SETS[scrubSourceOverride ?? SCRUB_SOURCE];
   const narrow = useNarrow();
   const pf = reduce ? 0 : narrow ? 0.5 : 1; // parallax strength
 
@@ -116,9 +138,9 @@ export default function HeroStage({
           style={{ opacity: portOpacity, y: portComposeY, scale: portScale }}
           className="absolute inset-x-0 bottom-0 flex h-[54vh] max-h-[520px] justify-center will-change-transform sm:left-auto sm:right-[-5vw] sm:block sm:h-[90vh] sm:max-h-[860px] lg:right-[-2vw]"
         >
-          {USE_SCRUB ? (
+          {useScrub ? (
             <HeroScrub
-              frames={SCRUB_FRAME_SET}
+              frames={scrubFrames}
               fallbackSrc={HERO_SRC}
               // Summit drives `depth` 0→1 as the page scrolls past the hero;
               // the journey's arrival drives it as a constant 0 (= frame 0),

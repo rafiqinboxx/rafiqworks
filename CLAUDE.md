@@ -40,6 +40,59 @@ stays off-limits as usual.
   frames are transparent-background cutouts in the current art style, the scrub is a drop-in.
   Real Higgsfield/video frames are STILL NOT generated; when they exist, drop them into
   `hero-frames-real/` (or a new folder) and update `SCRUB_FRAMES_REAL`/`FRAME_COUNT`.
+- REAL CLIPS WIRED (2026-07-10): the two AI-generated hero clips are processed and wired in.
+  Sources live in `assets-src/` (`hero-720p.mp4` = Seedance 2.0 Lite, 1280x720 24fps 8.08s;
+  `hero-1080p.mp4` = VAN 2.7, 1918x1080 30fps 8.08s; `hero-endframe-reference.png` = color/
+  pose ground truth). Both extracted at 12fps (uniform sampling -> SAME count both sets, so
+  /compare stays frame-synced; 720 = every 2nd frame, 1080 = every 2.5th). Processing was
+  local ffmpeg via the `ffmpeg-static` devDependency (no Homebrew ffmpeg on this machine;
+  `ffprobe-static` shipped a broken arm64 binary and was removed). NO external services.
+  - TRIM: start = frame 1 for BOTH (typing motion begins immediately; no dead lead-in
+    exists). End = last extracted frame for BOTH (720: f-097, 1080: f-096): motion analysis
+    shows the arm-fold completes ~f-081 (720) / ~f-087 (1080) and the remainder is a settled
+    hold with living micro-sway (not frozen duplicates); face-strip comparison against the
+    reference picked the FINAL frame as the cleanest neutral match in both sets. The 1080
+    shows mild transient expression drift (slight squint) around f-088..f-091 — passed
+    through quickly mid-scrub, and the resting end frame is clean. Nothing discarded.
+  - CROP: both cropped to the same 0.86 portrait window around the figure (720: 619x720 at
+    x=610; 1080: 929x1080 at x=922), chosen from the union content bbox across ALL frames
+    (laptop swing included, nothing clips). A 16:9 canvas cannot sit in the hero's portrait
+    slot; this is the sanctioned sizing tweak, HeroStage structure untouched.
+  - COLOR (1080 whitewash): measured against the reference, the wash is concentrated in the
+    SKIN (forearm highlight f19c60 vs ref b7713f) while hair/shirt/bg matched. Fix = one
+    constant skin-selective pass on every frame: ffmpeg
+    `huesaturation=hue=0:saturation=0.3:intensity=-0.5:colors=r+y` (orange band only) —
+    lands the arms in the reference terracotta family, shirt/hair untouched, deterministic
+    per-pixel so NO flicker. Side effect: the low-chroma warm baked bg darkens ~7 levels
+    (e6e0d0). The 720 set was verified accurate (forearm af683d ~= ref b7713f) — untouched.
+  - PAYLOAD (WebP q82): `public/assets/hero-frames-720/` = 97 frames, 2.4MB total;
+    `public/assets/hero-frames-1080/` = 96 frames, 3.9MB total.
+  - WIRING: `SCRUB_SOURCE: "720" | "1080" | "real" | "placeholder"` next to `USE_SCRUB` in
+    HeroStage.tsx (currently "720"); frame sets exported from HeroScrub.tsx. `USE_SCRUB`
+    stays DEFAULT FALSE = static hero on the main route. HeroScrub's preloader was made
+    event-based with batched decode() warmup (~100 concurrent decode() calls left promises
+    pending forever in Chrome; load events + 8-per-batch decode with a timeout guard fixed
+    it). Scroll-mapping logic unchanged.
+  - EXPERIMENT ROUTES — DELETE BEFORE ANY MERGE: `/720`, `/1080` (full hero composition
+    forced to that source + scroll room) and `/compare` (both side by side, frame-synced
+    from the one page scroll). `src/components/ScrubCompare.tsx` + three early-returns in
+    App.tsx, all comment-marked. Summit/HeroStage accept optional `scrubSourceOverride` /
+    `forceScrub` props used ONLY by these routes; the main route passes nothing.
+  - BACKGROUND-MELD FINDING (both clip sets, verified 1280px + 375px): the clips have BAKED
+    opaque backgrounds (720 bg e4dbcf, corrected-1080 bg e6e0d0 — both ~7-9 levels darker
+    than oatmeal #EDE6D9, with their own soft vignette). DESKTOP: the radial mask kills any
+    hard edge; the canvas interior still reads as a subtly cooler zone behind the figure —
+    acceptable for judging, not final-quality. MOBILE (375px, no mask by design): the canvas
+    reads as a BOXED PANEL with a visible top edge against the page. PROPOSED MINIMAL FIX
+    (not applied, needs OK): chroma-key the flat baked bg to transparency during frame
+    processing — the bg is flat and far from skin/shirt/hair colors, and the proven
+    transparent-cutout pipeline (2026-07-08 look-test) then melds perfectly on both
+    breakpoints. Lighter alternative: extend the radial mask to mobile for clip sources
+    (one-line conditional) — hides edges but keeps the cooler interior.
+  - VERIFIED: both sources scrub 0 -> last frame and back at desktop 1280px and 375px, frame
+    index exactly proportional to scroll; hero TEXT plane byte-identical (headline + KEEP
+    GOING untouched, front plane above canvas); no console errors; `tsc -b && vite build`
+    clean; reduced-motion path unchanged (frame 0 static, plus Summit zeroes `depth`).
 - `.claude/launch.json` here uses `autoPort` (no fixed 5173) so this sandbox's dev server
   never collides with the real site's.
 

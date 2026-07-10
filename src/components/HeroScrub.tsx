@@ -21,9 +21,10 @@ import type { MotionValue } from "framer-motion";
    - prefers-reduced-motion (the `reduce` prop): paints frame 0 once and never
      scrubs.
 
-   Current frames are locally-generated THROWAWAY placeholders
-   (public/assets/hero-frames/, via scripts/gen-hero-frames.cjs). Real video
-   frames are not generated yet.
+   Four frame sets exist (see SCRUB_SOURCE in HeroStage.tsx): two throwaway
+   test sets (numbered cards, transparent-cutout look-test) and the two REAL
+   AI-generated clip sets (720 Seedance / 1080 VAN, processed from the mp4s in
+   assets-src/ — cropped to the portrait slot, 1080 color-corrected, WebP).
    ========================================================================== */
 
 const FRAME_COUNT = 30;
@@ -38,6 +39,18 @@ export const SCRUB_FRAMES_PLACEHOLDER: string[] = Array.from(
 export const SCRUB_FRAMES_REAL: string[] = Array.from(
   { length: FRAME_COUNT },
   (_, i) => `/assets/hero-frames-real/frame-${String(i).padStart(3, "0")}.png`
+);
+/** REAL clip, 720p Seedance 2.0 Lite render (accurate warm skin tones).
+    97 frames @ 12fps, cropped 619x720 portrait window, baked oatmeal bg. */
+export const SCRUB_FRAMES_720: string[] = Array.from(
+  { length: 97 },
+  (_, i) => `/assets/hero-frames-720/frame-${String(i).padStart(3, "0")}.webp`
+);
+/** REAL clip, 1080p VAN 2.7 render (sharper; skin color-corrected toward
+    hero-endframe-reference.png). 96 frames @ 12fps, cropped 929x1080. */
+export const SCRUB_FRAMES_1080: string[] = Array.from(
+  { length: 96 },
+  (_, i) => `/assets/hero-frames-1080/frame-${String(i).padStart(3, "0")}.webp`
 );
 
 export default function HeroScrub({
@@ -64,7 +77,12 @@ export default function HeroScrub({
   const drawnRef = useRef(-1);
   const [ready, setReady] = useState(false);
 
-  // Preload + decode every frame before enabling the scrub.
+  // Preload every frame before enabling the scrub. Loading is awaited via
+  // load/error events (reliable at any frame count); decode() is only a
+  // best-effort warmup afterwards, run in small batches with a timeout guard,
+  // because firing ~100 concurrent decode() calls can leave promises pending
+  // forever in Chrome (observed with the 97-frame real-clip sets — the 2d
+  // context will lazily decode any frame the warmup missed).
   useEffect(() => {
     let cancelled = false;
     const imgs = frames.map((src) => {
@@ -73,26 +91,27 @@ export default function HeroScrub({
       img.src = src;
       return img;
     });
-    Promise.all(
-      imgs.map(
-        (img) =>
-          new Promise<boolean>((resolve) => {
-            img
-              .decode()
-              .then(() => resolve(true))
-              // decode() can reject spuriously; trust the load state instead.
-              .catch(() => resolve(img.complete && img.naturalWidth > 0));
-          })
-      )
-    ).then((oks) => {
+    const loaded = (img: HTMLImageElement) =>
+      new Promise<boolean>((resolve) => {
+        if (img.complete) return resolve(img.naturalWidth > 0);
+        img.onload = () => resolve(img.naturalWidth > 0);
+        img.onerror = () => resolve(false);
+      });
+    (async () => {
+      const oks = await Promise.all(imgs.map(loaded));
       if (cancelled) return;
-      if (oks.every(Boolean)) {
-        imagesRef.current = imgs;
-        setReady(true);
-      } else {
+      if (!oks.every(Boolean)) {
         console.warn("[HeroScrub] some frames failed to load; keeping the static hero fallback.");
+        return;
       }
-    });
+      for (let i = 0; i < imgs.length && !cancelled; i += 8) {
+        const batch = imgs.slice(i, i + 8).map((img) => img.decode().catch(() => undefined));
+        await Promise.race([Promise.all(batch), new Promise((r) => setTimeout(r, 1500))]);
+      }
+      if (cancelled) return;
+      imagesRef.current = imgs;
+      setReady(true);
+    })();
     return () => {
       cancelled = true;
     };
