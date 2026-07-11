@@ -1,5 +1,5 @@
 import { cubicBezier, motion, useTransform, type MotionValue } from "framer-motion";
-import { useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import HeroScrub, {
   SCRUB_FRAMES_PLACEHOLDER,
   SCRUB_FRAMES_REAL,
@@ -42,6 +42,23 @@ const SCRUB_FRAME_SETS: Record<ScrubSource, string[]> = {
   real: SCRUB_FRAMES_REAL,
   placeholder: SCRUB_FRAMES_PLACEHOLDER,
 };
+
+/** EXPERIMENT (/full route) — DELETE BEFORE ANY MERGE.
+    Route-scoped overrides for EVERY HeroStage under the provider, including
+    the one inside the frozen journey's HeroArrival (which we must not edit).
+    /full provides { forceScrub, "1080", flatMeld, first-frame fallback, and a
+    constant-0 textProgress } so the arrival composes the v2 START state (the
+    typing frame, no text) instead of the V1 static hero — a true replacement
+    seam, by composition only. Explicit props always win over the context; with
+    no provider (the main route) everything falls through to the defaults, so
+    behaviour there is unchanged. */
+export const HeroExperimentContext = createContext<{
+  forceScrub?: boolean;
+  scrubSourceOverride?: ScrubSource;
+  flatMeld?: boolean;
+  scrubFallbackSrc?: string;
+  textProgress?: MotionValue<number>;
+} | null>(null);
 
 /** px of translate per unit of `depth`, per plane. Front moves least. */
 const PARALLAX = { text: 10, portrait: 40, bg: 82 };
@@ -114,8 +131,12 @@ export default function HeroStage({
       original static hero, the main route's correct fallback. */
   scrubFallbackSrc?: string;
 }) {
-  const useScrub = forceScrub ?? USE_SCRUB;
-  const scrubFrames = SCRUB_FRAME_SETS[scrubSourceOverride ?? SCRUB_SOURCE];
+  // Merge order everywhere: explicit prop > experiment context > module default.
+  const ctx = useContext(HeroExperimentContext);
+  const useScrub = forceScrub ?? ctx?.forceScrub ?? USE_SCRUB;
+  const scrubFrames = SCRUB_FRAME_SETS[scrubSourceOverride ?? ctx?.scrubSourceOverride ?? SCRUB_SOURCE];
+  const meld = flatMeld ?? ctx?.flatMeld;
+  const fallbackSrc = scrubFallbackSrc ?? ctx?.scrubFallbackSrc ?? HERO_SRC;
   const narrow = useNarrow();
   const pf = reduce ? 0 : narrow ? 0.5 : 1; // parallax strength
 
@@ -134,8 +155,9 @@ export default function HeroStage({
   const portScale = useTransform(c, [0.0, 0.6], [reduce ? 1 : 0.93, 1], { ease: EASE });
 
   // Text driver: composeProgress by default; the pinned /1080 experiment
-  // passes textProgress so the reveals ride the pin's scroll progress instead.
-  const t = textProgress ?? c;
+  // passes textProgress so the reveals ride the pin's scroll progress instead
+  // (and /full's context pins the journey-arrival instance's text to 0).
+  const t = textProgress ?? ctx?.textProgress ?? c;
   const l1Y = useTransform(t, [0.28, 0.5], [reduce ? "0%" : "115%", "0%"], { ease: EASE });
   const l1O = useTransform(t, [0.28, 0.5], [0, 1]);
   const l2Y = useTransform(t, [0.4, 0.62], [reduce ? "0%" : "115%", "0%"], { ease: EASE });
@@ -152,7 +174,7 @@ export default function HeroStage({
       {/* BACK PLANE — soft warm ambient, furthest, moves most. Hidden under
           flatMeld: the experiment route's flat bg must stay perfectly flat so
           the clip's baked background is indistinguishable from the page. */}
-      {!flatMeld && (
+      {!meld && (
         <motion.div style={{ y: bgParY }} className="pointer-events-none absolute inset-0">
           <motion.div style={{ opacity: bgOpacity, scale: bgScale }} className="absolute inset-0">
             <div className="absolute right-[6%] top-[8%] h-[52vmax] w-[52vmax] rounded-full bg-tan/35 blur-3xl" />
@@ -174,7 +196,7 @@ export default function HeroStage({
           {useScrub ? (
             <HeroScrub
               frames={scrubFrames}
-              fallbackSrc={scrubFallbackSrc ?? HERO_SRC}
+              fallbackSrc={fallbackSrc}
               // Summit drives `depth` 0→1 as the page scrolls past the hero;
               // the journey's arrival drives it as a constant 0 (= frame 0),
               // so the intro→hero seam is untouched. The pinned /1080 route
@@ -186,11 +208,11 @@ export default function HeroStage({
               // both would draw the opaque canvas rectangle as a visible box.
               className={
                 "h-full w-auto object-contain object-bottom" +
-                (flatMeld ? "" : " drop-shadow-[0_40px_70px_rgba(58,46,38,0.18)]")
+                (meld ? "" : " drop-shadow-[0_40px_70px_rgba(58,46,38,0.18)]")
               }
               style={{
                 opacity: narrow ? HERO_PORTRAIT_OPACITY.mobile : HERO_PORTRAIT_OPACITY.desktop,
-                ...(narrow || flatMeld
+                ...(narrow || meld
                   ? null
                   : {
                       WebkitMaskImage:

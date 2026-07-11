@@ -166,6 +166,43 @@ stays off-limits as usual.
     end on the typing frame (frozen-code change), (b) mount /full's hero pre-latched
     (perfect seam, but no scrub after the intro), (c) skip the arrival segment on handoff
     (frozen-code change), (d) accept the jump. NOT patched around silently.
+- V2 POLISH R2 (2026-07-11, fourth pass — four review fixes):
+  1. SKIN one more small notch toward fair: `huesaturation=hue=0:saturation=0.05:
+     intensity=-0.09:colors=r+y` (from 0.10/-0.17; same increment as the last step).
+  2. SEAM LINE KILLED: the faint line was the CANVAS RECTANGLE'S EDGE — the clip's baked
+     bg drifts ±2-3 levels across frames and its own vignette, so no single flat constant
+     can match the boundary at every frame; the veil overlay tinted both sides equally but
+     could not hide the underlying step. FIX = a BAKED ALPHA FEATHER on the frames
+     themselves (ffmpeg geq alpha ramp: 48px left/right, 16px top; bottom stays hard =
+     grounded on the section edge), with the crop WIDENED to pure-bg margins so the ramp
+     never touches the figure (now x=872 w=1046, figure min margins: left 55px, right
+     67px, top 30px vs 16px ramp). The plate now blends into ANY background with no
+     discrete boundary — verified at frame 0 / mid / settled, desktop. Frames regenerated:
+     68 WebP (RGBA), 2.9MB. FLAT_BG_1080 remeasured (interior, weaker correction) ->
+     `#ECE5D4`, now near site oatmeal; with the feather the exact constant is much less
+     critical.
+  3. PIN SLOWED: `HERO_PIN_SCROLL_VH` 160 -> 320, `HERO_PHASE_SPLIT` 0.65 -> 0.8 — the
+     added room goes to the character phase (256svh vs 104; text phase 64svh vs 56 stays
+     crisp). ~6-8s of natural scrolling for the full sequence.
+  4. /full REBUILT AS TRUE REPLACEMENT via `HeroExperimentContext` (exported from
+     HeroStage.tsx, EXPERIMENT — DELETE BEFORE ANY MERGE): the provider wraps the whole
+     /full route, so EVERY HeroStage under it — including the one inside the frozen
+     journey's HeroArrival, which is not edited — renders the 1080 canvas (forceScrub +
+     flatMeld + first-frame fallback) with arrival TEXT pinned to 0 via a constant-0
+     textProgress. Merge order: explicit prop > context > module default; no provider on
+     the main route = byte-identical behaviour (re-verified: static img, 3 blobs, mask,
+     paper-veil, drop-shadow). PinnedHeroCore passes textProgress explicitly in BOTH
+     modes (constant 1 under reduced motion) so the context can never suppress the pinned
+     hero's own reveal. The OLD STATIC HERO APPEARS NOWHERE on /full (verified: 0
+     character-hero <img>s at every stage).
+  - /full SEAM RESULT (observed, screenshots in session): the world-3 dissolve now
+    composes the v2 START state directly — the arrival shows the typing canvas at frame
+    0, no headline, melded bg — and finish() unmounts into the pinned hero showing the
+    IDENTICAL frame, so the swap is pixel-matched (remaining delta: journey overlay bg
+    #EDE6D9 vs route bg #ECE5D4, ~1-2 levels, imperceptible; the feathered plate blends
+    on both). Full flow verified end to end: intro -> arrival -> handoff -> pin (scrub +
+    text) -> latch -> Who I Am and the rest scroll normally. No scroll conflict, no
+    console errors.
 - `.claude/launch.json` here uses `autoPort` (no fixed 5173) so this sandbox's dev server
   never collides with the real site's.
 

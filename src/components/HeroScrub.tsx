@@ -47,10 +47,11 @@ export const SCRUB_FRAMES_720: string[] = Array.from(
   (_, i) => `/assets/hero-frames-720/frame-${String(i).padStart(3, "0")}.webp`
 );
 /** REAL clip, 1080p VAN 2.7 render — THE WINNER (v2). Sharper; skin
-    color-corrected toward hero-endframe-reference.png at HALF the v1 strength
-    (huesaturation sat 0.15 / intensity -0.25 on r+y). Re-trimmed: starts at
-    source frame f-029 (~1s of typing before the laptop close begins at f-041),
-    ends at f-096 = 68 frames @ 12fps (~5.7s of source), cropped 929x1080. */
+    color-corrected toward hero-endframe-reference.png (v4 pass: huesaturation
+    sat 0.05 / intensity -0.09 on r+y). Trimmed to source frames f-029..f-096 =
+    68 frames @ 12fps (~5.7s), cropped 1046x1080 with a BAKED ALPHA FEATHER on
+    the outer edges (48px left/right, 16px top; bottom hard = grounded) so the
+    plate blends into any background with no visible boundary line. */
 export const SCRUB_FRAMES_1080: string[] = Array.from(
   { length: 68 },
   (_, i) => `/assets/hero-frames-1080/frame-${String(i).padStart(3, "0")}.webp`

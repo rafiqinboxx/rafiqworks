@@ -7,7 +7,7 @@ import {
 } from "framer-motion";
 import { useLayoutEffect, useRef, useState } from "react";
 import Summit from "./Summit";
-import HeroStage, { type ScrubSource } from "./HeroStage";
+import HeroStage, { HeroExperimentContext, type ScrubSource } from "./HeroStage";
 import { SCRUB_FRAMES_1080 } from "./HeroScrub";
 // /full flow preview only — composes the EXISTING intro + sections, edits none.
 import Journey from "../journey/Journey";
@@ -91,17 +91,22 @@ export function ScrubPreview({ source }: { source: ScrubSource }) {
    Reduced motion: no pin, no scrub — a static hero settled on the END frame.
    -------------------------------------------------------------------------- */
 
-/** Total scroll distance the pin holds for, in vh. Tuned SHORT so the whole
-    sequence (character + text) completes in ~4-6s of natural scrolling. */
-const HERO_PIN_SCROLL_VH = 160;
+/** Total scroll distance the pin holds for, in vh. Doubled from 160 after
+    review: the character motion needs room to READ as animation at natural
+    scroll speed (~6-8s for the whole sequence). */
+const HERO_PIN_SCROLL_VH = 320;
 /** Sequential reveal split: the first fraction of pin progress drives ONLY the
     character scrub (first frame -> settled); the remainder drives ONLY the
-    headline reveal, with the character holding the end frame. */
-const HERO_PHASE_SPLIT = 0.65;
-/** The clip's baked background, sampled from the frame edges (frames 000/034/
-    067, corners + edge strips all within ±2 levels). NOT site oatmeal #EDE6D9:
-    the real baked value after the v3 (0.10/-0.17) color pass. */
-const FLAT_BG_1080 = "#E9E3D2";
+    headline reveal. Raised 0.65 -> 0.8 with the longer pin so the ADDED room
+    goes to the character phase (256svh vs the old 104) while the text phase
+    stays crisp (64svh vs the old 56). */
+const HERO_PHASE_SPLIT = 0.8;
+/** The clip's baked background, sampled INSIDE the frames' feathered edges
+    (frames 000/034/067). The v4 (0.05/-0.09) color pass barely darkens the
+    original, so this sits close to site oatmeal now. The frames also carry a
+    BAKED ALPHA FEATHER (48px left/right, 16px top) so their boundary blends
+    into any background — the exact-match constant matters less than before. */
+const FLAT_BG_1080 = "#ECE5D4";
 
 /** The pinned hero itself, embeddable (no <main>, no scroll room) so /full can
     drop it into the real site flow in place of Summit. */
@@ -143,6 +148,7 @@ export function PinnedHeroCore({ label }: { label?: string }) {
 
   const composed = useMotionValue(1); // portrait fully composed from the start
   const zero = useMotionValue(0); // no depth parallax while pinned
+  const one = useMotionValue(1); // reduced motion: text shown, statically
 
   const stage = (
     <>
@@ -154,7 +160,9 @@ export function PinnedHeroCore({ label }: { label?: string }) {
         forceScrub
         scrubSourceOverride="1080"
         scrubProgress={scrubPhase}
-        textProgress={reduce ? undefined : textPhase}
+        // Explicit in BOTH modes so /full's context (which zeroes the journey
+        // arrival's text) can never suppress the pinned hero's own reveal.
+        textProgress={reduce ? one : textPhase}
         scrubReducedProgress={1}
         flatMeld
         // Loading placeholder = the clip's own frame (first frame normally,
@@ -212,19 +220,35 @@ export function PinnedHero1080() {
 }
 
 /* --------------------------------------------------------------------------
-   /full — FULL-FLOW PREVIEW (EXPERIMENT — DELETE BEFORE ANY MERGE).
+   /full — FULL-FLOW PREVIEW, TRUE HERO REPLACEMENT (EXPERIMENT — DELETE
+   BEFORE ANY MERGE).
 
    The complete site flow (robot intro + journey + worlds + all sections) with
-   the v2 pinned hero COMPOSED in place of the static Summit, so the
-   intro->hero seam can be judged end-to-end. Pure composition: the Journey
-   component is mounted exactly as App.tsx mounts it and is NOT modified. The
-   intro plays on every visit to /full (no session memory) so the seam can be
-   re-tested with a plain reload.
+   the v2 pinned hero in place of the static Summit — and the OLD STATIC HERO
+   APPEARING NOWHERE: the HeroExperimentContext provider wraps the whole route,
+   so the HeroStage inside the frozen journey's HeroArrival also renders the
+   1080 canvas (frame 0, typing), flat-melded, with its TEXT pinned to 0. The
+   world-3 dissolve therefore composes the v2 START state directly, and the
+   handoff unmounts into the pinned hero showing the identical frame. Pure
+   composition: Journey is mounted exactly as App.tsx mounts it, NOT modified.
+   The intro replays on every /full load (no session memory) for repeatable
+   seam testing.
    -------------------------------------------------------------------------- */
 export function FullFlowPreview() {
   const [journeyDone, setJourneyDone] = useState(false);
+  // Constant 0: the journey arrival's headline stays hidden — on /full the
+  // text belongs to the pinned hero's phase 2, after the intro.
+  const arrivalTextOff = useMotionValue(0);
   return (
-    <>
+    <HeroExperimentContext.Provider
+      value={{
+        forceScrub: true,
+        scrubSourceOverride: "1080",
+        flatMeld: true,
+        scrubFallbackSrc: SCRUB_FRAMES_1080[0],
+        textProgress: arrivalTextOff,
+      }}
+    >
       <main>
         <PinnedHeroCore />
         <WhoIAm />
@@ -236,7 +260,7 @@ export function FullFlowPreview() {
         <Contact />
       </main>
       {!journeyDone && <Journey onComplete={() => setJourneyDone(true)} />}
-    </>
+    </HeroExperimentContext.Provider>
   );
 }
 
