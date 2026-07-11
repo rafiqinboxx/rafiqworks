@@ -46,16 +46,24 @@ export const SCRUB_FRAMES_720: string[] = Array.from(
   { length: 97 },
   (_, i) => `/assets/hero-frames-720/frame-${String(i).padStart(3, "0")}.webp`
 );
-/** REAL clip, 1080p VAN 2.7 render — THE WINNER (v2). Sharper; skin
-    color-corrected toward hero-endframe-reference.png (v4 pass: huesaturation
-    sat 0.05 / intensity -0.09 on r+y). Trimmed to source frames f-029..f-096 =
-    68 frames @ 12fps (~5.7s), cropped 1046x1080 with a BAKED ALPHA FEATHER on
-    the outer edges (48px left/right, 16px top; bottom hard = grounded) so the
-    plate blends into any background with no visible boundary line. */
+/** REAL clip, 1080p VAN 2.7 render — THE WINNER (v2). FULL NATIVE DENSITY:
+    every source frame of the trimmed range (30fps source frames f-072..f-239)
+    = 168 frames ≈ 5.6s, so each frame holds ~1.9svh of the 320svh pin (was
+    ~3.8 at 12fps — the flipbook stepping). Skin pass v5 (huesaturation sat
+    -0.08 / intensity +0.2 on r+y = a LIGHTENING pass toward the reference's
+    fair tone). Cropped 1046x1080 with the BAKED ALPHA FEATHER on the outer
+    edges (48px left/right, 16px top; bottom hard = grounded). WebP q82,
+    7.3MB total. */
 export const SCRUB_FRAMES_1080: string[] = Array.from(
-  { length: 68 },
+  { length: 168 },
   (_, i) => `/assets/hero-frames-1080/frame-${String(i).padStart(3, "0")}.webp`
 );
+
+/** Cross-fade interpolation between adjacent frames: the canvas draws frame N
+    fully and frame N+1 at the fractional scroll position's alpha, so motion
+    reads continuous like video rather than stepped frames. Flip OFF to A/B
+    raw frame stepping. */
+export const SMOOTH_BLEND = true;
 
 export default function HeroScrub({
   frames,
@@ -142,25 +150,42 @@ export default function HeroScrub({
 
     const indexFor = (p: number) =>
       Math.min(imgs.length - 1, Math.max(0, Math.round(p * (imgs.length - 1))));
-    const draw = (idx: number) => {
-      if (idx === drawnRef.current) return;
-      drawnRef.current = idx;
+    // Fractional frame position, quantized to 1/16th of a frame so we repaint
+    // only on perceptible sub-frame changes (SMOOTH_BLEND path).
+    const posFor = (p: number) => {
+      const raw = Math.min(imgs.length - 1, Math.max(0, p * (imgs.length - 1)));
+      return Math.round(raw * 16) / 16;
+    };
+    const draw = (pos: number) => {
+      if (pos === drawnRef.current) return;
+      drawnRef.current = pos;
+      const i = Math.min(imgs.length - 1, Math.floor(pos));
+      const frac = Math.min(1, Math.max(0, pos - i));
       // Clear first: frames can be transparent cutouts (alpha PNGs), so the
       // previous frame must never show through. The canvas itself stays
       // transparent and composites over the oatmeal exactly like an <img>.
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.drawImage(imgs[idx], 0, 0);
-      canvas.dataset.frame = String(idx); // debug/verification hook
+      ctx.globalAlpha = 1;
+      ctx.drawImage(imgs[i], 0, 0);
+      if (SMOOTH_BLEND && frac > 0 && i + 1 < imgs.length) {
+        // Cross-fade: next frame on top at the fractional position's alpha —
+        // adjacent full-density frames differ so little that this reads as
+        // continuous motion, not ghosting.
+        ctx.globalAlpha = frac;
+        ctx.drawImage(imgs[i + 1], 0, 0);
+        ctx.globalAlpha = 1;
+      }
+      canvas.dataset.frame = String(Math.round(pos)); // debug/verification hook
     };
 
-    draw(indexFor(reduce ? reducedProgress : progress.get()));
+    draw(reduce ? indexFor(reducedProgress) : SMOOTH_BLEND ? posFor(progress.get()) : indexFor(progress.get()));
     if (reduce) return; // reduced motion: one static frame, no scrubbing
 
     const unsubscribe = progress.on("change", (p: number) => {
-      const idx = indexFor(p);
-      if (idx === drawnRef.current) return;
+      const pos = SMOOTH_BLEND ? posFor(p) : indexFor(p);
+      if (pos === drawnRef.current) return;
       cancelAnimationFrame(rafRef.current);
-      rafRef.current = requestAnimationFrame(() => draw(idx));
+      rafRef.current = requestAnimationFrame(() => draw(pos));
     });
     return () => {
       unsubscribe();

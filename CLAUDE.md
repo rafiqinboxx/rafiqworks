@@ -203,6 +203,46 @@ stays off-limits as usual.
     on both). Full flow verified end to end: intro -> arrival -> handoff -> pin (scrub +
     text) -> latch -> Who I Am and the rest scroll normally. No scroll conflict, no
     console errors.
+- V2 R3 (2026-07-11, fifth pass — jitter, visible skin step, grade layer, mobile lock,
+  /full true replacement confirmed):
+  1. JITTER FIXED with FULL NATIVE FRAME DENSITY: the 1080 set is now every 30fps source
+     frame of the trimmed range (f-072..f-239 native numbering = same content as before)
+     -> 168 frames, ~1.9svh of pin per frame (was ~3.8 at 12fps). PLUS `SMOOTH_BLEND = true`
+     in HeroScrub.tsx: the canvas cross-fades frame N -> N+1 by the fractional scroll
+     position (quantized 1/16 frame, so it repaints every ~0.8px of scroll) — motion reads
+     continuous at any scroll speed; flip the flag OFF to A/B raw stepping. PAYLOAD: 7.3MB
+     WebP q82 (desktop-only asset now; if too heavy the tradeoffs are q75 ≈ 5.5MB or 24fps
+     ≈ 5.8MB — kept q82/full for judging).
+  2. SKIN v5 — A VISIBLE step toward the reference's fair tone. Finding: the FACE was
+     darker than the reference from the start (the whitewash lived in the arm highlights),
+     so all previous darkening notches moved the face AWAY from the ref. v5 is a
+     LIGHTENING pass: `huesaturation=hue=0:saturation=-0.08:intensity=0.2:colors=r+y`
+     (cheek d08251 -> d98a58 vs ref e3965f — clearly visible in the strip). Baked bg
+     lifted accordingly: FLAT_BG_1080 -> `#F0E9D8`.
+  3. GRADE LAYER full-bleed: the paper-veil overlay (V1's exact values, plain gradients,
+     no backdrop-filter) is now `-inset-[10%]` — oversized past every stacked bound and
+     clipped by the section, so the layer's own edges can never land inside the
+     composition. Zero hairlines verified at frame 0 / mid / settled (the baked frame
+     feather from R2 remains the structural fix for the canvas boundary itself).
+  4. MOBILE LOCK (all experiment routes, permanent): below 640px every experiment route
+     renders the V1 STATIC hero exactly as the main site does. Enforced twice: HeroStage
+     forces `useScrub` off and neutralizes the experiment context when narrow, and
+     PinnedHeroCore renders a plain `<Summit />` (wrapped in a null context provider) on
+     narrow instead of the pin. The pin lives in its own `PinnedHeroDesktop` component so
+     it MOUNTS FRESH when the viewport crosses the breakpoint — useScroll must bind while
+     its wrapper is in the DOM (a late-mounting wrapper left scroll progress dead at 0;
+     found and fixed this round). Verified at 375px: V1 static hero, no canvas, no pin.
+  5. /full TRUE REPLACEMENT CONFIRMED (no frozen code touched, no stop-report needed):
+     re-audited every old-hero vector — `character-hero.png` enters ONLY through
+     HeroStage (static branch + fallback; `ASSETS.hero` in site.ts is dead config) and
+     both are overridden by the /full context. Verified live at every stage of the flow
+     (intro, worlds, transition, pin, latch, sections): 0 old-hero <img>s, the world-3
+     dissolve composes the v2 typing start state directly, handoff is pixel-matched, pin
+     + latch + rest-of-site all work. The R2 architecture was already the true
+     replacement; this round re-proved it end to end at full density.
+  - KNOWN console artifact: two React error entries pointing at PinnedHeroDesktop exist
+    in long-lived dev sessions from the HMR hot-swap of the R3 refactor itself (hook list
+    changed mid-HMR); fresh loads produce zero errors on all routes.
 - `.claude/launch.json` here uses `autoPort` (no fixed 5173) so this sandbox's dev server
   never collides with the real site's.
 

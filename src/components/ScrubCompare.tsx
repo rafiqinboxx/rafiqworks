@@ -7,7 +7,7 @@ import {
 } from "framer-motion";
 import { useLayoutEffect, useRef, useState } from "react";
 import Summit from "./Summit";
-import HeroStage, { HeroExperimentContext, type ScrubSource } from "./HeroStage";
+import HeroStage, { HeroExperimentContext, useNarrow, type ScrubSource } from "./HeroStage";
 import { SCRUB_FRAMES_1080 } from "./HeroScrub";
 // /full flow preview only — composes the EXISTING intro + sections, edits none.
 import Journey from "../journey/Journey";
@@ -102,15 +102,35 @@ const HERO_PIN_SCROLL_VH = 320;
     stays crisp (64svh vs the old 56). */
 const HERO_PHASE_SPLIT = 0.8;
 /** The clip's baked background, sampled INSIDE the frames' feathered edges
-    (frames 000/034/067). The v4 (0.05/-0.09) color pass barely darkens the
-    original, so this sits close to site oatmeal now. The frames also carry a
-    BAKED ALPHA FEATHER (48px left/right, 16px top) so their boundary blends
-    into any background — the exact-match constant matters less than before. */
-const FLAT_BG_1080 = "#ECE5D4";
+    (frames 000/084/167). The v5 lightening pass lifts it slightly above site
+    oatmeal. The frames also carry a BAKED ALPHA FEATHER (48px left/right,
+    16px top) so their boundary blends into any background — the exact-match
+    constant matters less than before. */
+const FLAT_BG_1080 = "#F0E9D8";
 
 /** The pinned hero itself, embeddable (no <main>, no scroll room) so /full can
-    drop it into the real site flow in place of Summit. */
+    drop it into the real site flow in place of Summit. Splits on viewport:
+    narrow = the V1 static hero (mobile lock), otherwise the desktop pin. The
+    desktop half is its own component so it MOUNTS FRESH when the branch flips
+    — useScroll must bind while its target wrapper is actually in the DOM (a
+    late-mounting wrapper leaves the scroll progress dead at 0). */
 export function PinnedHeroCore({ label }: { label?: string }) {
+  const narrow = useNarrow();
+  if (narrow) {
+    // MOBILE LOCK (review decision, all experiment routes): small viewports
+    // get the V1 static hero EXACTLY as the main site renders it — no scrub,
+    // no pin, ever. Summit is the V1 resting hero; the null provider
+    // neutralizes /full's experiment context for everything inside it.
+    return (
+      <HeroExperimentContext.Provider value={null}>
+        <Summit />
+      </HeroExperimentContext.Provider>
+    );
+  }
+  return <PinnedHeroDesktop label={label} />;
+}
+
+function PinnedHeroDesktop({ label }: { label?: string }) {
   const reduce = useReducedMotion();
   const wrapRef = useRef<HTMLDivElement>(null);
   const [latched, setLatched] = useState(false);
@@ -170,12 +190,15 @@ export function PinnedHeroCore({ label }: { label?: string }) {
         // pose jump. Never the old V1 static asset on this route.
         scrubFallbackSrc={SCRUB_FRAMES_1080[reduce ? SCRUB_FRAMES_1080.length - 1 : 0]}
       />
-      {/* UNIFYING ATMOSPHERE — V1's exact `paper-veil` treatment (the two soft
-          radial tints the main hero paints under its content), lifted ON TOP of
-          the video canvas + flat bg as one layer so the clip inherits the same
-          grade as V1's illustration. Sits below the text plane (z-10), exactly
-          where V1's text sits relative to the veil. */}
-      <div aria-hidden className="paper-veil pointer-events-none absolute inset-0" />
+      {/* FULL-STACK GRADE LAYER — V1's exact `paper-veil` treatment (the two
+          soft radial tints the main hero paints under its content), lifted ON
+          TOP of the whole stack (video canvas + flat bg + planes) as one plain
+          semi-transparent gradient layer: no backdrop-filter/blur, nothing
+          that can catch an internal edge. Oversized 10% beyond every stacked
+          bound (the section's overflow-hidden clips it) so the layer's own
+          edges can never land inside the composition. Sits below the z-10
+          text plane, exactly where V1's text sits relative to the veil. */}
+      <div aria-hidden className="paper-veil pointer-events-none absolute -inset-[10%]" />
     </>
   );
 

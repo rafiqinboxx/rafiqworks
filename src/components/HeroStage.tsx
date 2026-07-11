@@ -75,7 +75,7 @@ const BREATH = { y: 6, rot: 0.5, period: 7.5 };
     toward 0.6/0.92 to re-introduce warm bleed. */
 const HERO_PORTRAIT_OPACITY = { mobile: 1, desktop: 1 };
 
-function useNarrow() {
+export function useNarrow() {
   const [narrow, setNarrow] = useState(false);
   useEffect(() => {
     const mq = window.matchMedia("(max-width: 639px)");
@@ -131,13 +131,18 @@ export default function HeroStage({
       original static hero, the main route's correct fallback. */
   scrubFallbackSrc?: string;
 }) {
-  // Merge order everywhere: explicit prop > experiment context > module default.
-  const ctx = useContext(HeroExperimentContext);
-  const useScrub = forceScrub ?? ctx?.forceScrub ?? USE_SCRUB;
-  const scrubFrames = SCRUB_FRAME_SETS[scrubSourceOverride ?? ctx?.scrubSourceOverride ?? SCRUB_SOURCE];
-  const meld = flatMeld ?? ctx?.flatMeld;
-  const fallbackSrc = scrubFallbackSrc ?? ctx?.scrubFallbackSrc ?? HERO_SRC;
   const narrow = useNarrow();
+  // MOBILE LOCK (all experiment routes): on narrow viewports the hero is the
+  // V1 static portrait, always — no scrub, no experiment overrides. The
+  // context is neutralized and useScrub is forced off below 640px, so even a
+  // route that forces the scrub renders V1's exact mobile hero there.
+  const rawCtx = useContext(HeroExperimentContext);
+  const ctx = narrow ? null : rawCtx;
+  // Merge order everywhere: explicit prop > experiment context > module default.
+  const useScrub = !narrow && (forceScrub ?? ctx?.forceScrub ?? USE_SCRUB);
+  const scrubFrames = SCRUB_FRAME_SETS[scrubSourceOverride ?? ctx?.scrubSourceOverride ?? SCRUB_SOURCE];
+  const meld = !narrow && (flatMeld ?? ctx?.flatMeld);
+  const fallbackSrc = scrubFallbackSrc ?? ctx?.scrubFallbackSrc ?? HERO_SRC;
   const pf = reduce ? 0 : narrow ? 0.5 : 1; // parallax strength
 
   // --- 2.5D parallax planes (translateY only) ---
