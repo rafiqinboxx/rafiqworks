@@ -3,10 +3,21 @@ import {
   useMotionValue,
   useMotionValueEvent,
   useReducedMotion,
+  useTransform,
 } from "framer-motion";
 import { useLayoutEffect, useRef, useState } from "react";
 import Summit from "./Summit";
 import HeroStage, { type ScrubSource } from "./HeroStage";
+import { SCRUB_FRAMES_1080 } from "./HeroScrub";
+// /full flow preview only — composes the EXISTING intro + sections, edits none.
+import Journey from "../journey/Journey";
+import WhoIAm from "./WhoIAm";
+import SelectedWork from "./SelectedWork";
+import Thesis from "./Thesis";
+import HowIWork from "./HowIWork";
+import KindWords from "./KindWords";
+import WritingThinking from "./WritingThinking";
+import Contact from "./Contact";
 
 /* ==========================================================================
    EXPERIMENT ROUTES — DELETE BEFORE ANY MERGE.
@@ -80,23 +91,30 @@ export function ScrubPreview({ source }: { source: ScrubSource }) {
    Reduced motion: no pin, no scrub — a static hero settled on the END frame.
    -------------------------------------------------------------------------- */
 
-/** Total scroll distance the pin holds for, in vh — the single tuning knob. */
-const HERO_PIN_SCROLL_VH = 220;
+/** Total scroll distance the pin holds for, in vh. Tuned SHORT so the whole
+    sequence (character + text) completes in ~4-6s of natural scrolling. */
+const HERO_PIN_SCROLL_VH = 160;
+/** Sequential reveal split: the first fraction of pin progress drives ONLY the
+    character scrub (first frame -> settled); the remainder drives ONLY the
+    headline reveal, with the character holding the end frame. */
+const HERO_PHASE_SPLIT = 0.65;
 /** The clip's baked background, sampled from the frame edges (frames 000/034/
     067, corners + edge strips all within ±2 levels). NOT site oatmeal #EDE6D9:
-    the real baked value after the v2 color pass is this, slightly deeper. */
-const FLAT_BG_1080 = "#E8E2D1";
+    the real baked value after the v3 (0.10/-0.17) color pass. */
+const FLAT_BG_1080 = "#E9E3D2";
 
-export function PinnedHero1080() {
+/** The pinned hero itself, embeddable (no <main>, no scroll room) so /full can
+    drop it into the real site flow in place of Summit. */
+export function PinnedHeroCore({ label }: { label?: string }) {
   const reduce = useReducedMotion();
   const wrapRef = useRef<HTMLDivElement>(null);
   const [latched, setLatched] = useState(false);
 
   const { scrollYProgress } = useScroll({ target: wrapRef, offset: ["start start", "end end"] });
-  // The drive signal for scrub + text. Mirrors scrollYProgress until the latch
-  // fires, then snaps to exactly 1 and freezes forever (one-way: never
-  // rewinds). An explicit MotionValue (not useTransform) so the snap-to-1
-  // emits a change event and the final frame + text end state actually paint.
+  // The drive signal. Mirrors scrollYProgress until the latch fires, then
+  // snaps to exactly 1 and freezes forever (one-way: never rewinds). An
+  // explicit MotionValue (not useTransform) so the snap-to-1 emits a change
+  // event and the end state actually paints.
   const progress = useMotionValue(0);
   const latchedRef = useRef(false);
   useMotionValueEvent(scrollYProgress, "change", (v) => {
@@ -115,55 +133,110 @@ export function PinnedHero1080() {
     if (latched) window.scrollBy(0, -(HERO_PIN_SCROLL_VH / 100) * window.innerHeight);
   }, [latched]);
 
+  // SEQUENTIAL PHASES from the one pin progress:
+  //   phase 1 [0 .. SPLIT]  -> character scrub only (text hidden),
+  //   phase 2 [SPLIT .. 1]  -> character holds the end frame, headline resolves.
+  // Both are clamped transforms of `progress`, so the latch's snap-to-1 drives
+  // both to their exact end states.
+  const scrubPhase = useTransform(progress, [0, HERO_PHASE_SPLIT], [0, 1]);
+  const textPhase = useTransform(progress, [HERO_PHASE_SPLIT, 1], [0, 1]);
+
   const composed = useMotionValue(1); // portrait fully composed from the start
   const zero = useMotionValue(0); // no depth parallax while pinned
 
   const stage = (
-    <HeroStage
-      composeProgress={composed}
-      depth={zero}
-      breath={false}
-      reduce={reduce}
-      forceScrub
-      scrubSourceOverride="1080"
-      scrubProgress={progress}
-      textProgress={reduce ? undefined : progress}
-      scrubReducedProgress={1}
-      flatMeld
-    />
+    <>
+      <HeroStage
+        composeProgress={composed}
+        depth={zero}
+        breath={false}
+        reduce={reduce}
+        forceScrub
+        scrubSourceOverride="1080"
+        scrubProgress={scrubPhase}
+        textProgress={reduce ? undefined : textPhase}
+        scrubReducedProgress={1}
+        flatMeld
+        // Loading placeholder = the clip's own frame (first frame normally,
+        // END frame under reduced motion) so loading -> scrubbing has zero
+        // pose jump. Never the old V1 static asset on this route.
+        scrubFallbackSrc={SCRUB_FRAMES_1080[reduce ? SCRUB_FRAMES_1080.length - 1 : 0]}
+      />
+      {/* UNIFYING ATMOSPHERE — V1's exact `paper-veil` treatment (the two soft
+          radial tints the main hero paints under its content), lifted ON TOP of
+          the video canvas + flat bg as one layer so the clip inherits the same
+          grade as V1's illustration. Sits below the text plane (z-10), exactly
+          where V1's text sits relative to the veil. */}
+      <div aria-hidden className="paper-veil pointer-events-none absolute inset-0" />
+    </>
   );
 
   if (reduce) {
     // Reduced motion: no pin, no scrub — static settled hero (end frame via
     // scrubReducedProgress; text shown instantly via composeProgress=1).
     return (
-      <main style={{ backgroundColor: FLAT_BG_1080 }}>
-        <section className="relative flex min-h-[100svh] items-center overflow-hidden">
-          <Label text="1080 v2 (reduced motion)" />
-          {stage}
-        </section>
-        <ScrollRoom />
-      </main>
+      <section
+        className="relative flex min-h-[100svh] items-center overflow-hidden"
+        style={{ backgroundColor: FLAT_BG_1080 }}
+      >
+        {label ? <Label text={label} /> : null}
+        {stage}
+      </section>
     );
   }
 
   return (
-    <main style={{ backgroundColor: FLAT_BG_1080 }}>
-      <div
-        ref={wrapRef}
-        className="relative"
-        style={{ height: latched ? "100svh" : `${100 + HERO_PIN_SCROLL_VH}svh` }}
+    <div
+      ref={wrapRef}
+      className="relative"
+      style={{ height: latched ? "100svh" : `${100 + HERO_PIN_SCROLL_VH}svh` }}
+    >
+      <section
+        className="sticky top-0 flex h-[100svh] items-center overflow-hidden"
+        style={{ backgroundColor: FLAT_BG_1080 }}
       >
-        <section
-          className="sticky top-0 flex h-[100svh] items-center overflow-hidden"
-          style={{ backgroundColor: FLAT_BG_1080 }}
-        >
-          <Label text="1080 v2 (pinned)" />
-          {stage}
-        </section>
-      </div>
+        {label ? <Label text={label} /> : null}
+        {stage}
+      </section>
+    </div>
+  );
+}
+
+export function PinnedHero1080() {
+  return (
+    <main style={{ backgroundColor: FLAT_BG_1080 }}>
+      <PinnedHeroCore label="1080 v2 (pinned)" />
       <ScrollRoom />
     </main>
+  );
+}
+
+/* --------------------------------------------------------------------------
+   /full — FULL-FLOW PREVIEW (EXPERIMENT — DELETE BEFORE ANY MERGE).
+
+   The complete site flow (robot intro + journey + worlds + all sections) with
+   the v2 pinned hero COMPOSED in place of the static Summit, so the
+   intro->hero seam can be judged end-to-end. Pure composition: the Journey
+   component is mounted exactly as App.tsx mounts it and is NOT modified. The
+   intro plays on every visit to /full (no session memory) so the seam can be
+   re-tested with a plain reload.
+   -------------------------------------------------------------------------- */
+export function FullFlowPreview() {
+  const [journeyDone, setJourneyDone] = useState(false);
+  return (
+    <>
+      <main>
+        <PinnedHeroCore />
+        <WhoIAm />
+        <SelectedWork />
+        <Thesis />
+        <HowIWork />
+        <KindWords />
+        <WritingThinking />
+        <Contact />
+      </main>
+      {!journeyDone && <Journey onComplete={() => setJourneyDone(true)} />}
+    </>
   );
 }
 

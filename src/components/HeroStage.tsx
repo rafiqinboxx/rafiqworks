@@ -81,6 +81,7 @@ export default function HeroStage({
   textProgress,
   flatMeld,
   scrubReducedProgress,
+  scrubFallbackSrc,
 }: {
   composeProgress: MotionValue<number>;
   depth: MotionValue<number>;
@@ -106,6 +107,12 @@ export default function HeroStage({
   textProgress?: MotionValue<number>;
   flatMeld?: boolean;
   scrubReducedProgress?: number;
+  /** EXPERIMENT (/1080 pinned v2): image shown while the frame set loads
+      (and, under reduced motion, before the static frame paints). The pinned
+      route passes the clip's own first frame (or end frame under reduced
+      motion) so loading -> scrubbing has zero pose jump. Default = the
+      original static hero, the main route's correct fallback. */
+  scrubFallbackSrc?: string;
 }) {
   const useScrub = forceScrub ?? USE_SCRUB;
   const scrubFrames = SCRUB_FRAME_SETS[scrubSourceOverride ?? SCRUB_SOURCE];
@@ -167,7 +174,7 @@ export default function HeroStage({
           {useScrub ? (
             <HeroScrub
               frames={scrubFrames}
-              fallbackSrc={HERO_SRC}
+              fallbackSrc={scrubFallbackSrc ?? HERO_SRC}
               // Summit drives `depth` 0→1 as the page scrolls past the hero;
               // the journey's arrival drives it as a constant 0 (= frame 0),
               // so the intro→hero seam is untouched. The pinned /1080 route

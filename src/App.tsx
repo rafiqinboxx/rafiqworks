@@ -16,7 +16,12 @@ import ClarityCaseStudy from "./components/ClarityCaseStudy";
 import WritingThinking from "./components/WritingThinking";
 import Contact from "./components/Contact";
 // EXPERIMENT ROUTES — DELETE BEFORE ANY MERGE (scrub source comparison pages)
-import { ScrubPreview, ScrubCompareSideBySide, PinnedHero1080 } from "./components/ScrubCompare";
+import {
+  ScrubPreview,
+  ScrubCompareSideBySide,
+  PinnedHero1080,
+  FullFlowPreview,
+} from "./components/ScrubCompare";
 import Diagnostic from "./overlays/Diagnostic";
 import Blueprint from "./overlays/Blueprint";
 import Campaigns from "./overlays/Campaigns";
@@ -144,6 +149,7 @@ export default function App() {
   if (location.pathname === "/720") return <ScrubPreview source="720" />;
   if (location.pathname === "/1080") return <PinnedHero1080 />; // v2: pinned scrub + flat meld
   if (location.pathname === "/compare") return <ScrubCompareSideBySide />;
+  if (location.pathname === "/full") return <FullFlowPreview />; // intro + v2 pinned hero, seam exam
 
   // Selected Work tiles route to their OWN shareable case-study pages. These are
   // standalone pages, not overlays: render the page alone, with no journey and no

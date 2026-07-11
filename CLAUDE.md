@@ -129,6 +129,43 @@ stays off-limits as usual.
     static img, 3 gradient blobs, radial mask, paper-veil, no pin): HeroStage
     `scrubProgress` / `textProgress` / `flatMeld` / `scrubReducedProgress`; HeroScrub
     `reducedProgress`. USE_SCRUB still DEFAULT FALSE.
+- V2 POLISH (2026-07-11, third pass — four fixes + the /full seam exam):
+  1. LOAD FLASH FIXED: HeroStage gained opt-in `scrubFallbackSrc`; the /1080 route passes
+     the clip's OWN first frame (`hero-frames-1080/frame-000.webp`) as the loading
+     placeholder (end frame under reduced motion), so loading -> scrubbing has zero pose
+     jump. Main route still falls back to the V1 static hero (default unchanged).
+  2. SKIN one more notch down: `huesaturation=hue=0:saturation=0.1:intensity=-0.17:
+     colors=r+y` (from 0.15/-0.25). Set regenerated (68 WebP, 2.9MB). The baked bg
+     lightened accordingly: FLAT_BG_1080 remeasured -> `#E9E3D2` (was #E8E2D1).
+  3. UNIFYING ATMOSPHERE: V1's exact `paper-veil` treatment (the two radial tints in
+     index.css, tan 0.28 top-right + sage 0.22 bottom-left) is rendered as ONE overlay
+     layer on top of the canvas + flat bg (below the z-10 text plane, matching V1's
+     text-above-veil order). The video now inherits V1's grade; V1 uses it as a section
+     background, which an opaque canvas would hide — hence the overlay lift.
+  4. SEQUENTIAL REVEAL: `HERO_PHASE_SPLIT = 0.65` and `HERO_PIN_SCROLL_VH = 160` (was 220)
+     in ScrubCompare.tsx. Phase 1 [0..0.65] drives ONLY the scrub (text hidden); phase 2
+     [0.65..1] holds the end frame and drives the whole headline as one quick cascade
+     (HeroStage's existing stagger windows compressed into the phase = coherent block, not
+     line-by-line crawl; KEEP GOING lands at the very end). Both phases are clamped
+     transforms of the latch-snapped progress, so the one-way latch still lands the exact
+     end state. Verified: frames 26/51 with zero text at 25/50%, settled + text resolving
+     at 75%, everything + hint at 100%; latch one-way in both directions.
+  - /full ROUTE (EXPERIMENT — DELETE BEFORE ANY MERGE): the complete flow (Journey intro,
+    mounted exactly as App mounts it, NOT modified) + all real sections, with
+    `PinnedHeroCore` composed in place of Summit. Intro replays on every /full load (no
+    session memory) for repeatable seam testing. SEAM FINDINGS (honest): MECHANICALLY
+    CLEAN — the journey freezes page scroll for its whole life (scrollTo(0,0) + overflow
+    hidden), so there is no scroll conflict with the pin, no double-scroll, no misfired
+    latch (one latch misfire was reproduced ONLY under synthetic wheel-event storms from
+    test tooling, never under normal input), no console errors. VISUALLY BROKEN as a
+    narrative: the frozen arrival composes the V1 hero (arms-crossed + full headline),
+    then unmounts to the v2 start state (typing frame, NO text, flat bg) — pose jump +
+    text vanishing at the swap, and the text later re-reveals during phase 2. V1's seam
+    contract (journey resolves INTO the resting hero) is inverted by v2's premise (hero
+    starts unresolved). Options, all needing a decision: (a) edit the frozen arrival to
+    end on the typing frame (frozen-code change), (b) mount /full's hero pre-latched
+    (perfect seam, but no scrub after the intro), (c) skip the arrival segment on handoff
+    (frozen-code change), (d) accept the jump. NOT patched around silently.
 - `.claude/launch.json` here uses `autoPort` (no fixed 5173) so this sandbox's dev server
   never collides with the real site's.
 
