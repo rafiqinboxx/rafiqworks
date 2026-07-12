@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { useScrollLock } from "./lib/useScrollLock";
 import Journey from "./journey/Journey";
-import Summit from "./components/Summit";
 import WhoIAm from "./components/WhoIAm";
 import SelectedWork from "./components/SelectedWork";
 import Thesis from "./components/Thesis";
@@ -15,13 +14,9 @@ import IpacCaseStudy from "./components/IpacCaseStudy";
 import ClarityCaseStudy from "./components/ClarityCaseStudy";
 import WritingThinking from "./components/WritingThinking";
 import Contact from "./components/Contact";
-// EXPERIMENT ROUTES — DELETE BEFORE ANY MERGE (scrub source comparison pages)
-import {
-  ScrubPreview,
-  ScrubCompareSideBySide,
-  PinnedHero1080,
-  FullFlowPreview,
-} from "./components/ScrubCompare";
+// V2 HERO: the pinned scroll-scrub hero (desktop) + the provider that makes
+// the journey's arrival compose the v2 start state (see PinnedHero.tsx).
+import PinnedHero, { HeroV2Provider } from "./components/PinnedHero";
 import Diagnostic from "./overlays/Diagnostic";
 import Blueprint from "./overlays/Blueprint";
 import Campaigns from "./overlays/Campaigns";
@@ -66,7 +61,11 @@ function overlayFor(pathname: string) {
 function MainScroll() {
   return (
     <main>
-      <Summit />
+      {/* V2 HERO SURGERY (sandbox, frozen-zone lift): the pinned scroll-scrub
+          hero replaces the static Summit on desktop. PinnedHero itself renders
+          the V1 <Summit /> below 640px (mobile lock), so the mobile site is
+          exactly V1. */}
+      <PinnedHero />
       <WhoIAm />
       <SelectedWork />
       {/* Standalone thesis beat = a full section in the alternating rhythm, on
@@ -143,14 +142,6 @@ export default function App() {
     };
   }, [skipIntro, location.pathname, location.hash]);
 
-  // EXPERIMENT ROUTES — DELETE BEFORE ANY MERGE. Dev-only pages to judge the
-  // real clip renders in the actual hero composition. Standalone (no journey:
-  // the journey only mounts at "/"), additive, never linked from the site.
-  if (location.pathname === "/720") return <ScrubPreview source="720" />;
-  if (location.pathname === "/1080") return <PinnedHero1080 />; // v2: pinned scrub + flat meld
-  if (location.pathname === "/compare") return <ScrubCompareSideBySide />;
-  if (location.pathname === "/full") return <FullFlowPreview />; // intro + v2 pinned hero, seam exam
-
   // Selected Work tiles route to their OWN shareable case-study pages. These are
   // standalone pages, not overlays: render the page alone, with no journey and no
   // main scroll behind it. Card 01 has its real page built; the rest are stubs.
@@ -163,7 +154,11 @@ export default function App() {
   }
 
   return (
-    <>
+    // HeroV2Provider wraps the whole main route so the journey's HeroArrival
+    // composes the v2 hero start state (typing frame, no text) — the World-3
+    // dissolve hands off pixel-matched into the pinned hero. Mobile is immune:
+    // HeroStage neutralizes the context below 640px.
+    <HeroV2Provider>
       {/* Main scroll stays mounted across overlay routes so scroll position
           is preserved (overlay freezes the background, never unmounts it).
           The overlay renders directly off the route: it animates IN on mount
@@ -178,6 +173,6 @@ export default function App() {
           }}
         />
       )}
-    </>
+    </HeroV2Provider>
   );
 }

@@ -6,6 +6,46 @@ with a scroll-scrubbed video hero (the "Apple product page" frame-sequence techn
 site lives in a separate folder and is NOT affected by anything done here. In THIS copy only,
 the normally-frozen hero/intro area may be touched for the hero experiment; everything else
 stays off-limits as usual.
+
+## ✅ HERO SURGERY DONE (2026-07-12) — v2 IS the main-route hero now
+FROZEN-ZONE LIFT (this sandbox only): the "compose, never edit" rule was explicitly REVOKED for
+the hero-mount code so the v2 pinned hero could REPLACE the static hero in the real flow. The
+surgery is complete on the MAIN route ("/"): robot intro -> worlds -> World-3 dissolve hands off
+directly into the v2 pinned hero (typing frame) -> pin -> full-density scrub -> text phase ->
+one-way latch -> release into Who I Am. The old static `character-hero.png` no longer appears in
+the desktop flow. What was edited:
+- NEW `src/components/PinnedHero.tsx` — the production hero. Exports `PinnedHero` (default: the
+  viewport-split hero — desktop pin `PinnedHeroDesktop`, or V1 `<Summit/>` below 640px) and
+  `HeroV2Provider` (the context wrapper). Pin knob `HERO_PIN_SCROLL_VH = 450`, phase split
+  `HERO_PHASE_SPLIT = 0.85` (added room biased to the character phase). This is the old
+  `ScrubCompare.tsx` PinnedHeroCore logic, promoted to production and renamed.
+- `src/App.tsx` — `MainScroll` renders `<PinnedHero/>` in place of `<Summit/>`; the whole main
+  route is wrapped in `<HeroV2Provider>` so the journey's HeroArrival composes the v2 start
+  state (typing frame, no headline) — that is what makes the World-3 dissolve hand off
+  pixel-matched. The `Summit` import was dropped from App (PinnedHero owns the mobile `<Summit/>`).
+- `src/components/HeroStage.tsx` — the `HeroExperimentContext` doc comment updated to "production
+  mechanism". BUG FIX: `useNarrow()` now initializes SYNCHRONOUSLY from matchMedia (lazy
+  useState initializer). Before, it started `false`, so on a phone the FIRST render mounted the
+  desktop pin and HeroScrub fired the 168-frame preload before the effect corrected it — mobile
+  was loading v2 assets. Now the first render is already correct: mobile requests ZERO v2 frames.
+- DELETED `src/components/ScrubCompare.tsx` and the `/720 /1080 /compare /full` route branches in
+  App.tsx (they were marked DELETE BEFORE MERGE; the main route IS v2 now). `USE_SCRUB` /
+  `SCRUB_SOURCE` in HeroStage remain as internal fallbacks.
+- PRESERVED: sequential phase reveal, one-way latch, pin release, reduced-motion (static END
+  frame), once-per-session intro. MOBILE LOCK survives and is now airtight (0 v2 frames at 375px).
+- VERIFIED (desktop 1280 + mobile 375, no console errors): handoff composes the typing frame
+  and unmounts pixel-matched into the pin; mid-scrub frame index exact (frame 98 @ 50% of the
+  450vh pin); latch collapses pageH 11529->7929 with scroll compensated (no jump), one-way (no
+  rewind); Who I Am reachable after release; refresh mid-pin shows NO old-hero flash and restores
+  the canvas character at the right frame (scroll restored to 2200). 375px = V1 static hero, no
+  canvas, 0 v2 frames. SEAM ASSESSMENT (honest): the handoff is pixel-matched (arrival and pin
+  both show 1080 frame 0, flat-melded); the only residual delta is the journey overlay bg
+  #EDE6D9 vs the hero's FLAT_BG_1080 #F0E9D8 (~2-3 levels, hidden by the baked frame feather) —
+  imperceptible in motion. NOTE the automated-browser screenshot compositor renders the sticky+
+  canvas layer BLANK mid-pin (getImageData proves the character is drawn); latch/release
+  screenshots composite normally. PACE: to nudge live, change ONLY the number in
+  `const HERO_PIN_SCROLL_VH = 450;` at the top of `src/components/PinnedHero.tsx` (higher = slower
+  scrub; HMR applies it live).
 - STATUS (2026-07-08): the scrub MECHANISM is BUILT and VERIFIED with placeholder frames.
   `src/components/HeroScrub.tsx` preloads an ordered frame array, draws to a `<canvas>` via
   requestAnimationFrame, maps hero scroll progress (Summit's `depth` MotionValue, 0 at top ->

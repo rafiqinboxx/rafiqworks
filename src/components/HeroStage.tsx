@@ -43,15 +43,14 @@ const SCRUB_FRAME_SETS: Record<ScrubSource, string[]> = {
   placeholder: SCRUB_FRAMES_PLACEHOLDER,
 };
 
-/** EXPERIMENT (/full route) — DELETE BEFORE ANY MERGE.
+/** V2 HERO CONTEXT (production mechanism since the hero surgery).
     Route-scoped overrides for EVERY HeroStage under the provider, including
-    the one inside the frozen journey's HeroArrival (which we must not edit).
-    /full provides { forceScrub, "1080", flatMeld, first-frame fallback, and a
-    constant-0 textProgress } so the arrival composes the v2 START state (the
-    typing frame, no text) instead of the V1 static hero — a true replacement
-    seam, by composition only. Explicit props always win over the context; with
-    no provider (the main route) everything falls through to the defaults, so
-    behaviour there is unchanged. */
+    the one inside the journey's HeroArrival — this is how the World-3 dissolve
+    composes the v2 START state (typing frame, no text, flat meld) instead of
+    the V1 static hero, without altering the journey's own animations. App.tsx
+    provides it for the whole main route via <HeroV2Provider>. Explicit props
+    always win over the context, and the context is neutralized entirely on
+    narrow viewports (mobile lock: mobile is exactly V1). */
 export const HeroExperimentContext = createContext<{
   forceScrub?: boolean;
   scrubSourceOverride?: ScrubSource;
@@ -76,7 +75,14 @@ const BREATH = { y: 6, rot: 0.5, period: 7.5 };
 const HERO_PORTRAIT_OPACITY = { mobile: 1, desktop: 1 };
 
 export function useNarrow() {
-  const [narrow, setNarrow] = useState(false);
+  // Initialize SYNCHRONOUSLY from matchMedia so the very first render is
+  // already correct on mobile. Critical for the v2 hero: if this started
+  // `false` on a phone, the first render would mount the desktop pin (and its
+  // HeroScrub would fire the 168-frame preload) before the effect corrected
+  // it — loading v2 assets on mobile, which the mobile lock forbids.
+  const [narrow, setNarrow] = useState(
+    () => typeof window !== "undefined" && window.matchMedia("(max-width: 639px)").matches
+  );
   useEffect(() => {
     const mq = window.matchMedia("(max-width: 639px)");
     const apply = () => setNarrow(mq.matches);
