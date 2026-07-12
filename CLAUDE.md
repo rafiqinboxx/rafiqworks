@@ -44,8 +44,34 @@ the desktop flow. What was edited:
   imperceptible in motion. NOTE the automated-browser screenshot compositor renders the sticky+
   canvas layer BLANK mid-pin (getImageData proves the character is drawn); latch/release
   screenshots composite normally. PACE: to nudge live, change ONLY the number in
-  `const HERO_PIN_SCROLL_VH = 450;` at the top of `src/components/PinnedHero.tsx` (higher = slower
+  `const HERO_PIN_SCROLL_VH` at the top of `src/components/PinnedHero.tsx` (higher = slower
   scrub; HMR applies it live).
+- PACE UPDATE (2026-07-12): `HERO_PIN_SCROLL_VH` 450 -> 720 (+60%), `HERO_PHASE_SPLIT`
+  0.85 -> 0.90 so the whole +60% lands in the CHARACTER phase (~648vh) while the text phase
+  stays crisp (~72vh, unchanged). Verified live: wrapper height = (100+720)svh, HMR-applied,
+  no console errors. LIVE-TUNE: change ONLY `const HERO_PIN_SCROLL_VH = 720;` on line ~49 of
+  `src/components/PinnedHero.tsx`; the dev server is left running so the value hot-reloads
+  while scrolling (higher = slower). `HERO_PHASE_SPLIT` (line ~53) shifts the character/text
+  balance if needed.
+- WORLD-SCENE FILTER DIAGNOSIS (2026-07-12, report-only, NO change applied): the three
+  world scenes (world-spark/surge/build.png = "Close the Deal / Reached Millions / Makes
+  Systems Work") use a LEFT-concentrated warm scrim in `WorldLayer` (Journey.tsx:782):
+  `bg-gradient-to-r from-oatmeal/95 via-oatmeal/70 to-transparent sm:via-oatmeal/45` — strong
+  oatmeal wash on the LEFT (text legibility), light on the RIGHT (character, framed ~78% via
+  objectPosition). FINDING: this is **SAME AS v1, NOT a regression**. Proof: `git diff v1 HEAD`
+  shows Journey.tsx, index.css (paper-veil), tailwind.config.js (oatmeal token) and every
+  world-*.png / copy.ts as byte-IDENTICAL (absent from the diff). Our hero surgery only
+  touched App/HeroScrub/HeroStage/PinnedHero/Summit — none in the world render path, and the
+  hero's grade layer lives in MainScroll BEHIND the journey's z-[60] overlay, so it cannot
+  bleed onto the worlds. The current "CLOSE THE DEAL" render (screenshot in session) still
+  shows the left-heavy wash (suited figure left = washed, character/poster right = clearer);
+  the mild warm cast on the character's skin is the ORIGINAL v1 look (skin sits at ~78% where
+  the scrim is ~20-30% oatmeal), not something we introduced. PROPOSED FIX (if the user still
+  wants brighter skin — this would be a NEW deviation from v1, not a repair): on the `sm:`/
+  `lg:` breakpoints only (keep mobile legibility), pull the clear zone leftward, e.g. swap the
+  desktop scrim to an explicit-stop gradient so oatmeal clears by ~60% width
+  (`bg-[linear-gradient(to_right,rgb(237_230_217/.95),rgb(237_230_217/.45)_38%,transparent_62%)]`),
+  or simply lower the mid stop to `sm:via-oatmeal/30`. NOT APPLIED — awaiting decision.
 - STATUS (2026-07-08): the scrub MECHANISM is BUILT and VERIFIED with placeholder frames.
   `src/components/HeroScrub.tsx` preloads an ordered frame array, draws to a `<canvas>` via
   requestAnimationFrame, maps hero scroll progress (Summit's `depth` MotionValue, 0 at top ->

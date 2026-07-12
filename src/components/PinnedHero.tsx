@@ -45,12 +45,14 @@ import { SCRUB_FRAMES_1080 } from "./HeroScrub";
    ========================================================================== */
 
 /** Total scroll distance the pin holds for, in vh — THE pace tuning knob.
-    Raised 320 -> 450 (final review nudge, biased to the character phase). */
-const HERO_PIN_SCROLL_VH = 450;
+    Raised 320 -> 450 -> 720 (+60%, weighted to the character phase). To nudge
+    the pace live, change ONLY this number (higher = slower); HMR applies it. */
+const HERO_PIN_SCROLL_VH = 720;
 /** Sequential reveal split: [0..SPLIT] drives ONLY the character scrub,
-    [SPLIT..1] holds the end frame and resolves the headline. 0.85 gives the
-    character ~382vh of the pin and keeps the text phase crisp (~68vh). */
-const HERO_PHASE_SPLIT = 0.85;
+    [SPLIT..1] holds the end frame and resolves the headline. 0.90 gives the
+    character ~648vh of the pin (the +60% went here) and keeps the text phase
+    crisp (~72vh, unchanged from before). */
+const HERO_PHASE_SPLIT = 0.9;
 /** The clip's baked background, sampled inside the frames' feathered edges.
     The frames carry a baked alpha feather (48px left/right, 16px top), so the
     plate blends into this without a discrete boundary. */
