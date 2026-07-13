@@ -65,6 +65,29 @@ const PARALLAX = { text: 10, portrait: 40, bg: 82 };
     image and a living presence. */
 const BREATH = { y: 6, rot: 0.5, period: 7.5 };
 
+/** WARM GRADE LAYER — the worlds' warm painterly FINISH applied to the v2 hero.
+    Lives HERE (not in PinnedHero) so it renders inside EVERY melded HeroStage —
+    including the one in the journey's HeroArrival — which means the grade is
+    present on the VERY FIRST painted frame of the hero (the World-3 dissolve),
+    not a beat later when the pinned hero mounts. Only drawn when `meld` is on
+    (the v2 flat-bg hero): mobile V1 and the resting static hero never get it.
+
+    Brand tan #C9A88A (`rgb(201 168 138)`) clearly differs from the #F0E9D8
+    baked bg, so it reads on the character too. A soft radial vignette (lighter
+    center, warm edges) + a mild flat wash = the worlds' finish. Plain gradients
+    only, NO backdrop-filter/blur (avoids a hairline).
+
+    GRADE_STRENGTH scales the whole layer (0 = off, for A/B). REDUCED from the
+    worlds-matched 1 to 0.5: in the worlds the TEXT anchors and the illustration
+    is context, so a heavy wash is fine; in the HERO the character is a co-anchor
+    and must NOT recede/whitewash. 0.5 keeps the warm family but lets the figure
+    stay present. LIVE-TUNABLE: nudge GRADE_STRENGTH up/down (HMR). */
+const GRADE_STRENGTH = 0.5;
+const _gw = (a: number) => `rgb(201 168 138 / ${Math.min(1, a * GRADE_STRENGTH).toFixed(3)})`;
+const HERO_GRADE_BG =
+  `radial-gradient(118% 92% at 50% 36%, ${_gw(0.05)} 24%, ${_gw(0.34)} 100%),` +
+  `linear-gradient(180deg, ${_gw(0.2)}, ${_gw(0.12)})`;
+
 /** Apparent hero-portrait warmth control. The portrait was rendered
     semi-transparent, so the warm oatmeal + tan/sage glow behind it bled through
     and read warmer/yellower than the (essentially identical) source art — that
@@ -280,6 +303,20 @@ export default function HeroStage({
           )}
         </motion.div>
       </motion.div>
+
+      {/* WARM GRADE over the whole melded hero (see HERO_GRADE_BG). Full-bleed
+          (inset-x-0 -inset-y-[8%]; the sticky section / arrival container both
+          overflow-hidden, so no internal edge/hairline). Rendered HERE so it is
+          present on the very first painted frame — including the journey's
+          arrival — not a beat later. Sits above the portrait mid-plane but below
+          the z-10 text plane, like the worlds' scrim under their narration. */}
+      {meld && (
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 -inset-y-[8%]"
+          style={{ background: HERO_GRADE_BG }}
+        />
+      )}
 
       {/* FRONT PLANE — the words. The hero. Moves least. */}
       <motion.div

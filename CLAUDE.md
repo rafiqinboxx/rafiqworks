@@ -149,6 +149,39 @@ the desktop flow. What was edited:
     Mobile
     375px re-verified V1 static (0 v2 frames); fresh-load console clean (HMR-only React warnings
     during live edits); `tsc -b && vite build` clean. Dev server left running.
+- v2 HERO R8 (2026-07-13, two grade fixes — on-entry presence + reduced strength):
+  1. GRADE PRESENT ON ENTRY (no late grade) — ROOT CAUSE + FIX. The grade `<div>` used to
+     live ONLY in `PinnedHeroDesktop` (PinnedHero.tsx), so the journey's HeroArrival — which
+     renders its OWN `<HeroStage>` via the HeroV2Provider context — composed the World-3
+     dissolve UNGRADED, and the grade only popped in a beat later when the journey unmounted
+     into the pinned hero (the "first ~1 scroll shows ungraded, then grade appears" symptom).
+     FIX: the grade layer MOVED into `HeroStage.tsx`, rendered `{meld && (...)}` (i.e. only on
+     the v2 flat-meld hero, never mobile V1 / resting static). Because the arrival's HeroStage
+     also gets `meld=true` from the context, the grade is now present on the hero's VERY FIRST
+     painted frame — arrival AND pinned hero, first load AND re-entry — using the exact same
+     code path. Placed between the portrait mid-plane and the z-10 text plane (tints the
+     character, not the words); `absolute inset-x-0 -inset-y-[8%]`, clipped by the sticky
+     section AND the arrival's own `overflow-hidden`, so no hairline. VERIFIED in-page: during
+     the intro (arrival mounted, canvas present) a grade div with the reduced-strength alpha
+     signature is already in the DOM; and at the pinned hero scrollY 0 the canvas paints frame
+     0 WITH the grade.
+  2. GRADE STRENGTH REDUCED — `GRADE_STRENGTH` 1 -> 0.5 (now at HeroStage.tsx ~L85, MOVED from
+     PinnedHero.tsx L110). WHY: the worlds can carry a heavy wash because there the TEXT anchors
+     and the illustration is context; in the HERO the character is a CO-anchor with the text and
+     must not recede/whitewash. 0.5 keeps the worlds' warm FINISH/family but halves the INTENSITY
+     (computed alphas now 0.024 / 0.17 / 0.1 / 0.06 vs the old 0.05 / 0.34 / 0.2 / 0.12). VERIFIED:
+     desktop screenshot shows the character present + warm (natural skin, sage shirt intact), not
+     washed. LIVE-TUNABLE: nudge `GRADE_STRENGTH` (HeroStage.tsx) up/down; HMR applies it. Skin
+     FRAME values untouched (grade is a top layer only).
+  - `HERO_GRADE_BG` / `_gw` / `GRADE_STRENGTH` now live in HeroStage.tsx (~L85-102); PinnedHero.tsx
+    keeps only a pointer comment. Mobile 375px re-verified V1 static (626px pane: no canvas,
+    character-hero.png, NO grade div); no console errors; `tsc -b && vite build` clean. Dev server
+    left running for live nudges.
+  - CURRENT TUNABLE CONSTANTS after R8: PinnedHero.tsx — `HERO_CHAR_SCROLL_VH=648` /
+    `HERO_TEXT_SCROLL_VH=220` / `HERO_SETTLE_SCROLL_VH=120` (L55-57), `MOTION_WEIGHT=1` (L75) +
+    `CURVE_CDF`/`CURVE_OUT` (L77-78), `HERO_TEXT_WINDOWS` coefficients (L89). HeroStage.tsx —
+    `GRADE_STRENGTH=0.5` (~L85, grade intensity, MOVED here). HeroScrub.tsx — `DECODE_MAX_H=1080`
+    (L79).
 - STATUS (2026-07-08): the scrub MECHANISM is BUILT and VERIFIED with placeholder frames.
   `src/components/HeroScrub.tsx` preloads an ordered frame array, draws to a `<canvas>` via
   requestAnimationFrame, maps hero scroll progress (Summit's `depth` MotionValue, 0 at top ->

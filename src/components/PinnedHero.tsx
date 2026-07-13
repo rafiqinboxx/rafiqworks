@@ -97,21 +97,10 @@ const HERO_TEXT_WINDOWS = {
     plate blends into this without a discrete boundary. */
 const FLAT_BG_1080 = "#F0E9D8";
 
-/** WARM GRADE LAYER — task 4. WHY THE PRIOR ONE WAS INVISIBLE: it washed
-    oatmeal `rgb(237 230 217)` (≈ the #F0E9D8 bg) so it vanished on the left,
-    and went `transparent` by 62% — exactly where the CENTERED figure sits — so
-    the character got no tint at all. FIX: grade with brand tan #C9A88A
-    (`rgb(201 168 138)`), which clearly differs from the oatmeal bg, over the
-    WHOLE composition (character included). A soft radial vignette (lighter
-    center, warm edges) + a mild flat wash = the worlds' soft warm painterly
-    finish. Plain gradients only, NO backdrop-filter/blur (avoids a hairline).
-    GRADE_STRENGTH scales it (0 = off, for A/B) — starts unmistakably visible;
-    dial DOWN here if too warm. */
-const GRADE_STRENGTH = 1;
-const _gw = (a: number) => `rgb(201 168 138 / ${Math.min(1, a * GRADE_STRENGTH).toFixed(3)})`;
-const HERO_GRADE_BG =
-  `radial-gradient(118% 92% at 50% 36%, ${_gw(0.05)} 24%, ${_gw(0.34)} 100%),` +
-  `linear-gradient(180deg, ${_gw(0.2)}, ${_gw(0.12)})`;
+/** WARM GRADE LAYER — moved into HeroStage (const GRADE_STRENGTH there) so it
+    renders inside every melded HeroStage, including the journey's HeroArrival,
+    and is therefore present on the hero's very first painted frame (no
+    late-appearing grade on entry). See HeroStage.tsx HERO_GRADE_BG. */
 
 /** Wraps the main route so EVERY HeroStage under it — including the one inside
     the journey's HeroArrival — renders the v2 canvas (typing frame, flat meld,
@@ -223,15 +212,9 @@ function PinnedHeroDesktop() {
         // pose jump. The old V1 static asset never renders on desktop.
         scrubFallbackSrc={SCRUB_FRAMES_1080[reduce ? SCRUB_FRAMES_1080.length - 1 : 0]}
       />
-      {/* WARM GRADE over the whole hero (see HERO_GRADE_BG). Full-bleed
-          (inset-x-0 -inset-y-[8%]; the section's overflow-hidden clips it) so
-          no internal edge/hairline. Sits below the z-10 text plane, like the
-          worlds' scrim sits below their narration. Tune via GRADE_STRENGTH. */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 -inset-y-[8%]"
-        style={{ background: HERO_GRADE_BG }}
-      />
+      {/* The warm grade layer now lives INSIDE HeroStage (gated on flatMeld) so
+          it is present on the hero's very first painted frame — including the
+          journey arrival — instead of appearing a beat after the pin mounts. */}
     </>
   );
 
