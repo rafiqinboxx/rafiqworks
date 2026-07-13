@@ -105,6 +105,49 @@ the desktop flow. What was edited:
   desktop scrim to an explicit-stop gradient so oatmeal clears by ~60% width
   (`bg-[linear-gradient(to_right,rgb(237_230_217/.95),rgb(237_230_217/.45)_38%,transparent_62%)]`),
   or simply lower the mid stop to `sm:via-oatmeal/30`. NOT APPLIED — awaiting decision.
+- v2 HERO R7 (2026-07-13, four review fixes — jitter, completion beat, slower text, visible
+  grade; all in HeroScrub.tsx + PinnedHero.tsx + one HeroStage cue tweak, worlds/mobile
+  untouched):
+  1. SECOND-RUN JITTER — ROOT CAUSE FOUND + FIXED. Instrumented in-page: a cold
+     `drawImage(HTMLImageElement)` spikes to ~51ms (synchronous decode + GPU upload when the
+     decoded bitmap isn't resident); ImageBitmap draws <7ms. First play is smooth because the
+     long intro warms every frame; the "second run" is a second visit where `introSeen` skips
+     the intro, so the scrub starts on COLD frames -> start-jitter. (The old batched-decode
+     warmup also had a premature 1500ms/batch timeout that let `ready` flip before all frames
+     decoded.) FIX in HeroScrub.tsx: decode every frame ONCE via `createImageBitmap` into a
+     resident ImageBitmap, cache them MODULE-LEVEL (`bitmapCache`, keyed by URL) so a re-mount
+     (SPA nav) reuses them, and gate `ready` on ALL frames decoded (no premature timeout).
+     drawImage(ImageBitmap) never re-decodes on the main thread. VERIFIED: SPA re-mount ready
+     in 26ms (was full re-decode); reload scrub advances 18->86->132 warm; no cold hitches.
+     `imagesRef` is now `ImageBitmap[]`; canvas sized from `.width/.height`. MEMORY: 168 native
+     (1046x1080) frames ≈ 760MB decoded — `DECODE_MAX_H` (HeroScrub.tsx, =1080) caps the
+     decode height; lower it if memory is tight (softer).
+  2. COMPLETION SIGNAL — the pin is now THREE tunable vh segments (PinnedHero.tsx ~L47):
+     `HERO_CHAR_SCROLL_VH=648` + `HERO_TEXT_SCROLL_VH=220` + `HERO_SETTLE_SCROLL_VH=120`
+     (total `HERO_PIN_SCROLL_VH`=988, `CHAR_END` derived). The SETTLE segment holds the fully
+     resolved composition after the last line, and the KEEP GOING cue fades in during it (cue
+     also emphasized in HeroStage: font-semibold, text-ink/70, text-lg bouncing arrow — all
+     `lg:` only, mobile hidden). No more scroll-into-void; the end reads as "done, continue."
+  3. SLOWER TEXT — text phase 72vh -> 220vh (3x). Lines reveal one at a time (verified L1@0.72
+     / L2@0.78 / L3 "I do both"@0.84-0.90 of pin progress), "I do both." last. `HERO_TEXT_WINDOWS`
+     (PinnedHero.tsx ~L88) are computed from the vh segments (via `_TEXT_FRAC`) so changing the
+     text/settle lengths re-spaces the beats automatically; lines sit in the TEXT sub-portion,
+     the hint in the SETTLE sub-portion.
+  4. GRADE LAYER — NOW VISIBLE (before/after face-crop proven). WHY IT WAS INVISIBLE: the prior
+     layer washed oatmeal `rgb(237 230 217)` (≈ the #F0E9D8 bg, so it vanished on the left) and
+     went `transparent` by 62% — exactly where the CENTERED figure sits — so the character got
+     no tint. FIX (PinnedHero.tsx ~L88, `HERO_GRADE_BG` + `GRADE_STRENGTH`): grade with brand
+     tan #C9A88A `rgb(201 168 138)` (clearly ≠ the oatmeal bg) over the WHOLE composition — a
+     soft radial vignette (lighter center, warm edges) + a mild flat wash = the worlds' warm
+     painterly finish. Plain gradients, NO blur. Started deliberately STRONG/visible
+     (GRADE_STRENGTH=1); before(off)/after(on) screenshots show an unmistakable warm-tan shift
+     on bg + skin + shirt. DIAL DOWN via `GRADE_STRENGTH` if too warm.
+  - ALL TUNABLE CONSTANTS (PinnedHero.tsx unless noted): `HERO_CHAR_SCROLL_VH` / `HERO_TEXT_SCROLL_VH`
+    / `HERO_SETTLE_SCROLL_VH` (~L47, the three pin segments), `MOTION_WEIGHT`+`CURVE_OUT` (~L63,
+    motion curve), `HERO_TEXT_WINDOWS` coefficients (~L88, per-line pacing), `GRADE_STRENGTH`
+    (~L88, grade intensity), `DECODE_MAX_H` (HeroScrub.tsx ~L67, frame memory/quality). Mobile
+    375px re-verified V1 static (0 v2 frames); fresh-load console clean (HMR-only React warnings
+    during live edits); `tsc -b && vite build` clean. Dev server left running.
 - STATUS (2026-07-08): the scrub MECHANISM is BUILT and VERIFIED with placeholder frames.
   `src/components/HeroScrub.tsx` preloads an ordered frame array, draws to a `<canvas>` via
   requestAnimationFrame, maps hero scroll progress (Summit's `depth` MotionValue, 0 at top ->

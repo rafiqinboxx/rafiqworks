@@ -65,6 +65,20 @@ export const SCRUB_FRAMES_1080: string[] = Array.from(
     raw frame stepping. */
 export const SMOOTH_BLEND = true;
 
+/** SECOND-RUN JITTER FIX — decode each frame ONCE into an ImageBitmap and keep
+    it here, module-level, keyed by URL. Two reasons:
+    1. drawImage(ImageBitmap) NEVER re-decodes on the main thread. A cold
+       drawImage(HTMLImageElement) was measured at ~51ms spikes (a synchronous
+       decode + GPU upload when the decoded bitmap isn't resident); ImageBitmap
+       draws in <7ms. Those 51ms hitches WERE the start-jitter on re-entry.
+    2. HTMLImageElement decoded bitmaps get EVICTED by Chrome when off-DOM, so
+       a second run hit cold frames. A module-level cache survives component
+       unmount/remount (SPA nav) and never evicts, so every entry is warm.
+    Memory: 168 native (1046x1080) frames ≈ 760MB decoded. `DECODE_MAX_H` caps
+    the decode height to bound that; lower it if memory is tight (softer). */
+const DECODE_MAX_H = 1080;
+const bitmapCache = new Map<string, ImageBitmap>();
+
 export default function HeroScrub({
   frames,
   fallbackSrc,
@@ -89,44 +103,49 @@ export default function HeroScrub({
   style?: CSSProperties;
 }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const imagesRef = useRef<HTMLImageElement[]>([]);
+  const imagesRef = useRef<ImageBitmap[]>([]);
   const rafRef = useRef(0);
   const drawnRef = useRef(-1);
   const [ready, setReady] = useState(false);
 
-  // Preload every frame before enabling the scrub. Loading is awaited via
-  // load/error events (reliable at any frame count); decode() is only a
-  // best-effort warmup afterwards, run in small batches with a timeout guard,
-  // because firing ~100 concurrent decode() calls can leave promises pending
-  // forever in Chrome (observed with the 97-frame real-clip sets — the 2d
-  // context will lazily decode any frame the warmup missed).
+  // Decode EVERY frame to a resident ImageBitmap before enabling the scrub, so
+  // the first draw of each frame is already GPU-ready (no ~51ms cold-decode
+  // hitch mid-scrub). `ready` is gated on ALL frames decoded — the fallback
+  // still shows until then — so the scrub can never start on cold frames, on
+  // the first visit OR any re-entry. Decoded bitmaps are cached module-level
+  // (see bitmapCache) so a re-mount reuses them instantly.
   useEffect(() => {
     let cancelled = false;
-    const imgs = frames.map((src) => {
-      const img = new Image();
-      img.decoding = "async";
-      img.src = src;
-      return img;
-    });
-    const loaded = (img: HTMLImageElement) =>
-      new Promise<boolean>((resolve) => {
-        if (img.complete) return resolve(img.naturalWidth > 0);
-        img.onload = () => resolve(img.naturalWidth > 0);
-        img.onerror = () => resolve(false);
-      });
     (async () => {
-      const oks = await Promise.all(imgs.map(loaded));
-      if (cancelled) return;
-      if (!oks.every(Boolean)) {
-        console.warn("[HeroScrub] some frames failed to load; keeping the static hero fallback.");
-        return;
+      const bmps: ImageBitmap[] = new Array(frames.length);
+      const BATCH = 12; // bounded concurrency: fast, without a huge decode spike
+      for (let i = 0; i < frames.length && !cancelled; i += BATCH) {
+        const slice = frames.slice(i, i + BATCH);
+        try {
+          const decoded = await Promise.all(
+            slice.map(async (src) => {
+              const cached = bitmapCache.get(src);
+              if (cached) return cached;
+              const blob = await (await fetch(src)).blob();
+              // createImageBitmap decodes off the main thread; resizeHeight
+              // caps memory. Native height passes through unchanged.
+              const bmp = await createImageBitmap(blob, {
+                resizeHeight: DECODE_MAX_H,
+                resizeQuality: "high",
+              });
+              bitmapCache.set(src, bmp);
+              return bmp;
+            })
+          );
+          decoded.forEach((b, j) => (bmps[i + j] = b));
+        } catch {
+          if (!cancelled)
+            console.warn("[HeroScrub] a frame failed to decode; keeping the static hero fallback.");
+          return; // keep fallback
+        }
       }
-      for (let i = 0; i < imgs.length && !cancelled; i += 8) {
-        const batch = imgs.slice(i, i + 8).map((img) => img.decode().catch(() => undefined));
-        await Promise.race([Promise.all(batch), new Promise((r) => setTimeout(r, 1500))]);
-      }
       if (cancelled) return;
-      imagesRef.current = imgs;
+      imagesRef.current = bmps;
       setReady(true);
     })();
     return () => {
@@ -144,8 +163,8 @@ export default function HeroScrub({
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    canvas.width = imgs[0].naturalWidth;
-    canvas.height = imgs[0].naturalHeight;
+    canvas.width = imgs[0].width;
+    canvas.height = imgs[0].height;
     drawnRef.current = -1;
 
     const indexFor = (p: number) =>

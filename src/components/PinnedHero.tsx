@@ -44,15 +44,21 @@ import { SCRUB_FRAMES_1080 } from "./HeroScrub";
    text shown.
    ========================================================================== */
 
-/** Total scroll distance the pin holds for, in vh — THE pace tuning knob.
-    Raised 320 -> 450 -> 720 (+60%, weighted to the character phase). To nudge
-    the pace live, change ONLY this number (higher = slower); HMR applies it. */
-const HERO_PIN_SCROLL_VH = 720;
-/** Sequential reveal split: [0..SPLIT] drives ONLY the character scrub,
-    [SPLIT..1] holds the end frame and resolves the headline. 0.90 gives the
-    character ~648vh of the pin (the +60% went here) and keeps the text phase
-    crisp (~72vh, unchanged from before). */
-const HERO_PHASE_SPLIT = 0.9;
+/** THE PIN is three tunable scroll segments (all in vh). Total pin length is
+    their sum; the phase boundaries are derived. Nudge any one live (HMR):
+      - CHARACTER: the motion-weighted frame scrub (frames 0..167).
+      - TEXT:      the line-by-line headline reveal (bigger = slower per line).
+      - SETTLE:    a completion HOLD after the last line — the resolved
+                   composition simply holds and the KEEP GOING cue fades in +
+                   invites onward, so the end doesn't feel like scrolling into
+                   a void. Bigger = longer "you're done, continue" beat. */
+const HERO_CHAR_SCROLL_VH = 648;
+const HERO_TEXT_SCROLL_VH = 220;
+const HERO_SETTLE_SCROLL_VH = 120;
+const HERO_PIN_SCROLL_VH = HERO_CHAR_SCROLL_VH + HERO_TEXT_SCROLL_VH + HERO_SETTLE_SCROLL_VH;
+/** Progress boundary where the character scrub ends and the text+settle phase
+    begins (derived from the vh segments above). */
+const CHAR_END = HERO_CHAR_SCROLL_VH / HERO_PIN_SCROLL_VH;
 
 /** MOTION-WEIGHTED FRAME MAPPING — kills the "scrolling but standing still"
     dead zone. The clip has low-motion stretches (the opening typing hold,
@@ -71,19 +77,41 @@ const CURVE_IN = [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1];
 const CURVE_CDF = [0, 0.189, 0.306, 0.417, 0.47, 0.523, 0.614, 0.681, 0.719, 0.803, 1];
 const CURVE_OUT = CURVE_IN.map((lin, i) => lin * (1 - MOTION_WEIGHT) + CURVE_CDF[i] * MOTION_WEIGHT);
 
-/** Line-by-line headline reveal (fractions of the text phase). Separated with
-    gaps so each line fully resolves before the next begins, "I do both." last,
-    KEEP GOING at the very end. TUNABLE: widen/space these to taste. */
+/** Line-by-line headline reveal + the KEEP GOING cue, as windows over ONE
+    combined text+settle progress (0..1 across [CHAR_END..1]). The three lines
+    resolve inside the TEXT sub-portion (each its own beat, "I do both." last);
+    the KEEP GOING cue fades in during the SETTLE sub-portion, so it appears on
+    the fully-resolved composition as the completion signal. The windows are
+    computed from the vh segments, so changing HERO_TEXT/SETTLE_SCROLL_VH
+    re-spaces them automatically. TUNABLE: the 0.05..0.98 line coefficients. */
+const _TEXT_FRAC = HERO_TEXT_SCROLL_VH / (HERO_TEXT_SCROLL_VH + HERO_SETTLE_SCROLL_VH);
+const _seg = (a: number, b: number): [number, number] => [a, b];
 const HERO_TEXT_WINDOWS = {
-  l1: [0.04, 0.26] as [number, number],
-  l2: [0.34, 0.56] as [number, number],
-  l3: [0.64, 0.9] as [number, number],
-  hint: [0.93, 1] as [number, number],
+  l1: _seg(0.05 * _TEXT_FRAC, 0.3 * _TEXT_FRAC),
+  l2: _seg(0.38 * _TEXT_FRAC, 0.63 * _TEXT_FRAC),
+  l3: _seg(0.7 * _TEXT_FRAC, 0.98 * _TEXT_FRAC),
+  hint: _seg(_TEXT_FRAC + 0.12 * (1 - _TEXT_FRAC), _TEXT_FRAC + 0.5 * (1 - _TEXT_FRAC)),
 };
 /** The clip's baked background, sampled inside the frames' feathered edges.
     The frames carry a baked alpha feather (48px left/right, 16px top), so the
     plate blends into this without a discrete boundary. */
 const FLAT_BG_1080 = "#F0E9D8";
+
+/** WARM GRADE LAYER — task 4. WHY THE PRIOR ONE WAS INVISIBLE: it washed
+    oatmeal `rgb(237 230 217)` (≈ the #F0E9D8 bg) so it vanished on the left,
+    and went `transparent` by 62% — exactly where the CENTERED figure sits — so
+    the character got no tint at all. FIX: grade with brand tan #C9A88A
+    (`rgb(201 168 138)`), which clearly differs from the oatmeal bg, over the
+    WHOLE composition (character included). A soft radial vignette (lighter
+    center, warm edges) + a mild flat wash = the worlds' soft warm painterly
+    finish. Plain gradients only, NO backdrop-filter/blur (avoids a hairline).
+    GRADE_STRENGTH scales it (0 = off, for A/B) — starts unmistakably visible;
+    dial DOWN here if too warm. */
+const GRADE_STRENGTH = 1;
+const _gw = (a: number) => `rgb(201 168 138 / ${Math.min(1, a * GRADE_STRENGTH).toFixed(3)})`;
+const HERO_GRADE_BG =
+  `radial-gradient(118% 92% at 50% 36%, ${_gw(0.05)} 24%, ${_gw(0.34)} 100%),` +
+  `linear-gradient(180deg, ${_gw(0.2)}, ${_gw(0.12)})`;
 
 /** Wraps the main route so EVERY HeroStage under it — including the one inside
     the journey's HeroArrival — renders the v2 canvas (typing frame, flat meld,
@@ -157,15 +185,18 @@ function PinnedHeroDesktop() {
   }, [latched]);
 
   // SEQUENTIAL PHASES from the one pin progress:
-  //   phase 1 [0 .. SPLIT]  -> character scrub only (text hidden),
-  //   phase 2 [SPLIT .. 1]  -> character holds the end frame, headline resolves.
-  // Both are clamped transforms of `progress`, so the latch's snap-to-1 drives
-  // both to their exact end states.
+  //   [0 .. CHAR_END]  -> character scrub only (text hidden),
+  //   [CHAR_END .. 1]  -> character holds frame 167; the headline resolves
+  //                       line-by-line, then the composition holds (settle)
+  //                       while KEEP GOING fades in. HERO_TEXT_WINDOWS place
+  //                       the lines vs the cue within this combined range.
+  // All clamped transforms of `progress`, so the latch's snap-to-1 drives
+  // every one to its exact end state.
   // Character phase, linear 0..1, then remapped through the motion curve so
   // scroll is spent on motion, not on the near-static holds (no dead zone).
-  const scrubPhaseLinear = useTransform(progress, [0, HERO_PHASE_SPLIT], [0, 1]);
+  const scrubPhaseLinear = useTransform(progress, [0, CHAR_END], [0, 1]);
   const scrubPhase = useTransform(scrubPhaseLinear, CURVE_IN, CURVE_OUT);
-  const textPhase = useTransform(progress, [HERO_PHASE_SPLIT, 1], [0, 1]);
+  const textPhase = useTransform(progress, [CHAR_END, 1], [0, 1]);
 
   const composed = useMotionValue(1); // portrait fully composed from the start
   const zero = useMotionValue(0); // no depth parallax while pinned
@@ -192,23 +223,14 @@ function PinnedHeroDesktop() {
         // pose jump. The old V1 static asset never renders on desktop.
         scrubFallbackSrc={SCRUB_FRAMES_1080[reduce ? SCRUB_FRAMES_1080.length - 1 : 0]}
       />
-      {/* HERO GRADE LAYER — matched to the WORLD scenes' finish. The worlds
-          (Journey.tsx WorldLayer) wear a warm oatmeal left-heavy scrim
-          `from-oatmeal/95 via-oatmeal/45 to-transparent` over their painterly
-          art. This samples that SAME treatment so the hero reads as the same
-          visual family at the World-3 -> hero seam: a soft warm wash on the
-          LEFT (the text zone) fading clear across the character. The clear
-          point is pulled leftward vs the worlds (transparent by ~62% not the
-          far right) because the hero's figure sits more CENTERED than the
-          worlds' right-framed character — this keeps the FROZEN skin values
-          clean (the wash never sits heavy on the face). Plain linear gradient,
-          NO backdrop-filter/blur; horizontal so it has no internal edge, and
-          over-extended top/bottom (inset-x-0 -inset-y-[8%], section clips it)
-          so no hairline at any bound. Sits below the z-10 text plane, like the
-          worlds' scrim sits below their narration. GRADE TUNABLE here. */}
+      {/* WARM GRADE over the whole hero (see HERO_GRADE_BG). Full-bleed
+          (inset-x-0 -inset-y-[8%]; the section's overflow-hidden clips it) so
+          no internal edge/hairline. Sits below the z-10 text plane, like the
+          worlds' scrim sits below their narration. Tune via GRADE_STRENGTH. */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 -inset-y-[8%] bg-[linear-gradient(to_right,rgb(237_230_217/0.9),rgb(237_230_217/0.28)_36%,transparent_62%)]"
+        className="pointer-events-none absolute inset-x-0 -inset-y-[8%]"
+        style={{ background: HERO_GRADE_BG }}
       />
     </>
   );

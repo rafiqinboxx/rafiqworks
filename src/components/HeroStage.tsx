@@ -316,10 +316,10 @@ export default function HeroStage({
 
           <motion.span
             style={{ opacity: hintOpacity }}
-            className="mt-10 hidden items-center gap-3 text-xs font-medium uppercase tracking-[0.2em] text-ink/55 sm:text-sm lg:inline-flex"
+            className="mt-10 hidden items-center gap-3 text-xs font-semibold uppercase tracking-[0.24em] text-ink/70 sm:text-sm lg:inline-flex"
           >
             Keep going
-            <span className="inline-block animate-bounce text-base">&darr;</span>
+            <span className="inline-block animate-bounce text-lg">&darr;</span>
           </motion.span>
         </div>
       </motion.div>
