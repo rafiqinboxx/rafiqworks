@@ -122,7 +122,7 @@ the desktop flow. What was edited:
      `imagesRef` is now `ImageBitmap[]`; canvas sized from `.width/.height`. MEMORY: 168 native
      (1046x1080) frames ≈ 760MB decoded — `DECODE_MAX_H` (HeroScrub.tsx, =1080) caps the
      decode height; lower it if memory is tight (softer).
-  2. COMPLETION SIGNAL — the pin is now THREE tunable vh segments (PinnedHero.tsx ~L47):
+  2. COMPLETION SIGNAL — the pin is now THREE tunable vh segments (PinnedHero.tsx L55-57):
      `HERO_CHAR_SCROLL_VH=648` + `HERO_TEXT_SCROLL_VH=220` + `HERO_SETTLE_SCROLL_VH=120`
      (total `HERO_PIN_SCROLL_VH`=988, `CHAR_END` derived). The SETTLE segment holds the fully
      resolved composition after the last line, and the KEEP GOING cue fades in during it (cue
@@ -131,21 +131,22 @@ the desktop flow. What was edited:
   3. SLOWER TEXT — text phase 72vh -> 220vh (3x). Lines reveal one at a time (verified L1@0.72
      / L2@0.78 / L3 "I do both"@0.84-0.90 of pin progress), "I do both." last. `HERO_TEXT_WINDOWS`
      (PinnedHero.tsx ~L88) are computed from the vh segments (via `_TEXT_FRAC`) so changing the
-     text/settle lengths re-spaces the beats automatically; lines sit in the TEXT sub-portion,
-     the hint in the SETTLE sub-portion.
+     text/settle lengths re-spaces the beats automatically (PinnedHero.tsx L89); lines sit in
+     the TEXT sub-portion, the hint in the SETTLE sub-portion.
   4. GRADE LAYER — NOW VISIBLE (before/after face-crop proven). WHY IT WAS INVISIBLE: the prior
      layer washed oatmeal `rgb(237 230 217)` (≈ the #F0E9D8 bg, so it vanished on the left) and
      went `transparent` by 62% — exactly where the CENTERED figure sits — so the character got
-     no tint. FIX (PinnedHero.tsx ~L88, `HERO_GRADE_BG` + `GRADE_STRENGTH`): grade with brand
+     no tint. FIX (PinnedHero.tsx L110-114, `GRADE_STRENGTH` + `HERO_GRADE_BG`): grade with brand
      tan #C9A88A `rgb(201 168 138)` (clearly ≠ the oatmeal bg) over the WHOLE composition — a
      soft radial vignette (lighter center, warm edges) + a mild flat wash = the worlds' warm
      painterly finish. Plain gradients, NO blur. Started deliberately STRONG/visible
      (GRADE_STRENGTH=1); before(off)/after(on) screenshots show an unmistakable warm-tan shift
      on bg + skin + shirt. DIAL DOWN via `GRADE_STRENGTH` if too warm.
   - ALL TUNABLE CONSTANTS (PinnedHero.tsx unless noted): `HERO_CHAR_SCROLL_VH` / `HERO_TEXT_SCROLL_VH`
-    / `HERO_SETTLE_SCROLL_VH` (~L47, the three pin segments), `MOTION_WEIGHT`+`CURVE_OUT` (~L63,
-    motion curve), `HERO_TEXT_WINDOWS` coefficients (~L88, per-line pacing), `GRADE_STRENGTH`
-    (~L88, grade intensity), `DECODE_MAX_H` (HeroScrub.tsx ~L67, frame memory/quality). Mobile
+    / `HERO_SETTLE_SCROLL_VH` (L55-57, the three pin segments), `MOTION_WEIGHT` (L75) + `CURVE_CDF`
+    (L77) / `CURVE_OUT` (L78, motion curve), `HERO_TEXT_WINDOWS` coefficients (L89, per-line pacing),
+    `GRADE_STRENGTH` (L110, grade intensity), `DECODE_MAX_H` (HeroScrub.tsx L79, frame memory/quality).
+    Mobile
     375px re-verified V1 static (0 v2 frames); fresh-load console clean (HMR-only React warnings
     during live edits); `tsc -b && vite build` clean. Dev server left running.
 - STATUS (2026-07-08): the scrub MECHANISM is BUILT and VERIFIED with placeholder frames.
