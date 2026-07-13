@@ -105,6 +105,7 @@ export default function HeroStage({
   flatMeld,
   scrubReducedProgress,
   scrubFallbackSrc,
+  textWindows,
 }: {
   composeProgress: MotionValue<number>;
   depth: MotionValue<number>;
@@ -136,6 +137,17 @@ export default function HeroStage({
       motion) so loading -> scrubbing has zero pose jump. Default = the
       original static hero, the main route's correct fallback. */
   scrubFallbackSrc?: string;
+  /** EXPERIMENT (/1080 pinned v2): per-line reveal windows (fractions of the
+      text-phase progress) for the three headline lines + the KEEP GOING hint.
+      Default = the original tight overlapping cascade — UNCHANGED for the
+      mobile V1 hero and the journey arrival, which pass nothing. The pinned
+      hero passes SEPARATED windows so the lines reveal one-by-one. */
+  textWindows?: {
+    l1: [number, number];
+    l2: [number, number];
+    l3: [number, number];
+    hint: [number, number];
+  };
 }) {
   const narrow = useNarrow();
   // MOBILE LOCK (all experiment routes): on narrow viewports the hero is the
@@ -169,14 +181,23 @@ export default function HeroStage({
   // passes textProgress so the reveals ride the pin's scroll progress instead
   // (and /full's context pins the journey-arrival instance's text to 0).
   const t = textProgress ?? ctx?.textProgress ?? c;
-  const l1Y = useTransform(t, [0.28, 0.5], [reduce ? "0%" : "115%", "0%"], { ease: EASE });
-  const l1O = useTransform(t, [0.28, 0.5], [0, 1]);
-  const l2Y = useTransform(t, [0.4, 0.62], [reduce ? "0%" : "115%", "0%"], { ease: EASE });
-  const l2O = useTransform(t, [0.4, 0.62], [0, 1]);
-  const l3Y = useTransform(t, [0.54, 0.8], [reduce ? "0%" : "115%", "0%"], { ease: EASE });
-  const l3O = useTransform(t, [0.54, 0.8], [0, 1]);
+  // Default = the original tight overlapping cascade (mobile V1 + arrival keep
+  // this); the pinned hero passes SEPARATED windows via textWindows for a
+  // clean line-by-line reveal, "I do both." landing last.
+  const TW = textWindows ?? {
+    l1: [0.28, 0.5] as [number, number],
+    l2: [0.4, 0.62] as [number, number],
+    l3: [0.54, 0.8] as [number, number],
+    hint: [0.9, 1] as [number, number],
+  };
+  const l1Y = useTransform(t, TW.l1, [reduce ? "0%" : "115%", "0%"], { ease: EASE });
+  const l1O = useTransform(t, TW.l1, [0, 1]);
+  const l2Y = useTransform(t, TW.l2, [reduce ? "0%" : "115%", "0%"], { ease: EASE });
+  const l2O = useTransform(t, TW.l2, [0, 1]);
+  const l3Y = useTransform(t, TW.l3, [reduce ? "0%" : "115%", "0%"], { ease: EASE });
+  const l3O = useTransform(t, TW.l3, [0, 1]);
 
-  const hintOpacity = useTransform(t, [0.9, 1], [0, 1]);
+  const hintOpacity = useTransform(t, TW.hint, [0, 1]);
 
   const doBreath = breath && !reduce;
 

@@ -53,6 +53,39 @@ the desktop flow. What was edited:
   `src/components/PinnedHero.tsx`; the dev server is left running so the value hot-reloads
   while scrolling (higher = slower). `HERO_PHASE_SPLIT` (line ~53) shifts the character/text
   balance if needed.
+- v2 HERO R6 (2026-07-13, three refinements — dead-zone pacing, line-by-line text, grade
+  matched to worlds; all in PinnedHero.tsx + HeroStage.tsx, worlds/Journey untouched):
+  1. DEAD-ZONE FIX (non-linear frame mapping): the linear scroll->frame map wasted scroll on
+     the clip's low-motion holds (opening typing ~frames 0-16, settling into folded-arms end
+     ~frames 134-167), so scrolling felt like "standing still". FIX = remap the character
+     phase through a MOTION CDF: measured mean-luma inter-frame diff across all 168 frames,
+     built `CURVE_IN`/`CURVE_CDF` keyframes (PinnedHero.tsx ~line 63) so equal scroll ≈ equal
+     MOTION. Result (verified live): first 10% of scroll passes frames 0-34, last 10% passes
+     134-167, middle 80% gets the real beats; every 5-10% scroll step advances >=9 frames — NO
+     flat stretch. SMOOTH_BLEND stays on. TUNABLE: `MOTION_WEIGHT` (0 = linear/original, 1 =
+     full weighting) or edit `CURVE_OUT` (must stay 0..1 monotonic).
+  2. LINE-BY-LINE TEXT: the 3 headline lines used to share overlapping reveal windows (looked
+     simultaneous). Added an optional `textWindows` prop to HeroStage (default = the original
+     overlapping cascade, so MOBILE V1 + journey arrival are UNCHANGED); the pinned hero passes
+     SEPARATED windows `HERO_TEXT_WINDOWS` (PinnedHero.tsx ~line 79): l1 [0.04,0.26] ->
+     l2 [0.34,0.56] -> l3 [0.64,0.9] -> hint [0.93,1], each fully resolving before the next,
+     "I do both." last, KEEP GOING at the very end. Verified: at 15/45/77/99% of the text phase
+     exactly one line reveals at a time.
+  3. GRADE LAYER MATCHED TO WORLDS: replaced the hero's subtle `paper-veil` radial (tan+sage)
+     with a warm oatmeal LEFT-heavy scrim sampling the worlds' exact treatment
+     (`bg-[linear-gradient(to_right,rgb(237_230_217/0.9),rgb(237_230_217/0.28)_36%,transparent_62%)]`,
+     PinnedHero.tsx ~line 190). The worlds wash the LEFT (text) and clear the RIGHT (character);
+     the hero now does the same, so the World-3 -> hero seam reads as ONE family. Clear point
+     pulled to ~62% (vs the worlds' far-right) because the hero figure sits more centered, which
+     keeps the FROZEN skin values clean (grade is a top layer only, no frame re-tune). Plain
+     linear gradient, NO backdrop-filter/blur, `inset-x-0 -inset-y-[8%]` (section clips it) so
+     zero hairline. VERIFIED: 3 scroll positions (frame 0 handoff / frame 96 mid-scrub / frame
+     167 latched+text) all seam-free, skin clean; side-by-side with the Spark world ("First, he
+     connected with people.") confirms the same warm family. GRADE TUNABLE at that line.
+  - ALL TUNABLE CONSTANTS (src/components/PinnedHero.tsx): `HERO_PIN_SCROLL_VH=720` (~L50, pace),
+    `HERO_PHASE_SPLIT=0.9` (~L55, char/text balance), `MOTION_WEIGHT=1` + `CURVE_OUT` (~L63,
+    motion curve), `HERO_TEXT_WINDOWS` (~L79, per-line text pacing), grade gradient (~L190).
+    Mobile 375px re-verified = V1 static (0 v2 frames); no console errors; dev server left running.
 - WORLD-SCENE FILTER DIAGNOSIS (2026-07-12, report-only, NO change applied): the three
   world scenes (world-spark/surge/build.png = "Close the Deal / Reached Millions / Makes
   Systems Work") use a LEFT-concentrated warm scrim in `WorldLayer` (Journey.tsx:782):

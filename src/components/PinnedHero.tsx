@@ -53,6 +53,33 @@ const HERO_PIN_SCROLL_VH = 720;
     character ~648vh of the pin (the +60% went here) and keeps the text phase
     crisp (~72vh, unchanged from before). */
 const HERO_PHASE_SPLIT = 0.9;
+
+/** MOTION-WEIGHTED FRAME MAPPING — kills the "scrolling but standing still"
+    dead zone. The clip has low-motion stretches (the opening typing hold,
+    ~frames 0-16, and the settling into the folded-arms end pose, ~frames
+    134-167) that under a LINEAR map would eat as much scroll as the active
+    beats. These keyframes remap the character phase's linear progress
+    (CURVE_IN) to a frame fraction (CURVE_OUT) derived from the clip's MEASURED
+    inter-frame-motion CDF (scripts note: mean luma diff across all 168 frames),
+    so equal scroll ≈ equal MOTION: the first 10% of scroll passes frames 0-32,
+    the last 10% passes frames 134-167, the middle 80% gets the real beats.
+    TUNABLE: dial MOTION_WEIGHT (0 = linear/original, 1 = full motion-weighting)
+    for the strength, or edit CURVE_OUT directly (must stay 0..1 and monotonic
+    increasing). */
+const MOTION_WEIGHT = 1;
+const CURVE_IN = [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1];
+const CURVE_CDF = [0, 0.189, 0.306, 0.417, 0.47, 0.523, 0.614, 0.681, 0.719, 0.803, 1];
+const CURVE_OUT = CURVE_IN.map((lin, i) => lin * (1 - MOTION_WEIGHT) + CURVE_CDF[i] * MOTION_WEIGHT);
+
+/** Line-by-line headline reveal (fractions of the text phase). Separated with
+    gaps so each line fully resolves before the next begins, "I do both." last,
+    KEEP GOING at the very end. TUNABLE: widen/space these to taste. */
+const HERO_TEXT_WINDOWS = {
+  l1: [0.04, 0.26] as [number, number],
+  l2: [0.34, 0.56] as [number, number],
+  l3: [0.64, 0.9] as [number, number],
+  hint: [0.93, 1] as [number, number],
+};
 /** The clip's baked background, sampled inside the frames' feathered edges.
     The frames carry a baked alpha feather (48px left/right, 16px top), so the
     plate blends into this without a discrete boundary. */
@@ -134,7 +161,10 @@ function PinnedHeroDesktop() {
   //   phase 2 [SPLIT .. 1]  -> character holds the end frame, headline resolves.
   // Both are clamped transforms of `progress`, so the latch's snap-to-1 drives
   // both to their exact end states.
-  const scrubPhase = useTransform(progress, [0, HERO_PHASE_SPLIT], [0, 1]);
+  // Character phase, linear 0..1, then remapped through the motion curve so
+  // scroll is spent on motion, not on the near-static holds (no dead zone).
+  const scrubPhaseLinear = useTransform(progress, [0, HERO_PHASE_SPLIT], [0, 1]);
+  const scrubPhase = useTransform(scrubPhaseLinear, CURVE_IN, CURVE_OUT);
   const textPhase = useTransform(progress, [HERO_PHASE_SPLIT, 1], [0, 1]);
 
   const composed = useMotionValue(1); // portrait fully composed from the start
@@ -154,6 +184,7 @@ function PinnedHeroDesktop() {
         // Explicit in BOTH modes so the route context (which zeroes the
         // journey arrival's text) can never suppress this hero's own reveal.
         textProgress={reduce ? one : textPhase}
+        textWindows={HERO_TEXT_WINDOWS}
         scrubReducedProgress={1}
         flatMeld
         // Loading placeholder = the clip's own frame (first frame normally,
@@ -161,15 +192,24 @@ function PinnedHeroDesktop() {
         // pose jump. The old V1 static asset never renders on desktop.
         scrubFallbackSrc={SCRUB_FRAMES_1080[reduce ? SCRUB_FRAMES_1080.length - 1 : 0]}
       />
-      {/* FULL-STACK GRADE LAYER — V1's exact `paper-veil` treatment (the two
-          soft radial tints the V1 hero paints under its content), lifted ON
-          TOP of the whole stack (video canvas + flat bg + planes) as one plain
-          semi-transparent gradient layer: no backdrop-filter/blur, nothing
-          that can catch an internal edge. Oversized 10% beyond every stacked
-          bound (the section's overflow-hidden clips it) so the layer's own
-          edges can never land inside the composition. Sits below the z-10
-          text plane, exactly where V1's text sits relative to the veil. */}
-      <div aria-hidden className="paper-veil pointer-events-none absolute -inset-[10%]" />
+      {/* HERO GRADE LAYER — matched to the WORLD scenes' finish. The worlds
+          (Journey.tsx WorldLayer) wear a warm oatmeal left-heavy scrim
+          `from-oatmeal/95 via-oatmeal/45 to-transparent` over their painterly
+          art. This samples that SAME treatment so the hero reads as the same
+          visual family at the World-3 -> hero seam: a soft warm wash on the
+          LEFT (the text zone) fading clear across the character. The clear
+          point is pulled leftward vs the worlds (transparent by ~62% not the
+          far right) because the hero's figure sits more CENTERED than the
+          worlds' right-framed character — this keeps the FROZEN skin values
+          clean (the wash never sits heavy on the face). Plain linear gradient,
+          NO backdrop-filter/blur; horizontal so it has no internal edge, and
+          over-extended top/bottom (inset-x-0 -inset-y-[8%], section clips it)
+          so no hairline at any bound. Sits below the z-10 text plane, like the
+          worlds' scrim sits below their narration. GRADE TUNABLE here. */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 -inset-y-[8%] bg-[linear-gradient(to_right,rgb(237_230_217/0.9),rgb(237_230_217/0.28)_36%,transparent_62%)]"
+      />
     </>
   );
 
