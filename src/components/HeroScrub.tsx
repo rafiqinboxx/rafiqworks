@@ -65,6 +65,21 @@ export const SCRUB_FRAMES_1080: string[] = Array.from(
     raw frame stepping. */
 export const SMOOTH_BLEND = true;
 
+/** VELOCITY-AWARE BLEND — kills the slow-scroll ghost. The cross-fade is only
+    safe WHILE MOVING: when a reader parks BETWEEN two frames, the half-mixed
+    N + N+1 shows as a doubled/blurry double-exposure (most visible on the
+    hands). So the blend runs only when |scroll velocity| (progress units/sec)
+    is at or above this floor; below it — a slow creep or a full stop — we SNAP
+    to the nearest single frame, so a stationary/slow reader always sees ONE
+    crisp frame. Fast scroll still cross-fades (motion masks it). Tune UP =
+    snap sooner / crisper; DOWN = blend more / smoother. */
+const BLEND_MIN_VELOCITY = 0.08;
+/** After scrolling pauses, force a crisp snap this many ms later. An abrupt
+    stop mid-blend (fast scroll then release) fires no further change event, so
+    the velocity check never re-runs on its own; this timer guarantees the
+    parked frame resolves to a single crisp frame. */
+const SETTLE_MS = 80;
+
 /** SECOND-RUN JITTER FIX — decode each frame ONCE into an ImageBitmap and keep
     it here, module-level, keyed by URL. Two reasons:
     1. drawImage(ImageBitmap) NEVER re-decodes on the main thread. A cold
@@ -83,6 +98,7 @@ export default function HeroScrub({
   frames,
   fallbackSrc,
   progress,
+  velocitySource,
   reduce,
   reducedProgress = 0,
   className,
@@ -92,8 +108,14 @@ export default function HeroScrub({
   frames: string[];
   /** The existing static hero image, shown until every frame has decoded. */
   fallbackSrc: string;
-  /** Scroll progress 0..1 across the hero section. */
+  /** Scroll progress 0..1 across the hero section (drives which frame). */
   progress: MotionValue<number>;
+  /** OPTIONAL velocity gate source for the velocity-aware blend. `progress` is
+      often a NON-LINEAR remap of scroll (the motion curve), so its velocity
+      spikes where the curve is steep even during a slow scroll. Pass the RAW
+      linear scroll progress here so the blend/snap decision keys off how fast
+      the READER is actually scrolling, not the curve. Defaults to `progress`. */
+  velocitySource?: MotionValue<number>;
   reduce: boolean | null;
   /** Which progress the single static reduced-motion frame represents.
       Default 0 (frame 0, the main-route behaviour); the pinned /1080
@@ -195,22 +217,41 @@ export default function HeroScrub({
         ctx.globalAlpha = 1;
       }
       canvas.dataset.frame = String(Math.round(pos)); // debug/verification hook
+      canvas.dataset.frac = frac.toFixed(3); // 0 = crisp single frame, >0 = blend
     };
 
-    draw(reduce ? indexFor(reducedProgress) : SMOOTH_BLEND ? posFor(progress.get()) : indexFor(progress.get()));
-    if (reduce) return; // reduced motion: one static frame, no scrubbing
-
-    const unsubscribe = progress.on("change", (p: number) => {
-      const pos = SMOOTH_BLEND ? posFor(p) : indexFor(p);
+    // Velocity-aware target: blend (fractional pos) only while the READER is
+    // scrolling fast enough to mask a mid-blend; otherwise snap to the nearest
+    // single frame. Gate on the RAW scroll velocity (velocitySource), so the
+    // motion curve's steep regions don't force a blend during a slow scroll.
+    const velSrc = velocitySource ?? progress;
+    const targetFor = (p: number) => {
+      if (!SMOOTH_BLEND) return indexFor(p);
+      return Math.abs(velSrc.getVelocity()) >= BLEND_MIN_VELOCITY ? posFor(p) : indexFor(p);
+    };
+    const paint = (pos: number) => {
       if (pos === drawnRef.current) return;
       cancelAnimationFrame(rafRef.current);
       rafRef.current = requestAnimationFrame(() => draw(pos));
+    };
+
+    draw(reduce ? indexFor(reducedProgress) : targetFor(progress.get()));
+    if (reduce) return; // reduced motion: one static frame, no scrubbing
+
+    let settleTimer = 0;
+    const unsubscribe = progress.on("change", (p: number) => {
+      paint(targetFor(p));
+      // Guarantee a crisp resolve once motion stops (an abrupt stop mid-blend
+      // fires no further change events for the velocity check to catch).
+      clearTimeout(settleTimer);
+      settleTimer = window.setTimeout(() => paint(indexFor(progress.get())), SETTLE_MS);
     });
     return () => {
       unsubscribe();
+      clearTimeout(settleTimer);
       cancelAnimationFrame(rafRef.current);
     };
-  }, [ready, reduce, progress, reducedProgress]);
+  }, [ready, reduce, progress, velocitySource, reducedProgress]);
 
   if (!ready) {
     return (

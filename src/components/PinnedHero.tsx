@@ -102,6 +102,30 @@ const FLAT_BG_1080 = "#F0E9D8";
     and is therefore present on the hero's very first painted frame (no
     late-appearing grade on entry). See HeroStage.tsx HERO_GRADE_BG. */
 
+/** ONCE-PER-SESSION HERO COMPLETION — mirrors App.tsx's intro `introSeen`
+    memory. When the pin LATCHES (the scrub + text sequence has resolved and the
+    pin released), we mark the hero done for this tab session. A refresh then
+    restores the SETTLED END STATE (final frame + full text, pin already
+    released) instead of replaying the typing scrub from frame 0 — exactly as a
+    refresh skips the already-seen intro. sessionStorage is per-tab and clears
+    when the tab closes, so a genuinely new session plays the hero once. Wrapped
+    in try/catch (storage can throw in private mode / disabled cookies). */
+const HERO_DONE_KEY = "heroDone";
+function heroDone() {
+  try {
+    return sessionStorage.getItem(HERO_DONE_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+function rememberHeroDone() {
+  try {
+    sessionStorage.setItem(HERO_DONE_KEY, "1");
+  } catch {
+    /* storage unavailable — in-memory latch still holds for this load */
+  }
+}
+
 /** Wraps the main route so EVERY HeroStage under it — including the one inside
     the journey's HeroArrival — renders the v2 canvas (typing frame, flat meld,
     first-frame loading placeholder) with the ARRIVAL's text pinned to 0: on
@@ -148,29 +172,44 @@ export default function PinnedHero() {
 function PinnedHeroDesktop() {
   const reduce = useReducedMotion();
   const wrapRef = useRef<HTMLDivElement>(null);
-  const [latched, setLatched] = useState(false);
+  // If the hero already completed this session, MOUNT already-latched: the pin
+  // is pre-released and the composition starts on its settled end state (final
+  // frame + full text), so a refresh restores the finished hero instead of
+  // replaying the typing scrub. A fresh session starts unlatched and plays.
+  const initiallyLatched = heroDone();
+  const [latched, setLatched] = useState(initiallyLatched);
 
   const { scrollYProgress } = useScroll({ target: wrapRef, offset: ["start start", "end end"] });
   // The drive signal. Mirrors scrollYProgress until the latch fires, then
   // snaps to exactly 1 and freezes forever (one-way: never rewinds). An
   // explicit MotionValue (not useTransform) so the snap-to-1 emits a change
-  // event and the end state actually paints.
-  const progress = useMotionValue(0);
-  const latchedRef = useRef(false);
+  // event and the end state actually paints. Pre-set to 1 when mounting latched.
+  const progress = useMotionValue(initiallyLatched ? 1 : 0);
+  const latchedRef = useRef(initiallyLatched);
   useMotionValueEvent(scrollYProgress, "change", (v) => {
     if (latchedRef.current) return;
     if (v >= 0.999) {
       latchedRef.current = true;
       progress.set(1);
+      rememberHeroDone(); // persist completion so a refresh restores this state
       setLatched(true);
       return;
     }
     progress.set(v);
   });
   // Collapsing the wrapper removes HERO_PIN_SCROLL_VH of page height above the
-  // reader; subtract it from the scroll position in the same layout pass.
+  // reader; subtract it from the scroll position in the same layout pass. SKIP
+  // this on a refresh-restore mount (already latched from the start): there is
+  // no live collapse to compensate, and the browser's own scroll restoration
+  // must not be disturbed.
+  const skipScrollComp = useRef(initiallyLatched);
   useLayoutEffect(() => {
-    if (latched) window.scrollBy(0, -(HERO_PIN_SCROLL_VH / 100) * window.innerHeight);
+    if (!latched) return;
+    if (skipScrollComp.current) {
+      skipScrollComp.current = false;
+      return;
+    }
+    window.scrollBy(0, -(HERO_PIN_SCROLL_VH / 100) * window.innerHeight);
   }, [latched]);
 
   // SEQUENTIAL PHASES from the one pin progress:
@@ -201,16 +240,21 @@ function PinnedHeroDesktop() {
         forceScrub
         scrubSourceOverride="1080"
         scrubProgress={scrubPhase}
+        // Raw pin progress drives the blend's velocity gate (scrubPhase's own
+        // velocity is distorted by the motion curve, so a slow scroll near the
+        // curve's steep start would wrongly blend). See HeroScrub velocitySource.
+        scrubVelocitySource={progress}
         // Explicit in BOTH modes so the route context (which zeroes the
         // journey arrival's text) can never suppress this hero's own reveal.
         textProgress={reduce ? one : textPhase}
         textWindows={HERO_TEXT_WINDOWS}
         scrubReducedProgress={1}
         flatMeld
-        // Loading placeholder = the clip's own frame (first frame normally,
-        // END frame under reduced motion) so loading -> scrubbing has zero
-        // pose jump. The old V1 static asset never renders on desktop.
-        scrubFallbackSrc={SCRUB_FRAMES_1080[reduce ? SCRUB_FRAMES_1080.length - 1 : 0]}
+        // Loading placeholder = the clip's own frame so loading -> scrubbing
+        // has zero pose jump: the END frame when settled (reduced motion OR a
+        // refresh-restore latched mount), else the first (typing) frame. The
+        // old V1 static asset never renders on desktop.
+        scrubFallbackSrc={SCRUB_FRAMES_1080[reduce || latched ? SCRUB_FRAMES_1080.length - 1 : 0]}
       />
       {/* The warm grade layer now lives INSIDE HeroStage (gated on flatMeld) so
           it is present on the hero's very first painted frame — including the

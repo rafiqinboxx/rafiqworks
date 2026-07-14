@@ -124,6 +124,7 @@ export default function HeroStage({
   scrubSourceOverride,
   forceScrub,
   scrubProgress,
+  scrubVelocitySource,
   textProgress,
   flatMeld,
   scrubReducedProgress,
@@ -151,6 +152,10 @@ export default function HeroStage({
       - scrubReducedProgress: forwarded to HeroScrub — which single frame the
         reduced-motion static canvas shows (pinned route wants the END frame). */
   scrubProgress?: MotionValue<number>;
+  /** EXPERIMENT (/1080 pinned v2): raw (pre-motion-curve) scroll progress used
+      ONLY as the velocity gate for HeroScrub's velocity-aware blend, so a slow
+      scroll snaps to a crisp frame even where the motion curve is steep. */
+  scrubVelocitySource?: MotionValue<number>;
   textProgress?: MotionValue<number>;
   flatMeld?: boolean;
   scrubReducedProgress?: number;
@@ -257,6 +262,7 @@ export default function HeroStage({
               // so the intro→hero seam is untouched. The pinned /1080 route
               // overrides with its own pin progress via scrubProgress.
               progress={scrubProgress ?? depth}
+              velocitySource={scrubVelocitySource}
               reduce={reduce}
               reducedProgress={scrubReducedProgress}
               // flatMeld: no mask and no drop-shadow — on the matched flat bg

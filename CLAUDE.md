@@ -182,6 +182,49 @@ the desktop flow. What was edited:
     `CURVE_CDF`/`CURVE_OUT` (L77-78), `HERO_TEXT_WINDOWS` coefficients (L89). HeroStage.tsx —
     `GRADE_STRENGTH=0.5` (~L85, grade intensity, MOVED here). HeroScrub.tsx — `DECODE_MAX_H=1080`
     (L79).
+- v2 HERO R9 (2026-07-14, two final bugs — slow-scroll blend ghost + hero holds completed
+  state on refresh):
+  1. SLOW-SCROLL GHOST — CAUSE + FIX (velocity-aware blend). `SMOOTH_BLEND` cross-fades frame N
+     with N+1 at the fractional scroll position; when a reader PARKS or CREEPS between two
+     frames, the half-mixed pair reads as a doubled/blurry double-exposure (worst on the hands).
+     Fast scroll hides it; slow/parked exposes it. FIX = the blend is now VELOCITY-AWARE
+     (HeroScrub.tsx): it cross-fades only while |scroll velocity| >= `BLEND_MIN_VELOCITY` and
+     SNAPS to the nearest single (crisp) frame below that, PLUS a `SETTLE_MS` timer that forces a
+     crisp snap shortly after motion stops (an abrupt stop mid-blend fires no further change
+     event for the velocity check to catch). KEY DETAIL: the gate keys off the RAW scroll
+     progress, not `scrubProgress` — the motion curve (`CURVE_OUT`) makes scrubProgress velocity
+     spike where the curve is steep, so a slow scroll near the typing start would wrongly blend;
+     the pinned hero passes the raw pin `progress` via HeroStage's new `scrubVelocitySource`
+     prop (→ HeroScrub `velocitySource`, defaults to `progress`). VERIFIED by rAF-paced scroll
+     sampling `canvas.dataset.frac`: slow ~240px/s → maxFrac 0 (always crisp); medium/fast →
+     blends WHILE MOVING (motion-masked) but `frac` snaps to 0 the instant scrolling stops, at
+     every speed. No ghost at any speed; still smooth. TUNABLE: `BLEND_MIN_VELOCITY=0.08`
+     (HeroScrub.tsx ~L76, up = snap sooner/crisper, down = blend more/smoother), `SETTLE_MS=80`
+     (~L81). `canvas.dataset.frac` (0 = crisp, >0 = blend) added as a verification hook.
+  2. HERO HOLDS COMPLETED STATE ON REFRESH — mirrors the intro's `introSeen` sessionStorage.
+     New `heroDone` key (PinnedHero.tsx, helpers `heroDone()`/`rememberHeroDone()` ~L113): set
+     when the pin LATCHES (sequence resolved, pin released). `PinnedHeroDesktop` now initializes
+     `latched`/`latchedRef` and `progress` FROM `heroDone()` — a refresh in a session where the
+     hero already finished MOUNTS already-latched (pin pre-released, `progress=1`), so it
+     restores the SETTLED END STATE (final frame 167 + full text) instead of replaying the
+     typing scrub from frame 0. Two supporting fixes: (a) the scroll-compensation
+     `useLayoutEffect` is SKIPPED on a refresh-restore mount (`skipScrollComp` ref) — there is no
+     live collapse to compensate and the browser's own scroll restoration must not be disturbed;
+     (b) `scrubFallbackSrc` uses the END frame when `latched` (not just under reduced motion), so
+     even during the post-reload decode window the placeholder is the settled frame, never a
+     frame-0 flash. If the hero has NOT completed this session it plays normally from frame 0.
+     VERIFIED: complete hero → `heroDone=1`, pageH collapses 15833→7929; refresh → canvasFrame
+     167, frac 0, pageH 7929, full text, no typing/intro replay; fresh session (storage cleared)
+     → canvasFrame 0, pageH 15833, plays once. Reduced-motion path unchanged (always settled).
+  - Mobile 375px re-verified V1 static (narrow: no canvas, character-hero.png, no grade div,
+    none of the scrub/latch logic runs); no console errors on any load (desktop or mobile);
+    `tsc -b && vite build` clean. Dev server left running.
+  - CURRENT TUNABLE CONSTANTS after R9: PinnedHero.tsx — `HERO_CHAR_SCROLL_VH=648` /
+    `HERO_TEXT_SCROLL_VH=220` / `HERO_SETTLE_SCROLL_VH=120` (L55-57), `MOTION_WEIGHT=1` (L75) +
+    `CURVE_CDF`/`CURVE_OUT` (L77-78), `HERO_TEXT_WINDOWS` coefficients (L89). HeroStage.tsx —
+    `GRADE_STRENGTH=0.5` (~L85, grade intensity). HeroScrub.tsx — `BLEND_MIN_VELOCITY=0.08`
+    (~L76, blend/snap velocity floor), `SETTLE_MS=80` (~L81, post-stop crisp-snap delay),
+    `DECODE_MAX_H=1080` (~L94). Session keys: `introSeen` (App.tsx) + `heroDone` (PinnedHero.tsx).
 - STATUS (2026-07-08): the scrub MECHANISM is BUILT and VERIFIED with placeholder frames.
   `src/components/HeroScrub.tsx` preloads an ordered frame array, draws to a `<canvas>` via
   requestAnimationFrame, maps hero scroll progress (Summit's `depth` MotionValue, 0 at top ->
