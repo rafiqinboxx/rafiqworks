@@ -225,6 +225,58 @@ the desktop flow. What was edited:
     `GRADE_STRENGTH=0.5` (~L85, grade intensity). HeroScrub.tsx — `BLEND_MIN_VELOCITY=0.08`
     (~L76, blend/snap velocity floor), `SETTLE_MS=80` (~L81, post-stop crisp-snap delay),
     `DECODE_MAX_H=1080` (~L94). Session keys: `introSeen` (App.tsx) + `heroDone` (PinnedHero.tsx).
+- v2 HERO R10 (2026-07-15, entry dead-zone + hand-jitter investigation):
+  1. ENTRY DEAD-ZONE — CAUSE (measured, not guessed): the R6 motion curve had only 11
+     keyframes, and Framer interpolates LINEARLY between keyframes, so the first segment
+     (scroll 0-10% -> frames 0-32) spread scroll EVENLY across frames 0-16 = the near-static
+     typing hold. Measured on the live build: the first two 120px wheel ticks landed on frames
+     7 and 15 with visible-change 2.2/tick vs 4.7-9.5/tick everywhere after — i.e. ~2 scrolls
+     of "nothing moves" right after the World-3 handoff. FIX: the curve is now built at PER-
+     FRAME resolution from freshly measured inter-frame motion of all 168 frames (mean abs
+     luma diff, 1/8 scale, alpha-weighted — the `FRAME_MOTION` array, PinnedHero.tsx L88),
+     with a NOISE FLOOR (`MOTION_FLOOR=0.6`: typing/settle micro-motion barely counts, so true
+     holds compress hard) and a GAMMA (`MOTION_GAMMA=1.3`: big beats get proportionally more
+     room). Typing hold: 32.8vh -> 7.7vh of scroll (under one wheel tick). VERIFIED after: the
+     first tick reaches frame 22 with visible-change 7.25, and every tick measures 6.1-9.7 —
+     no flat stretch anywhere. `CURVE_IN`/`CURVE_OUT` are now derived (168 keyframes); the old
+     hand-written `CURVE_CDF` is gone. `MOTION_WEIGHT` keeps its meaning (0 = linear).
+  2. HAND JITTER — HONEST FINDINGS (three hypotheses checked):
+     (a) Motion blur in source frames: RULED OUT — peak-motion frames (e.g. 81, hand pressing
+     the lid) are crisp illustration-style renders, no blur to look bad frozen.
+     (b) Hands moving fast across few frames: TRUE — and the source also has a PULSED motion
+     cadence (near-repeat frames then a jump, e.g. diffs 1.5 -> 3.8 -> 1.7 -> 4.6 through the
+     close; typical of frame-rate-converted AI video), so uniform scrub pacing bunched the
+     motion. The per-frame curve from item 1 fixes both: scroll is allotted per ACTUAL frame
+     motion, and the peak frames get ~2.5x the scroll room they had (17.8vh/frame at frame 81
+     vs ~7.2 under the coarse curve) — the fastest hand motion now plays slower.
+     (c) Velocity-gate snapping: TRUE — at slow scroll (below BLEND_MIN_VELOCITY) R9 drew
+     successive INTEGER frames as instantaneous cuts; where adjacent frames differ a lot the
+     cuts read as jitter. FIX = CHASE EASING (`CHASE_TAU=70`ms, HeroScrub.tsx L93): the drawn
+     position now EASES toward the target (dt-corrected exponential), so every former hard cut
+     is a ~100ms mini cross-fade drawn through the blend, converging EXACTLY on the target so
+     rest is still one crisp frame (R9's no-ghost contract holds; parked frac -> 0 within
+     ~0.5s, verified). Measured at slow scroll through the close: drawn steps mean 0.108 frame
+     (was instant 1.0-frame cuts) — ~10x finer motion. NOTE this supersedes R9's "slow scroll
+     always crisp WHILE MOVING": slow scroll now shows brief eased dissolves (that IS the
+     smoothing); rest/parked is still always crisp.
+     HONEST LIMIT: what remains is inherent to frame-scrubbing. The clip has 168 real poses;
+     a scrub crossed slower than real playback cannot synthesize intermediate poses — it can
+     only cross-fade, so very slow scrubbing of the fastest beats reads as a soft dissolve
+     between poses rather than true continuous motion. Video playback hides this behind fixed
+     30fps timing; a reader-paced scrub cannot. This is the best achievable without generating
+     interpolated in-between frames (a heavier asset-regen job, NOT done); at normal reading
+     scroll speeds the segment now reads smooth.
+  - Mobile 375px re-verified V1 static (no canvas, character-hero.png); latch + refresh-restore
+    regression passed (frame 167, frac 0, pageH 7929, full text); no console errors;
+    `tsc -b && vite build` clean. Dev server left running.
+  - CURRENT TUNABLE CONSTANTS after R10: PinnedHero.tsx — `HERO_CHAR_SCROLL_VH=648` /
+    `HERO_TEXT_SCROLL_VH=220` / `HERO_SETTLE_SCROLL_VH=120` (L55-57); motion curve block L60-97:
+    `MOTION_WEIGHT=1` (L82), `MOTION_FLOOR=0.6` (L83, up = compress holds harder),
+    `MOTION_MIN=0.1` (L84), `MOTION_GAMMA=1.3` (L85, up = more room for big beats),
+    `FRAME_MOTION` measured data (L88); `HERO_TEXT_WINDOWS` coefficients (L108). HeroStage.tsx —
+    `GRADE_STRENGTH=0.5` (~L85). HeroScrub.tsx — `BLEND_MIN_VELOCITY=0.08` (L76), `SETTLE_MS=80`
+    (L81), `CHASE_TAU=70` (L93, up = softer/laggier, down = snappier/steppier, 0-ish = R9 cuts),
+    `DECODE_MAX_H=1080` (L106). Session keys: `introSeen` (App.tsx) + `heroDone` (PinnedHero.tsx).
 - STATUS (2026-07-08): the scrub MECHANISM is BUILT and VERIFIED with placeholder frames.
   `src/components/HeroScrub.tsx` preloads an ordered frame array, draws to a `<canvas>` via
   requestAnimationFrame, maps hero scroll progress (Summit's `depth` MotionValue, 0 at top ->

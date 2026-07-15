@@ -80,6 +80,18 @@ const BLEND_MIN_VELOCITY = 0.08;
     parked frame resolves to a single crisp frame. */
 const SETTLE_MS = 80;
 
+/** CHASE EASING (R10, hand-jitter mitigation) — the DISPLAYED position eases
+    toward the target with this time constant (ms) instead of jumping to it.
+    At slow scroll the velocity gate emits successive INTEGER frames; without
+    easing each step is an instantaneous cut, and where adjacent frames differ
+    a lot (the laptop-close hands) those cuts read as jitter. The chase turns
+    every step into a ~100ms mini cross-fade through the fractional positions
+    (drawn with the blend), then CONVERGES EXACTLY on the target — so a parked
+    reader still ends on one crisp frame (frac -> 0), preserving the R9
+    no-ghost contract. Up = softer/laggier, down = snappier/steppier; 0 would
+    be R9's instant jumps. */
+const CHASE_TAU = 70;
+
 /** SECOND-RUN JITTER FIX — decode each frame ONCE into an ImageBitmap and keep
     it here, module-level, keyed by URL. Two reasons:
     1. drawImage(ImageBitmap) NEVER re-decodes on the main thread. A cold
@@ -229,13 +241,38 @@ export default function HeroScrub({
       if (!SMOOTH_BLEND) return indexFor(p);
       return Math.abs(velSrc.getVelocity()) >= BLEND_MIN_VELOCITY ? posFor(p) : indexFor(p);
     };
+    // CHASE loop: `display` eases toward `target` (see CHASE_TAU). dt-corrected
+    // so the feel is frame-rate independent; quantized to 1/16 frame for cheap
+    // repaints; converges EXACTLY on the target so rest is always crisp.
+    let target = reduce ? indexFor(reducedProgress) : targetFor(progress.get());
+    let display = target;
+    let chasing = false;
+    let lastT = 0;
+    const stepChase = (now: number) => {
+      const dt = lastT ? Math.min(64, now - lastT) : 16.7;
+      lastT = now;
+      const gap = target - display;
+      if (Math.abs(gap) < 0.03) {
+        display = target;
+        chasing = false;
+        lastT = 0;
+        draw(display);
+        return;
+      }
+      display += gap * (1 - Math.exp(-dt / CHASE_TAU));
+      draw(Math.round(display * 16) / 16);
+      rafRef.current = requestAnimationFrame(stepChase);
+    };
     const paint = (pos: number) => {
-      if (pos === drawnRef.current) return;
+      target = pos;
+      if (chasing) return;
+      chasing = true;
+      lastT = 0;
       cancelAnimationFrame(rafRef.current);
-      rafRef.current = requestAnimationFrame(() => draw(pos));
+      rafRef.current = requestAnimationFrame(stepChase);
     };
 
-    draw(reduce ? indexFor(reducedProgress) : targetFor(progress.get()));
+    draw(display); // initial paint straight at the target (no chase-in)
     if (reduce) return; // reduced motion: one static frame, no scrubbing
 
     let settleTimer = 0;

@@ -60,22 +60,41 @@ const HERO_PIN_SCROLL_VH = HERO_CHAR_SCROLL_VH + HERO_TEXT_SCROLL_VH + HERO_SETT
     begins (derived from the vh segments above). */
 const CHAR_END = HERO_CHAR_SCROLL_VH / HERO_PIN_SCROLL_VH;
 
-/** MOTION-WEIGHTED FRAME MAPPING — kills the "scrolling but standing still"
-    dead zone. The clip has low-motion stretches (the opening typing hold,
-    ~frames 0-16, and the settling into the folded-arms end pose, ~frames
-    134-167) that under a LINEAR map would eat as much scroll as the active
-    beats. These keyframes remap the character phase's linear progress
-    (CURVE_IN) to a frame fraction (CURVE_OUT) derived from the clip's MEASURED
-    inter-frame-motion CDF (scripts note: mean luma diff across all 168 frames),
-    so equal scroll ≈ equal MOTION: the first 10% of scroll passes frames 0-32,
-    the last 10% passes frames 134-167, the middle 80% gets the real beats.
-    TUNABLE: dial MOTION_WEIGHT (0 = linear/original, 1 = full motion-weighting)
-    for the strength, or edit CURVE_OUT directly (must stay 0..1 and monotonic
-    increasing). */
+/** MOTION-WEIGHTED FRAME MAPPING, PER-FRAME RESOLUTION (R10) — kills the
+    "scrolling but standing still" dead zone at the pin's entry. The old curve
+    had only 11 keyframes; Framer interpolates LINEARLY between keyframes, so
+    the first segment (scroll 0-10% -> frames 0-32) spread scroll EVENLY across
+    frames 0-16 — the near-static typing hold — and the reader's first 1-2
+    wheel ticks produced almost no visible change (measured: visible-change
+    2.2/tick there vs 4.7-9.5 after). FIX: the curve is now built from the
+    MEASURED per-frame motion of ALL 168 frames (mean abs luma diff at 1/8
+    scale, alpha-weighted — FRAME_MOTION below), with
+      - a NOISE FLOOR (MOTION_FLOOR): micro-motion below it (typing fingers,
+        settle sway) barely counts, so true holds are compressed hard, and
+      - a GAMMA (MOTION_GAMMA > 1): big beats get proportionally MORE scroll
+        room per frame (the laptop-close peak frames get ~2.5x the room they
+        had, which also slows the fastest hand motion — see R10 item 2).
+    Result: typing hold = 32.8vh -> ~7.7vh of scroll (under one wheel tick);
+    every wheel tick from pin engagement produces clearly visible motion.
+    TUNABLE: MOTION_FLOOR (up = compress holds harder), MOTION_GAMMA (up =
+    more room for the big beats), MOTION_WEIGHT (0 = linear map, 1 = full
+    motion pacing). */
 const MOTION_WEIGHT = 1;
-const CURVE_IN = [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1];
-const CURVE_CDF = [0, 0.189, 0.306, 0.417, 0.47, 0.523, 0.614, 0.681, 0.719, 0.803, 1];
-const CURVE_OUT = CURVE_IN.map((lin, i) => lin * (1 - MOTION_WEIGHT) + CURVE_CDF[i] * MOTION_WEIGHT);
+const MOTION_FLOOR = 0.6;
+const MOTION_MIN = 0.1; // every frame keeps a sliver of scroll (strict monotonicity)
+const MOTION_GAMMA = 1.3;
+/** Measured inter-frame motion, frames 0->1 .. 166->167 (167 values). */
+// prettier-ignore
+const FRAME_MOTION = [1.034,0.93,1.056,1.126,1.48,1.081,0.97,1.417,1.267,0.704,0.801,0.757,1.197,0.861,0.773,0.952,0.957,1.68,1.265,1.251,1.902,2.014,1.913,1.862,1.734,1.838,2.291,2.536,2.397,2.236,2.622,2.448,2.552,2.332,2.47,2.428,2.303,2.475,2.506,2.266,2.104,2.768,1.878,1.618,2.25,2.509,3.831,1.725,1.5,2.196,2.558,3.542,1.794,1.698,2.816,3.254,4.586,3.066,2.039,2.083,2.629,3.646,1.941,1.365,1.23,2.828,4.611,3.72,2.477,2.552,3.864,5.861,4.323,3.165,2.784,4.862,7.72,6.544,6.547,4.512,4.189,7.987,5.365,5.264,3.409,3.312,3.048,6.599,3.745,0.823,3.818,4.909,2.495,2.021,1.428,1.422,3.665,2.541,2.516,3.362,3.493,3.877,3.462,3.69,3.464,3.055,3.344,3.466,3.794,4.141,4.268,4.83,5.654,5.696,6.474,6.167,6.345,6.941,6.775,6.589,8.268,3.191,2.617,3.963,3.292,4.21,1.85,1.686,2.94,3.164,3.755,1.831,1.539,2.555,2.969,4.185,2.87,1.831,1.734,2.056,2.421,2.013,0.982,0.932,1.147,1.761,1.312,1.124,0.895,0.946,1.104,0.878,0.991,0.874,1.164,1.479,0.838,0.596,0.881,0.926,1.152,0.711,0.627,0.939,0.679,0.719,0.629];
+const _mw = FRAME_MOTION.map((d) => Math.pow(Math.max(d - MOTION_FLOOR, MOTION_MIN), MOTION_GAMMA));
+const _mTotal = _mw.reduce((a, b) => a + b, 0);
+let _mAcc = 0;
+const _mShares = [0, ..._mw.map((v) => (_mAcc += v) / _mTotal)];
+const _FRAME_N = FRAME_MOTION.length; // 167 intervals = frames 0..167
+/** Scroll fraction at which each frame is reached (motion-paced, blended with
+    linear by MOTION_WEIGHT) -> uniform frame fractions. 168 keyframes. */
+const CURVE_IN = _mShares.map((s, i) => MOTION_WEIGHT * s + (1 - MOTION_WEIGHT) * (i / _FRAME_N));
+const CURVE_OUT = _mShares.map((_, i) => i / _FRAME_N);
 
 /** Line-by-line headline reveal + the KEEP GOING cue, as windows over ONE
     combined text+settle progress (0..1 across [CHAR_END..1]). The three lines
