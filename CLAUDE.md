@@ -331,6 +331,67 @@ the desktop flow. What was edited:
     `REST_SNAP_MS=150` (L70, at-rest crisp resolve delay), `DECODE_MAX_H=1080` (L78, frame
     memory cap). Session keys: `introSeen` (App.tsx) + `heroDone` (PinnedHero.tsx). Journey.tsx
     has the `onSkip` prop (skip-settle hook).
+- v2 HERO R12 (2026-07-17) — TARGETED OPTICAL-FLOW INTERPOLATION + renderer simplified to
+  ZERO smoothing hacks. WHY: five rounds of rendering-side smoothing never killed two symptoms
+  — a stuck feel for ~1-2s right after the World-3 handoff, and a hazy/blurry hand at the
+  fastest motion. Root cause (confirmed): the SOURCE has a pulsed cadence (near-repeat frames
+  then jumps — frame-rate-converted AI video), so there are too few TRUE poses at the fast
+  beats; cross-fading between distant poses = the haze. Fix it at the ASSET level, not with
+  more rendering tricks.
+  1. PROOF-FIRST TEST (required stop): ran ffmpeg optical-flow interpolation
+     (minterpolate=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1) on the worst-haze segment at 3x and
+     inspected the SYNTHESIZED in-between frames at full fidelity. CLEAN — hands/fingers crisp,
+     no warp/melt/ghost, even at the single fastest transition. Also validated the arm-cross
+     (self-occlusion, the classic failure case): also clean (and it's slow motion anyway).
+     Reported + got approval before building.
+  2. TARGETED INTERPOLATION (scripts/build-flow-frames.cjs): measured per-frame motion across
+     the 138 close frames; interpolate ONLY the two fast segments to 3x — close frames 40..62
+     (laptop lower/close) and 78..92 (arm raise/cross) — and KEEP the slow/held segments at
+     their existing real density (interpolating them adds payload without fixing anything). The
+     interpolated frames are built FROM the graded close frames (flattened over FLAT_BG_1080,
+     RGB optical-flow interpolated, then the EXACT static alpha feather re-applied — the feather
+     is byte-identical on every frame, verified), so grade + feather are byte-preserved and
+     there is NO seam with the untouched real frames (endpoint luma delta 1.23, smaller than a
+     normal frame step; alpha delta 0). New set `public/assets/hero-frames-1080-flow/` = 204
+     frames (40 + 64 + 15 + 40 + 45), WebP q82, 8.7MB (was 138 / 6.1MB; well under the 12MB
+     cap — the targeted approach beat the 2x-uniform fallback). Old `hero-frames-1080-close/`
+     kept on disk for rollback.
+     KEY BONUS of variable density under the LINEAR map: the fast segments now hold 3x the
+     frames, so they consume ~3x the scroll — the fast beats play SLOWER + smoother, and the
+     slow holds get proportionally little scroll. Real motion, no runtime curve.
+  3. RENDERER SIMPLIFIED — all smoothing hacks OFF. R11 had already deleted chase/velocity-gate;
+     R12 turns the fractional blend OFF too (`SCRUB_BLEND=false`). The renderer is now the
+     simplest correct thing: linear scroll->frame, resident bitmaps, rAF paint, INTEGER frames.
+     Verified the interpolated frames ALONE are smooth with no hack: mapping monotonic (1 frame
+     per ~21px, maxJump=1, no skips/stalls in both slow and fast regions), motion from the first
+     tick, no haze (no cross-fade exists). `SCRUB_BLEND` kept only as an A/B escape hatch (true
+     re-enables the cross-fade that caused the haze — NOT needed). Did NOT re-add any mechanism:
+     none was provably needed.
+  4. ENTRY FREEZE — GONE. Re-measured entering with momentum: every 120px tick from the FIRST
+     produces visible motion (vis 4.2-9.6, no zeros; frame advances 0->6->11->17...). The old
+     freeze was the R6-R10 motion curve wasting scroll on the typing hold; typing was cut in
+     R11 and the curve is gone, so nothing eats the entry scroll now.
+  - HONEST VERDICT: haze — the mechanism that caused it (cross-fade between distant poses) is
+    GONE two ways (real in-between poses + blend off), so there is no haze by construction.
+    Entry freeze — gone (measured, motion from tick 1). Fast-beat jitter — the fast segments are
+    now finely sampled real poses that also get more scroll, so they read as controlled motion.
+    LIMITATION I can't fully machine-test: the in-app automation pane throttles rAF/timers
+    between interactions, so a truly CONTINUOUS slow human gesture couldn't be sampled; the
+    smoothness rests on the mechanism (dense real poses + monotonic linear map, both measured)
+    and needs a human slow-scroll eyeball to confirm subjectively. Not claiming more than the
+    measurements support.
+  - Ported unchanged: refresh latch, settle beat + KEEP GOING, grade layer (0.5), line-by-line
+    text ("I do both." last), one-way latch, skip-intro-lands-settled, mobile = V1 static.
+    VERIFIED: latch/refresh/skip/fresh all land the new end frame 203 (arms crossed, full text,
+    pageH 7929); fresh plays from frame 0 (pageH 14969); mobile 375px = V1 static (no canvas,
+    character-hero.png, 0 flow frames); console clean on every load; `tsc -b && vite build` clean.
+  - CURRENT TUNABLE CONSTANTS after R12: PinnedHero.tsx — `HERO_CHAR_SCROLL_VH=540` /
+    `HERO_TEXT_SCROLL_VH=220` / `HERO_SETTLE_SCROLL_VH=120` (L58-60), `HERO_TEXT_WINDOWS` (L75).
+    HeroStage.tsx — `GRADE_STRENGTH=0.5` (~L85). HeroScrub.tsx — `SCRUB_BLEND=false` (~L76, OFF;
+    true = A/B re-enable cross-fade), `REST_SNAP_MS=150` (~L80, dormant while blend off),
+    `DECODE_MAX_H=1080` (~L88), `SCRUB_FRAMES_1080` = the 204-frame flow set (~L59). Interpolation
+    rebuild: `node scripts/build-flow-frames.cjs` (FAST segments array at top). Session keys +
+    Journey `onSkip` unchanged.
 - STATUS (2026-07-08): the scrub MECHANISM is BUILT and VERIFIED with placeholder frames.
   `src/components/HeroScrub.tsx` preloads an ordered frame array, draws to a `<canvas>` via
   requestAnimationFrame, maps hero scroll progress (Summit's `depth` MotionValue, 0 at top ->

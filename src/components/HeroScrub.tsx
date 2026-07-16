@@ -43,30 +43,40 @@ export const SCRUB_FRAMES_720: string[] = Array.from(
   { length: 97 },
   (_, i) => `/assets/hero-frames-720/frame-${String(i).padStart(3, "0")}.webp`
 );
-/** THE PRODUCTION SET (R11): the 1080 VAN clip re-trimmed to start at the
-    LAPTOP CLOSE — the opening typing is cut entirely (he arrives already
-    holding the laptop; the sequence is close -> lower -> turn -> fold arms ->
-    settle). Frames are byte-identical copies of the prior graded extraction
-    (same crop, skin pass v5, baked alpha feather — NO re-encode), re-trimmed
-    to source-native frames 102..239 = 138 frames @ 30fps, WebP q82, 6.1MB. */
+/** THE PRODUCTION SET (R12): the close-trimmed clip with TARGETED optical-flow
+    interpolation. The two fast-motion segments (laptop lower/close and the arm
+    raise/cross) — where cross-fade "haze" lived because the source had too few
+    true poses there — are interpolated to 3x density with REAL synthesized
+    poses (ffmpeg minterpolate mci/aobmc/vsbmc), so the fast beats have genuine
+    in-between frames AND, under the linear map, get proportionally more scroll
+    (they play slower + smoother). The slow/held segments keep their existing
+    real frames (interpolating them adds payload without fixing anything). The
+    interpolated frames are derived FROM the graded close frames (flattened over
+    the flat bg, RGB interpolated, exact static alpha feather re-applied), so
+    the grade + feather are byte-preserved and there is no seam with the real
+    frames. Built by scripts/build-flow-frames.cjs. 204 frames, WebP q82, 8.7MB.
+    (The 138-frame `hero-frames-1080-close/` set stays on disk for rollback.) */
 export const SCRUB_FRAMES_1080: string[] = Array.from(
-  { length: 138 },
-  (_, i) => `/assets/hero-frames-1080-close/frame-${String(i).padStart(3, "0")}.webp`
+  { length: 204 },
+  (_, i) => `/assets/hero-frames-1080-flow/frame-${String(i).padStart(3, "0")}.webp`
 );
 
-/** THE ONE SMOOTHING MECHANISM — fractional cross-fade. The canvas draws
-    frame floor(pos) fully and frame floor(pos)+1 at alpha frac(pos), so the
-    scrub interpolates BETWEEN frames instead of cutting frame-to-frame.
-    Earned its place: with it OFF, slow scroll advances in whole-frame cuts
-    (~1.0-frame steps, reads as low-fps stepping — measured, and the same
-    complaint that was documented against the original 12fps set). Flip OFF
-    to A/B the raw integer stepping. */
-export const SCRUB_BLEND = true;
-/** The blend's at-rest resolve: when scrolling stops, settle the canvas onto
-    the NEAREST WHOLE frame after this pause, so a reader parked between two
-    frames sees one crisp image, never a frozen half-blend (the one real
-    artifact a fractional blend has). This is the blend's completion rule, not
-    a second mechanism — it only acts when nothing is moving. */
+/** RENDERING SMOOTHING — NOW OFF (R12). The renderer is the simplest correct
+    thing: linear scroll->frame, resident bitmaps, rAF paint, INTEGER frames.
+    History: R3-R10 stacked four smoothing systems (blend / velocity-gate /
+    chase / motion-curve) to paper over too-few TRUE poses at the fast beats;
+    they fought and caused the haze + jitter. R12 fixes that at the ASSET level
+    instead — the fast segments now carry REAL optical-flow in-between poses
+    (see SCRUB_FRAMES_1080), so a plain integer scrub is smooth with NO
+    rendering hack. Verified: linear map is monotonic (1 frame / ~21px, no
+    skips/stalls), motion from the first tick, no haze (no cross-fade at all).
+    `SCRUB_BLEND` is kept only as an A/B escape hatch — flip true to re-enable
+    the fractional cross-fade (draws floor(pos) full + next at alpha frac);
+    it is NOT needed and re-introduces the very cross-fade that caused haze. */
+export const SCRUB_BLEND = false;
+/** Only used when SCRUB_BLEND is true: on scroll pause, resolve to the nearest
+    whole frame so a parked reader never holds a half-blend. Dormant while the
+    blend is off (the integer scrub is always crisp by construction). */
 const REST_SNAP_MS = 150;
 
 /** Decode each frame ONCE into a resident ImageBitmap, cached module-level by
