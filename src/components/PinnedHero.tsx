@@ -5,7 +5,7 @@ import {
   useReducedMotion,
   useTransform,
 } from "framer-motion";
-import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import Summit from "./Summit";
 import HeroStage, { HeroExperimentContext, useNarrow } from "./HeroStage";
 import { SCRUB_FRAMES_1080 } from "./HeroScrub";
@@ -46,55 +46,22 @@ import { SCRUB_FRAMES_1080 } from "./HeroScrub";
 
 /** THE PIN is three tunable scroll segments (all in vh). Total pin length is
     their sum; the phase boundaries are derived. Nudge any one live (HMR):
-      - CHARACTER: the motion-weighted frame scrub (frames 0..167).
+      - CHARACTER: the frame scrub (LINEAR scroll->frame; the R11 set starts
+                   at the laptop close, so the clip is real motion nearly wall
+                   to wall and needs no per-frame re-pacing curve). Bigger =
+                   slower, more controlled motion.
       - TEXT:      the line-by-line headline reveal (bigger = slower per line).
       - SETTLE:    a completion HOLD after the last line — the resolved
                    composition simply holds and the KEEP GOING cue fades in +
                    invites onward, so the end doesn't feel like scrolling into
                    a void. Bigger = longer "you're done, continue" beat. */
-const HERO_CHAR_SCROLL_VH = 648;
+const HERO_CHAR_SCROLL_VH = 540;
 const HERO_TEXT_SCROLL_VH = 220;
 const HERO_SETTLE_SCROLL_VH = 120;
 const HERO_PIN_SCROLL_VH = HERO_CHAR_SCROLL_VH + HERO_TEXT_SCROLL_VH + HERO_SETTLE_SCROLL_VH;
 /** Progress boundary where the character scrub ends and the text+settle phase
     begins (derived from the vh segments above). */
 const CHAR_END = HERO_CHAR_SCROLL_VH / HERO_PIN_SCROLL_VH;
-
-/** MOTION-WEIGHTED FRAME MAPPING, PER-FRAME RESOLUTION (R10) — kills the
-    "scrolling but standing still" dead zone at the pin's entry. The old curve
-    had only 11 keyframes; Framer interpolates LINEARLY between keyframes, so
-    the first segment (scroll 0-10% -> frames 0-32) spread scroll EVENLY across
-    frames 0-16 — the near-static typing hold — and the reader's first 1-2
-    wheel ticks produced almost no visible change (measured: visible-change
-    2.2/tick there vs 4.7-9.5 after). FIX: the curve is now built from the
-    MEASURED per-frame motion of ALL 168 frames (mean abs luma diff at 1/8
-    scale, alpha-weighted — FRAME_MOTION below), with
-      - a NOISE FLOOR (MOTION_FLOOR): micro-motion below it (typing fingers,
-        settle sway) barely counts, so true holds are compressed hard, and
-      - a GAMMA (MOTION_GAMMA > 1): big beats get proportionally MORE scroll
-        room per frame (the laptop-close peak frames get ~2.5x the room they
-        had, which also slows the fastest hand motion — see R10 item 2).
-    Result: typing hold = 32.8vh -> ~7.7vh of scroll (under one wheel tick);
-    every wheel tick from pin engagement produces clearly visible motion.
-    TUNABLE: MOTION_FLOOR (up = compress holds harder), MOTION_GAMMA (up =
-    more room for the big beats), MOTION_WEIGHT (0 = linear map, 1 = full
-    motion pacing). */
-const MOTION_WEIGHT = 1;
-const MOTION_FLOOR = 0.6;
-const MOTION_MIN = 0.1; // every frame keeps a sliver of scroll (strict monotonicity)
-const MOTION_GAMMA = 1.3;
-/** Measured inter-frame motion, frames 0->1 .. 166->167 (167 values). */
-// prettier-ignore
-const FRAME_MOTION = [1.034,0.93,1.056,1.126,1.48,1.081,0.97,1.417,1.267,0.704,0.801,0.757,1.197,0.861,0.773,0.952,0.957,1.68,1.265,1.251,1.902,2.014,1.913,1.862,1.734,1.838,2.291,2.536,2.397,2.236,2.622,2.448,2.552,2.332,2.47,2.428,2.303,2.475,2.506,2.266,2.104,2.768,1.878,1.618,2.25,2.509,3.831,1.725,1.5,2.196,2.558,3.542,1.794,1.698,2.816,3.254,4.586,3.066,2.039,2.083,2.629,3.646,1.941,1.365,1.23,2.828,4.611,3.72,2.477,2.552,3.864,5.861,4.323,3.165,2.784,4.862,7.72,6.544,6.547,4.512,4.189,7.987,5.365,5.264,3.409,3.312,3.048,6.599,3.745,0.823,3.818,4.909,2.495,2.021,1.428,1.422,3.665,2.541,2.516,3.362,3.493,3.877,3.462,3.69,3.464,3.055,3.344,3.466,3.794,4.141,4.268,4.83,5.654,5.696,6.474,6.167,6.345,6.941,6.775,6.589,8.268,3.191,2.617,3.963,3.292,4.21,1.85,1.686,2.94,3.164,3.755,1.831,1.539,2.555,2.969,4.185,2.87,1.831,1.734,2.056,2.421,2.013,0.982,0.932,1.147,1.761,1.312,1.124,0.895,0.946,1.104,0.878,0.991,0.874,1.164,1.479,0.838,0.596,0.881,0.926,1.152,0.711,0.627,0.939,0.679,0.719,0.629];
-const _mw = FRAME_MOTION.map((d) => Math.pow(Math.max(d - MOTION_FLOOR, MOTION_MIN), MOTION_GAMMA));
-const _mTotal = _mw.reduce((a, b) => a + b, 0);
-let _mAcc = 0;
-const _mShares = [0, ..._mw.map((v) => (_mAcc += v) / _mTotal)];
-const _FRAME_N = FRAME_MOTION.length; // 167 intervals = frames 0..167
-/** Scroll fraction at which each frame is reached (motion-paced, blended with
-    linear by MOTION_WEIGHT) -> uniform frame fractions. 168 keyframes. */
-const CURVE_IN = _mShares.map((s, i) => MOTION_WEIGHT * s + (1 - MOTION_WEIGHT) * (i / _FRAME_N));
-const CURVE_OUT = _mShares.map((_, i) => i / _FRAME_N);
 
 /** Line-by-line headline reveal + the KEEP GOING cue, as windows over ONE
     combined text+settle progress (0..1 across [CHAR_END..1]). The three lines
@@ -172,8 +139,12 @@ export function HeroV2Provider({ children }: { children: ReactNode }) {
     lock), otherwise the desktop pin. The desktop half is its own component so
     it MOUNTS FRESH when the branch flips — useScroll must bind while its
     target wrapper is actually in the DOM (a late-mounting wrapper leaves the
-    scroll progress dead at 0). */
-export default function PinnedHero() {
+    scroll progress dead at 0).
+    `settleNow`: imperative settle signal — App flips it when the reader SKIPS
+    the intro, so skipping lands on the settled end state (arms crossed, full
+    text, pin released) instead of depositing the reader at the top of an
+    animation. Completing the intro naturally does NOT set it. */
+export default function PinnedHero({ settleNow = false }: { settleNow?: boolean }) {
   const narrow = useNarrow();
   if (narrow) {
     // MOBILE LOCK: small viewports get the V1 static hero exactly as v1
@@ -185,10 +156,10 @@ export default function PinnedHero() {
       </HeroExperimentContext.Provider>
     );
   }
-  return <PinnedHeroDesktop />;
+  return <PinnedHeroDesktop settleNow={settleNow} />;
 }
 
-function PinnedHeroDesktop() {
+function PinnedHeroDesktop({ settleNow }: { settleNow?: boolean }) {
   const reduce = useReducedMotion();
   const wrapRef = useRef<HTMLDivElement>(null);
   // If the hero already completed this session, MOUNT already-latched: the pin
@@ -231,18 +202,32 @@ function PinnedHeroDesktop() {
     window.scrollBy(0, -(HERO_PIN_SCROLL_VH / 100) * window.innerHeight);
   }, [latched]);
 
+  // SKIP-INTRO SETTLE: the hero is already mounted (unlatched) behind the
+  // journey overlay; when the reader skips, latch it imperatively so the
+  // journey unmounts onto the finished hero. Scroll is at 0 under the journey
+  // (it freezes page scroll), so there is no live collapse to compensate —
+  // mark skipScrollComp exactly like a refresh-restore mount.
+  useEffect(() => {
+    if (!settleNow || latchedRef.current) return;
+    latchedRef.current = true;
+    skipScrollComp.current = true;
+    progress.set(1);
+    rememberHeroDone();
+    setLatched(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [settleNow]);
+
   // SEQUENTIAL PHASES from the one pin progress:
-  //   [0 .. CHAR_END]  -> character scrub only (text hidden),
-  //   [CHAR_END .. 1]  -> character holds frame 167; the headline resolves
+  //   [0 .. CHAR_END]  -> character scrub only (text hidden), LINEAR — the
+  //                       R11 frame set is real motion nearly wall to wall,
+  //                       so no re-pacing curve is needed.
+  //   [CHAR_END .. 1]  -> character holds the end frame; the headline resolves
   //                       line-by-line, then the composition holds (settle)
   //                       while KEEP GOING fades in. HERO_TEXT_WINDOWS place
   //                       the lines vs the cue within this combined range.
   // All clamped transforms of `progress`, so the latch's snap-to-1 drives
   // every one to its exact end state.
-  // Character phase, linear 0..1, then remapped through the motion curve so
-  // scroll is spent on motion, not on the near-static holds (no dead zone).
-  const scrubPhaseLinear = useTransform(progress, [0, CHAR_END], [0, 1]);
-  const scrubPhase = useTransform(scrubPhaseLinear, CURVE_IN, CURVE_OUT);
+  const scrubPhase = useTransform(progress, [0, CHAR_END], [0, 1]);
   const textPhase = useTransform(progress, [CHAR_END, 1], [0, 1]);
 
   const composed = useMotionValue(1); // portrait fully composed from the start
@@ -259,10 +244,6 @@ function PinnedHeroDesktop() {
         forceScrub
         scrubSourceOverride="1080"
         scrubProgress={scrubPhase}
-        // Raw pin progress drives the blend's velocity gate (scrubPhase's own
-        // velocity is distorted by the motion curve, so a slow scroll near the
-        // curve's steep start would wrongly blend). See HeroScrub velocitySource.
-        scrubVelocitySource={progress}
         // Explicit in BOTH modes so the route context (which zeroes the
         // journey arrival's text) can never suppress this hero's own reveal.
         textProgress={reduce ? one : textPhase}
@@ -271,8 +252,9 @@ function PinnedHeroDesktop() {
         flatMeld
         // Loading placeholder = the clip's own frame so loading -> scrubbing
         // has zero pose jump: the END frame when settled (reduced motion OR a
-        // refresh-restore latched mount), else the first (typing) frame. The
-        // old V1 static asset never renders on desktop.
+        // latched mount: refresh-restore / skip-intro), else the first frame
+        // (the close-begin pose). The old V1 static asset never renders on
+        // desktop.
         scrubFallbackSrc={SCRUB_FRAMES_1080[reduce || latched ? SCRUB_FRAMES_1080.length - 1 : 0]}
       />
       {/* The warm grade layer now lives INSIDE HeroStage (gated on flatMeld) so

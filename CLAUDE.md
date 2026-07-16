@@ -277,6 +277,60 @@ the desktop flow. What was edited:
     `GRADE_STRENGTH=0.5` (~L85). HeroScrub.tsx — `BLEND_MIN_VELOCITY=0.08` (L76), `SETTLE_MS=80`
     (L81), `CHASE_TAU=70` (L93, up = softer/laggier, down = snappier/steppier, 0-ish = R9 cuts),
     `DECODE_MAX_H=1080` (L106). Session keys: `introSeen` (App.tsx) + `heroDone` (PinnedHero.tsx).
+- v2 HERO R11 (2026-07-16) — CLEAN SCRUB REBUILD. WHY: R3-R10 had layered FOUR interacting
+  smoothing systems (fractional blend, velocity-gated snapping, chase easing, per-frame motion
+  curve); each patched the previous complaint, together they fought (jitter/hanging/pixelation
+  reports) and the result was worse than the early builds. Rebuilt from clean fundamentals
+  instead of patching further. The old mechanisms (BLEND_MIN_VELOCITY / SETTLE_MS / CHASE_TAU /
+  MOTION_* / FRAME_MOTION / CURVE_*) are DELETED, as is HeroStage's scrubVelocitySource prop.
+  1. NEW TRIM — TYPING CUT ENTIRELY: the sequence now STARTS AT THE LAPTOP CLOSE (he arrives
+     already holding the laptop, hand on the lid = "working" established instantly; close ->
+     lower -> turn -> fold arms -> settle). New set `public/assets/hero-frames-1080-close/` =
+     frames 30..167 of the prior graded extraction renumbered 000..137 — BYTE-IDENTICAL copies
+     (cp, no re-encode: crop, skin pass v5, alpha feather all guaranteed unchanged) = source-
+     native 30fps frames 102..239. 138 frames, WebP q82, 6.1MB. The old 168-frame
+     `hero-frames-1080/` folder stays on disk for rollback but nothing references it.
+  2. SCRUB REBUILT, ONE SMOOTHING MECHANISM (HeroScrub.tsx rewritten): fundamentals = full
+     decode to module-cached resident ImageBitmaps gating `ready` (asset residency, not
+     smoothing — cold drawImage ≈ 51ms, kept from R7), LINEAR scroll->frame map (NO motion
+     curve — the trimmed clip is real motion nearly wall to wall), rAF-coalesced paint,
+     repaint only on change (1/16-frame quantized). STAGE 1 (SCRUB_BLEND=false, integer frames
+     only) evaluated honestly: mapping exact, every tick visible motion, but slow scroll
+     (~240px/s over 31.5px/frame) = ~8fps whole-frame cuts — visibly steppy, same complaint
+     documented against the original 12fps set. So ONE mechanism added: `SCRUB_BLEND=true` =
+     fractional cross-fade (draw floor(pos) full + next frame at alpha frac) with its at-rest
+     completion rule `REST_SNAP_MS=150` (on scroll pause, resolve to the nearest whole frame so
+     a parked reader never holds a half-blend). No velocity gates, no chase, no curve. VERIFIED:
+     scroll->frame mapping exact (scrollY 1592 -> pos 50.5 -> frame 51), rest ALWAYS crisp
+     (frac=0 after every stop, repeatedly), latch/refresh/skip all land frame 137 frac 0, no
+     hangs, no pixelation in screenshots, console clean. HONEST LIMIT (automation): the
+     in-app browser pane suspends rAF/timers between interactions, so continuous slow-gesture
+     smoothness couldn't be machine-sampled this round — it rests on the mechanism (painted
+     output changes continuously with scroll position: sub-frame scroll = proportional alpha)
+     plus the same draw path measured live in earlier rounds; needs a human eyeball pass.
+  3. PACING: `HERO_PIN_SCROLL_VH` = 540 (char) + 220 (text) + 120 (settle) = 880svh total,
+     ~3.9vh per frame (same per-frame room as R10's 648/168). LIVE-TUNE `HERO_CHAR_SCROLL_VH`
+     (PinnedHero.tsx L58; higher = slower character motion).
+  4. SKIP INTRO LANDS SETTLED: Journey gained an optional `onSkip` prop (fired by the Skip
+     button only, BEFORE finish(); natural completion never fires it — sanctioned minimal
+     frozen-file touch). App sets `heroSettled` on it -> `<PinnedHero settleNow>` ->
+     PinnedHeroDesktop latches imperatively (progress=1, rememberHeroDone, skipScrollComp set,
+     no scroll compensation — scroll is 0 under the journey). VERIFIED: click Skip -> settled
+     hero (arms crossed, full text, KEEP GOING, pageH 7929, heroDone=1), refresh stays settled.
+  5. PORTED UNCHANGED: refresh latch (`heroDone`), settle beat + KEEP GOING emphasis, grade
+     layer at GRADE_STRENGTH=0.5 (HeroStage), sequential char->text phases with line-by-line
+     HERO_TEXT_WINDOWS ("I do both." last), one-way latch + scroll compensation, mobile = V1
+     static (re-verified at 375px: no canvas, character-hero.png, 0 v2 frame requests).
+  - VERIFIED END-TO-END: fresh session plays once from frame 0 (close-begin pose, pageH 14969);
+    complete -> latch (frame 137, pageH 7929); refresh -> settled restore; skip -> settled;
+    mobile V1; console clean on every load; `tsc -b && vite build` clean. Dev server running.
+  - CURRENT TUNABLE CONSTANTS after R11: PinnedHero.tsx — `HERO_CHAR_SCROLL_VH=540` /
+    `HERO_TEXT_SCROLL_VH=220` / `HERO_SETTLE_SCROLL_VH=120` (L58-60, the three pin segments),
+    `HERO_TEXT_WINDOWS` coefficients (L75). HeroStage.tsx — `GRADE_STRENGTH=0.5` (~L85).
+    HeroScrub.tsx — `SCRUB_BLEND=true` (L64, flip false to A/B raw integer stepping),
+    `REST_SNAP_MS=150` (L70, at-rest crisp resolve delay), `DECODE_MAX_H=1080` (L78, frame
+    memory cap). Session keys: `introSeen` (App.tsx) + `heroDone` (PinnedHero.tsx). Journey.tsx
+    has the `onSkip` prop (skip-settle hook).
 - STATUS (2026-07-08): the scrub MECHANISM is BUILT and VERIFIED with placeholder frames.
   `src/components/HeroScrub.tsx` preloads an ordered frame array, draws to a `<canvas>` via
   requestAnimationFrame, maps hero scroll progress (Summit's `depth` MotionValue, 0 at top ->

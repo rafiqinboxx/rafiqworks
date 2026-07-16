@@ -58,14 +58,14 @@ function overlayFor(pathname: string) {
   }
 }
 
-function MainScroll() {
+function MainScroll({ heroSettled }: { heroSettled: boolean }) {
   return (
     <main>
       {/* V2 HERO SURGERY (sandbox, frozen-zone lift): the pinned scroll-scrub
           hero replaces the static Summit on desktop. PinnedHero itself renders
           the V1 <Summit /> below 640px (mobile lock), so the mobile site is
-          exactly V1. */}
-      <PinnedHero />
+          exactly V1. settleNow: skipping the intro lands the hero settled. */}
+      <PinnedHero settleNow={heroSettled} />
       <WhoIAm />
       <SelectedWork />
       {/* Standalone thesis beat = a full section in the alternating rhythm, on
@@ -99,6 +99,11 @@ export default function App() {
   // Initialise from session memory: if the intro was already seen this session,
   // start done so the visitor lands straight on the main site (no intro, no flash).
   const [journeyDone, setJourneyDone] = useState(introSeen);
+  // Set when the reader SKIPS the intro: the hero then latches to its settled
+  // end state (arms crossed, full text, pin released) instead of starting an
+  // animation. Natural intro completion leaves this false — the World-3
+  // dissolve hands off into the playable scrub, which is the core experience.
+  const [heroSettled, setHeroSettled] = useState(false);
 
   // A reader returning from a case study has already passed the intro; replaying
   // it is a bad experience. The case-study "Back" links navigate to "/" with a
@@ -163,7 +168,7 @@ export default function App() {
           is preserved (overlay freezes the background, never unmounts it).
           The overlay renders directly off the route: it animates IN on mount
           and unmounts instantly on close, so it can never get stuck open. */}
-      <MainScroll />
+      <MainScroll heroSettled={heroSettled} />
       {overlay}
       {showJourney && (
         <Journey
@@ -171,6 +176,7 @@ export default function App() {
             rememberIntroSeen();
             setJourneyDone(true);
           }}
+          onSkip={() => setHeroSettled(true)}
         />
       )}
     </HeroV2Provider>

@@ -218,7 +218,16 @@ const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v
  * Travel progress t: 0..1 cold open scrub, LOCKED at 1 through both questions,
  * then released to scrub 1..4 across the three worlds (one unit per world).
  */
-export default function Journey({ onComplete }: { onComplete: () => void }) {
+export default function Journey({
+  onComplete,
+  onSkip,
+}: {
+  onComplete: () => void;
+  /** Fired when the reader SKIPS the intro (before onComplete). App uses it to
+      land the hero on its settled end state — a skipper shouldn't be dropped
+      at the top of an animation. Natural completion never fires this. */
+  onSkip?: () => void;
+}) {
   const reduce = useReducedMotion();
 
   // ---- travel progress ----------------------------------------------------
@@ -703,7 +712,10 @@ export default function Journey({ onComplete }: { onComplete: () => void }) {
 
       {/* Persistent skip intro */}
       <button
-        onClick={finish}
+        onClick={() => {
+          onSkip?.();
+          finish();
+        }}
         className="group absolute right-5 top-5 z-[70] rounded-full border border-oatmeal/30 bg-ink px-4 py-2 text-xs font-medium uppercase tracking-[0.16em] text-oatmeal transition-colors duration-300 hover:bg-brown sm:right-8 sm:top-8"
       >
         Skip intro
