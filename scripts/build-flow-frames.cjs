@@ -26,6 +26,16 @@ const N_SRC = 138;
 // Fast segments [a,b] inclusive to interpolate at 3x; everything else stays 1x.
 const FAST = [ [40, 62], [78, 92] ];
 
+// SOURCE-DAMAGED frames (R12b): the source mp4 is frame-rate-converted AI
+// video, and its own converter produced sheared garbage frames at the fastest
+// beat (row-striped forearm/hand — close-057 badly, close-059 mildly). They
+// were feeding the optical-flow interpolation as inputs, which smeared the
+// damage across the synthesized neighbors (the "glitch frame" seen in the
+// laptop-lowering). EXCLUDE them from interpolation input (the flow bridges
+// 56->58->60 cleanly; remaining inputs treated as evenly spaced) and never
+// emit them raw.
+const BAD = new Set([57, 59]);
+
 const sh = (c) => execSync(c, { stdio: ["ignore", "pipe", "pipe"], maxBuffer: 1e9 });
 const src = (i) => `${SRC}/frame-${String(i).padStart(3, "0")}.webp`;
 
@@ -46,9 +56,11 @@ for (const [a, b] of FAST) {
   const sdir = `${TMP}/s_${a}_${b}`, idir = `${TMP}/i_${a}_${b}`;
   fs.mkdirSync(sdir, { recursive: true });
   fs.mkdirSync(idir, { recursive: true });
-  // flatten the graded frames over the flat bg (opaque, grade preserved)
+  // flatten the graded frames over the flat bg (opaque, grade preserved),
+  // skipping source-damaged frames (BAD) so they never feed the flow
   let n = 0;
   for (let i = a; i <= b; i++) {
+    if (BAD.has(i)) continue;
     sh(`${FF} -y -v error -i ${src(i)} -f lavfi -i color=${BG}:s=${W}x${H} ` +
        `-filter_complex "[1][0]overlay=shortest=1,format=rgb24" -frames:v 1 ` +
        `${sdir}/f-${String(n).padStart(3, "0")}.png`);
@@ -80,8 +92,8 @@ while (i < N_SRC) {
     for (const png of segInterp[`${seg[0]}-${seg[1]}`]) emitInterp(png);
     i = seg[1] + 1; // fast segment consumed frames a..b
   } else {
-    emitReal(i);
+    if (!BAD.has(i)) emitReal(i); // damaged source frames are never emitted
     i++;
   }
 }
-console.log(`TOTAL OUTPUT FRAMES: ${out}`);
+console.log(`TOTAL OUTPUT FRAMES: ${out}  (update SCRUB_FRAMES_1080 length in HeroScrub.tsx)`);

@@ -392,6 +392,60 @@ the desktop flow. What was edited:
     `DECODE_MAX_H=1080` (~L88), `SCRUB_FRAMES_1080` = the 204-frame flow set (~L59). Interpolation
     rebuild: `node scripts/build-flow-frames.cjs` (FAST segments array at top). Session keys +
     Journey `onSkip` unchanged.
+- v2 HERO R13 (2026-07-18) — first-entry freeze root-caused + fixed, source glitch frames
+  removed, reversible-until-latched made explicit:
+  1. FIRST-ENTRY FREEZE — ROOT CAUSE (instrumented, not the frames): the journey's wheel
+     handler `preventDefault()`s EVERYTHING while mounted, and `finish()` was gated on the
+     SPRING `t` (stiffness 120/damping 30/mass .5 — overdamped, slow pole ~230ms) crossing
+     `HERO_COMPOSE.RELEASE=0.97` of the settle window — a "settle beat" PAST compose-complete
+     (0.9). So after the hero already LOOKED composed, the spring crawled the final 0.07 while
+     every wheel tick was silently swallowed (the 1-2s "freeze" on FIRST forward entry; re-entry
+     is instant because the journey no longer exists). All the eager-init suspects were checked
+     and were ALREADY eager: the pinned hero mounts behind the journey overlay at App mount,
+     both HeroScrub instances decode all frames during the intro (shared module bitmapCache),
+     and the pinned canvas is sized + painted at frame 0 before the handoff (verified in-page
+     mid-intro: 2 canvases, both frame 0, width 1046). FIX (Journey.tsx `HERO_COMPOSE`, ~L1152):
+     `RELEASE` 0.97 -> 0.90 = compose[1] — the lock releases the INSTANT the hero is visibly
+     composed; zero post-visual swallow. VERIFIED with a full real journey run (cold open ->
+     Q1 -> gag -> Q2 -> tunnels -> worlds -> arrival) driven by a paced synthetic-wheel
+     momentum stream with per-event logging: finish() fired MID-stream (introSeen written
+     between two ticks); exactly ONE wheel tick after it was still swallowed (the unmount
+     listener-removal race, imperceptible at real ~50 events/s cadence); the very next tick
+     scrolled the page and the scrub engaged. First entry now matches re-entry.
+  2. GLITCH FRAMES — IN THE SOURCE, not the interpolation: the source mp4 is frame-rate-
+     converted AI video and its OWN converter produced sheared garbage frames (row-striped
+     forearm/hand) at the fastest beat: close-057 (bad) + close-059 (mild). R12's optical flow
+     ingested them as inputs and smeared the damage across the synthesized neighbors (the
+     "hand half-cut" glitch in the laptop-lowering, old flow frames 89-93; re-running with
+     mc_mode=obmc reproduced it => garbage-in). FIX in scripts/build-flow-frames.cjs: `BAD =
+     new Set([57, 59])` — excluded from interpolation INPUT and never emitted raw; the flow
+     bridges 56->58->60 with clean synthesized poses. Rebuilt set: 198 frames (was 204), WebP
+     q82, 8.4MB; `SCRUB_FRAMES_1080` length updated. End frame index is now 197. VERIFIED:
+     full-fidelity scan of the rebuilt zone = no shear/striping (3 frames of mild natural
+     motion softness where the flow bridges the gap, reads as speed); in-browser slow
+     back-and-forth through the zone steps monotonically 84..96 both directions; the formerly
+     glitched scroll position renders clean. An outlier scan of all 138 close frames found no
+     other damaged frames (settle-tail "outliers" are micro-sway noise, detour ~1 luma).
+  3. REVERSIBLE-UNTIL-LATCHED — the explicit rule, verified end to end: BEFORE completion the
+     scrub is fully reversible (progress mirrors scroll both ways; verified exact frame mapping
+     scrolling forward AND backward: 700->32, 900->41, 2200->100, 0->0; no premature latch).
+     ON completion (pin end reached) the one-way latch engages for the session (`heroDone`):
+     scroll back up shows the SETTLED hero (verified: after latch, scrollY 0 still shows frame
+     197 + full text — no rewind/un-folding), refresh restores settled, skip-intro lands
+     settled. This was already the implemented behavior — R13 verified every state + transition
+     and documents it as the contract. NOTE: entering the pin region from below (e.g. #work
+     back-link then scrolling up) also latches — sanctioned: the reader never scrubs backwards
+     into an unresolved hero.
+  - Mobile 375px re-verified V1 static (no canvas, character-hero.png, 0 flow frames); no
+    console errors on any load; `tsc -b && vite build` clean. Dev server left running.
+  - CURRENT TUNABLE CONSTANTS after R13: PinnedHero.tsx — `HERO_CHAR_SCROLL_VH=540` /
+    `HERO_TEXT_SCROLL_VH=220` / `HERO_SETTLE_SCROLL_VH=120` (L58-60), `HERO_TEXT_WINDOWS` (L75).
+    HeroStage.tsx — `GRADE_STRENGTH=0.5` (~L85). HeroScrub.tsx — `SCRUB_BLEND=false` (~L76),
+    `REST_SNAP_MS=150` (~L80, dormant), `DECODE_MAX_H=1080` (~L88), `SCRUB_FRAMES_1080` = the
+    198-frame flow set (~L59). Journey.tsx — `HERO_COMPOSE.RELEASE=0.9` (~L1163, the handoff
+    release point; raising it back re-introduces the first-entry swallow window). Interpolation
+    rebuild: `node scripts/build-flow-frames.cjs` (FAST segments + BAD exclusions at top).
+    Session keys: `introSeen` (App.tsx) + `heroDone` (PinnedHero.tsx); Journey `onSkip` hook.
 - STATUS (2026-07-08): the scrub MECHANISM is BUILT and VERIFIED with placeholder frames.
   `src/components/HeroScrub.tsx` preloads an ordered frame array, draws to a `<canvas>` via
   requestAnimationFrame, maps hero scroll progress (Summit's `depth` MotionValue, 0 at top ->

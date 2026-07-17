@@ -1146,12 +1146,21 @@ function ChoiceButton({
 
 /** The arrival maps the journey spring onto the shared <HeroStage>'s compose
     progress. `compose` is the fraction-of-settle-window over which the hero
-    assembles (fully formed by compose[1]); the scroll-lock then holds until
-    the spring reaches `RELEASE` (a settle beat after), then releases. Both
-    are knobs; the lock listener reads RELEASE. */
+    assembles (fully formed by compose[1]); the scroll-lock holds until the
+    spring reaches `RELEASE`, then releases. Both are knobs; the lock listener
+    reads RELEASE.
+    R13 FIRST-ENTRY FREEZE FIX: RELEASE was 0.97 — a "settle beat" past
+    compose-complete (0.9). The journey's wheel handler preventDefault()s
+    everything while mounted, and the overdamped spring (slow pole ~230ms)
+    crawls through that final 0.07 stretch AFTER the hero already looks
+    finished — so on the FIRST forward entry every scroll in that window was
+    silently swallowed (the 1-2s "freeze" after the World-3 handoff; re-entry
+    was instant because the journey no longer exists). RELEASE now equals
+    compose[1]: the lock releases the instant the hero is visibly composed,
+    so the swallow window is zero and momentum flows straight into the pin. */
 const HERO_COMPOSE = {
   compose: [0.16, 0.9] as [number, number],
-  RELEASE: 0.97,
+  RELEASE: 0.9,
 };
 
 function HeroArrival({ t, window: win }: { t: MotionValue<number>; window: [number, number] }) {

@@ -54,10 +54,14 @@ export const SCRUB_FRAMES_720: string[] = Array.from(
     interpolated frames are derived FROM the graded close frames (flattened over
     the flat bg, RGB interpolated, exact static alpha feather re-applied), so
     the grade + feather are byte-preserved and there is no seam with the real
-    frames. Built by scripts/build-flow-frames.cjs. 204 frames, WebP q82, 8.7MB.
-    (The 138-frame `hero-frames-1080-close/` set stays on disk for rollback.) */
+    frames. Built by scripts/build-flow-frames.cjs. R12b: the source mp4's own
+    frame-rate-converter garbage frames (close-057/059, sheared forearm) are
+    EXCLUDED from the build — they fed the flow and smeared the lowering beat;
+    the flow now bridges the gap with clean synthesized poses instead.
+    198 frames, WebP q82, 8.4MB. (The 138-frame `hero-frames-1080-close/` set
+    stays on disk for rollback.) */
 export const SCRUB_FRAMES_1080: string[] = Array.from(
-  { length: 204 },
+  { length: 198 },
   (_, i) => `/assets/hero-frames-1080-flow/frame-${String(i).padStart(3, "0")}.webp`
 );
 
