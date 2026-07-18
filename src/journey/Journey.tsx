@@ -221,41 +221,23 @@ const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v
 export default function Journey({
   onComplete,
   onSkip,
-  resume,
 }: {
   onComplete: () => void;
   /** Fired when the reader SKIPS the intro (before onComplete). App uses it to
       land the hero on its settled end state — a skipper shouldn't be dropped
       at the top of an animation. Natural completion never fires this. */
   onSkip?: () => void;
-  /** REVERSE HANDOFF (R14): mount mid-journey instead of at the cold open —
-      phase "handoff", travel parked in the settle window just below the
-      release point, showing the composed arrival. Used when the reader
-      reverse-scrolls past the hero scrub's frame 0: reversing from here goes
-      back into World 3 (the journey's own bidirectional drive), scrolling
-      forward crosses RELEASE and hands off into the pin again — the exact
-      mirror of the forward handoff. The cold open / questions never replay
-      (drive clamps the handoff phase at 1). */
-  resume?: boolean;
 }) {
   const reduce = useReducedMotion();
 
   // ---- travel progress ----------------------------------------------------
-  // On a resume mount, park just below the release point (RESUME_BACKOFF of
-  // the settle window): the hero reads fully composed there (every compose
-  // transform is at rest past ~0.6), reversing recedes into World 3, and a
-  // nudge forward crosses RELEASE into the pin. Static at mount — the spring
-  // initializes AT the target, so no change event fires and the release
-  // listener cannot insta-finish.
-  const target = useMotionValue(
-    resume ? SEG.settle[0] + LEN.settle * (HERO_COMPOSE.RELEASE - RESUME_BACKOFF) : 0
-  );
+  const target = useMotionValue(0);
   const spring = useSpring(target, { stiffness: 120, damping: 30, mass: 0.5 });
   const t = reduce ? target : spring;
 
   // ---- phase state (ref mirror so input listeners read the latest) --------
-  const [phase, setPhase] = useState<Phase>(resume ? "handoff" : "cold");
-  const phaseRef = useRef<Phase>(resume ? "handoff" : "cold");
+  const [phase, setPhase] = useState<Phase>("cold");
+  const phaseRef = useRef<Phase>("cold");
   const setPhaseBoth = (p: Phase) => {
     phaseRef.current = p;
     setPhase(p);
@@ -328,6 +310,16 @@ export default function Journey({
     if (doneRef.current) return;
     doneRef.current = true;
     setPhaseBoth("done");
+    // ONE-WAY BOUNDARY (R15): the journey is never re-entered after the
+    // handoff, so tear the scroll machinery down SYNCHRONOUSLY instead of
+    // waiting for React to unmount us. Restoring overflow here means the very
+    // next wheel event — even one arriving before the unmount commits —
+    // scrolls the page natively (the input handlers also stop swallowing once
+    // doneRef is set). This removes the last swallowed tick of the forward
+    // handoff (the R13 "unmount listener-removal race"). The unmount cleanup
+    // restores the same values again, which is harmless.
+    document.documentElement.style.overflow = "";
+    document.body.style.overflow = "";
     onComplete();
   };
 
@@ -387,7 +379,12 @@ export default function Journey({
       }
     };
 
+    // R15: once finish() has fired (doneRef), stop swallowing input entirely —
+    // scroll is already unlocked there, so events in the brief window before
+    // React unmounts us flow straight into the page (the pin). Zero swallowed
+    // ticks at the forward handoff.
     const onWheel = (e: WheelEvent) => {
+      if (doneRef.current) return;
       e.preventDefault();
       drive(e.deltaY);
     };
@@ -396,13 +393,14 @@ export default function Journey({
       lastTouch = e.touches[0].clientY;
     };
     const onTouchMove = (e: TouchEvent) => {
-      if (lastTouch == null) return;
+      if (lastTouch == null || doneRef.current) return;
       e.preventDefault();
       const y = e.touches[0].clientY;
       drive(lastTouch - y);
       lastTouch = y;
     };
     const onKey = (e: KeyboardEvent) => {
+      if (doneRef.current) return;
       if (["ArrowDown", "PageDown", " ", "Spacebar"].includes(e.key)) {
         e.preventDefault();
         drive(reduce ? 9999 : 140);
@@ -1180,12 +1178,6 @@ const HERO_COMPOSE = {
   compose: [0.16, 0.9] as [number, number],
   RELEASE: 0.9,
 };
-/** REVERSE HANDOFF (R14): how far below RELEASE (as a fraction of the settle
-    window) a `resume` mount parks. Small = visually identical to the pin's
-    frame-0 composition (all compose transforms rest past ~0.6) with only a
-    sliver of forward scroll needed to re-release into the pin; reversing from
-    here immediately recedes toward World 3. */
-const RESUME_BACKOFF = 0.04;
 
 function HeroArrival({ t, window: win }: { t: MotionValue<number>; window: [number, number] }) {
   const [a, b] = win;

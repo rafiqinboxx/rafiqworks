@@ -489,6 +489,52 @@ the desktop flow. What was edited:
     REST_SNAP_MS / DECODE_MAX_H, 198-frame flow set; Journey HERO_COMPOSE.RELEASE=0.9) PLUS
     Journey `RESUME_BACKOFF=0.04` (~L1188, how far below RELEASE a resume mount parks).
     Session keys unchanged. New props: Journey `resume`, PinnedHero `onReverseOut`.
+- v2 HERO R15 (2026-07-18) — ONE-WAY JOURNEY->HERO BOUNDARY; forward handoff swallow = 0.
+  DECISION + RATIONALE: the worlds/tunnels are code-animated DOM layers, the hero is a canvas
+  frame-scrub — two different animation systems. Crossing that boundary costs a system swap
+  (pin engage/release, mount/unmount, scroll-control handover) in EITHER direction: it was the
+  residual forward delay AND the R14 reverse-handoff jerk — same seam, two directions. R15
+  stops trying to make a seamless two-way boundary between different systems: the journey
+  flows FORWARD ONLY. The R14 reverse handoff is REMOVED (Journey `resume` prop +
+  RESUME_BACKOFF, PinnedHero `onReverseOut`, App `resumeJourney` — all deleted).
+  1. ONE-WAY BOUNDARY: once the pin engages, the worlds are unreachable for the session. The
+     scrub stays fully reversible pre-completion DOWN TO frame 0, where it SOFT-STOPS (page
+     top; further wheel-up simply does nothing). VERIFIED: forward to frame 55 -> reverse
+     rewinds 55 -> 32 -> 0; 8 wheel-ups at top: scrollY stays 0, frame stays 0, NO journey
+     remount, no accidental latch, no dead zone/jerk.
+  2. FORWARD DELAY KILLED (the R13 floor, "one swallowed tick at the unmount race", is gone):
+     since the journey is never re-entered, finish() now tears the scroll machinery down
+     SYNCHRONOUSLY — it restores html/body overflow itself (not waiting for React unmount),
+     and all input handlers (wheel/touch/key) stop preventDefault-ing the instant `doneRef` is
+     set. So the very next event after release scrolls the page natively, even before the
+     unmount commits. All other first-entry init was ALREADY eager (R13 audit: pinned hero
+     mounts at App mount behind the overlay, both HeroScrub instances share the module
+     bitmapCache and decode during the intro, canvas sized+painted at frame 0 pre-handoff).
+     MEASURED (full real journey run, paced synthetic momentum stream, per-event log of
+     phase/target/spring/defaultPrevented/overflow/scrollY): swallowedAfterRelease = 0 —
+     release fired mid-stream and the FIRST event after it was already un-prevented with
+     overflow unlocked; the next tick scrolled; the stream ran uninterrupted into the scrub
+     (deep into the frames). HONEST FLOOR: ~580ms of scroll-inert time remained in that run
+     between "user's input exhausted" (target clamped at end) and release — that is the
+     World-3 dissolve -> hero COMPOSE ANIMATION itself playing out (a wheel-slamming user
+     outruns the spring). It is the intentional arrival beat, not lazy init; at natural
+     reading pace the spring is nearly caught up and this window shrinks toward zero.
+  3. FULL RULESET (final): journey reversible to-and-fro (worlds/tunnels; questions never
+     replay) UNTIL the release into the pin -> boundary is one-way -> scrub reversible down to
+     a frame-0 soft stop until completed -> one-way latch on completion (settled hero, no
+     rewind) -> refresh restores settled -> Skip Intro lands settled -> fresh session plays
+     once. ALL re-verified this round (latch frame 197 / pageH 7929; refresh settled; skip
+     settled; fresh plays with full pin).
+  - Mobile 375px re-verified V1 static (no canvas, character-hero.png, 0 flow frames); no
+    console errors on any load; `tsc -b && vite build` clean. Dev server left running.
+  - CURRENT TUNABLE CONSTANTS after R15: PinnedHero.tsx L58-60 pin segments, HERO_TEXT_WINDOWS
+    L75; HeroStage.tsx GRADE_STRENGTH=0.5; HeroScrub.tsx SCRUB_BLEND=false / REST_SNAP_MS /
+    DECODE_MAX_H, 198-frame flow set; Journey.tsx HERO_COMPOSE.RELEASE=0.9 (the R14
+    RESUME_BACKOFF is gone). Session keys: introSeen (App.tsx) + heroDone (PinnedHero.tsx).
+    Props: Journey `onSkip` only; PinnedHero `settleNow` only. The accepted-artifact note from
+    R14 STANDS: the residual hand-dissolve softness (~3 flow frames in the laptop-lowering,
+    where the flow bridges the excluded source-damaged frames 57/59) is a deliberate
+    acceptance, not an open bug — do not chase it.
 - STATUS (2026-07-08): the scrub MECHANISM is BUILT and VERIFIED with placeholder frames.
   `src/components/HeroScrub.tsx` preloads an ordered frame array, draws to a `<canvas>` via
   requestAnimationFrame, maps hero scroll progress (Summit's `depth` MotionValue, 0 at top ->
