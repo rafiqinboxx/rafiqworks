@@ -446,6 +446,49 @@ the desktop flow. What was edited:
     release point; raising it back re-introduces the first-entry swallow window). Interpolation
     rebuild: `node scripts/build-flow-frames.cjs` (FAST segments + BAD exclusions at top).
     Session keys: `introSeen` (App.tsx) + `heroDone` (PinnedHero.tsx); Journey `onSkip` hook.
+- v2 HERO R14 (2026-07-18) — BIDIRECTIONAL SCRUB: reverse inside the hero + REVERSE HANDOFF
+  back into World 3 (pre-completion only; the one-way latch is untouched):
+  1. DIAGNOSIS FIRST: reverse INSIDE the pin already worked (verified with real wheel input:
+     8 ticks down -> frame 37, 4 up -> frame 18; progress mirrors scrollYProgress both ways,
+     and the text lines reverse with it — all Framer transforms are bidirectional). The
+     genuinely missing piece was PAST frame 0: at page top, wheel-up hit a dead end (the
+     journey no longer existed), which read as "backward scroll does nothing / stuck".
+  2. REVERSE HANDOFF WIRING (three small pieces, mirror of the forward handoff):
+     - Journey.tsx `resume` prop: mounts mid-journey — phase "handoff", target parked at
+       `SEG.settle[0] + LEN.settle * (RELEASE - RESUME_BACKOFF)` (`RESUME_BACKOFF=0.04`,
+       ~L1188 next to HERO_COMPOSE). The spring initializes AT the target, so the mount is
+       static (no change event -> the release listener cannot insta-finish) and shows the
+       COMPOSED arrival — pixel-matched with the pin's frame 0 (all compose transforms rest
+       past ~0.6). Reversing recedes into World 3 / tunnels via the journey's own
+       bidirectional drive (floor stays clamped at 1: the questions never replay); scrolling
+       forward crosses RELEASE and finish() hands off into the pin again. Repeatable.
+     - PinnedHero `onReverseOut` prop (-> PinnedHeroDesktop wheel listener): fires only when
+       ALL of: deltaY < 0, scrollY <= 1, progress <= 0.002, NOT latched, NOT reduced motion.
+       So it fires exactly when reverse has nowhere else to go, and never after completion.
+     - App.tsx `resumeJourney` state: reverse-out sets it (journey remounts with `resume`),
+       onComplete clears it; `showJourney = (!journeyDone || resumeJourney) && ...`; the
+       callback is WITHHELD while the journey is mounted (cannot re-fire under the overlay).
+  3. VERIFIED END-TO-END (desktop 1280): scrub to frame ~37 -> reverse rewinds frames exactly
+     -> at top, wheel-up remounts the journey showing the composed arrival (Skip button back)
+     -> 40 reverse ticks recede through World scenes into a tunnel -> 50 forward ticks
+     re-release into the pin (journey unmounted, overflow restored, frame 0, heroDone still
+     unset) -> scrub works again (frame 23 @ scrollY 500) -> complete -> latch (frame 197,
+     pageH 7929) -> wheel-up at top does NOT remount the journey, settled hero holds ->
+     refresh restores settled. NOTE: the in-app pane's synthetic scroll gesture emits no
+     wheel events at scroll-top, so the trigger was verified with dispatched WheelEvents;
+     real hardware fires wheel at page top regardless (that is the whole trigger surface).
+  4. ACCEPTED ARTIFACT (deliberate decision, not an open bug): the residual hand-dissolve
+     softness in ~3 flow frames of the laptop-lowering (where the flow bridges the excluded
+     source-damaged frames 57/59) is ACCEPTED as-is — visible only under deliberate
+     frame-by-frame inspection, reads as motion softness in normal scrolling. Do not chase it.
+  - Mobile 375px re-verified V1 static (no canvas, character-hero.png, 0 flow frames; wheel-up
+    does NOT mount the journey — no reverse-out on narrow); no console errors on any load;
+    `tsc -b && vite build` clean. Dev server left running.
+  - CURRENT TUNABLE CONSTANTS after R14: unchanged from R13 (PinnedHero L58-60 pin segments,
+    HERO_TEXT_WINDOWS L75; HeroStage GRADE_STRENGTH=0.5; HeroScrub SCRUB_BLEND=false /
+    REST_SNAP_MS / DECODE_MAX_H, 198-frame flow set; Journey HERO_COMPOSE.RELEASE=0.9) PLUS
+    Journey `RESUME_BACKOFF=0.04` (~L1188, how far below RELEASE a resume mount parks).
+    Session keys unchanged. New props: Journey `resume`, PinnedHero `onReverseOut`.
 - STATUS (2026-07-08): the scrub MECHANISM is BUILT and VERIFIED with placeholder frames.
   `src/components/HeroScrub.tsx` preloads an ordered frame array, draws to a `<canvas>` via
   requestAnimationFrame, maps hero scroll progress (Summit's `depth` MotionValue, 0 at top ->

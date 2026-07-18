@@ -58,14 +58,22 @@ function overlayFor(pathname: string) {
   }
 }
 
-function MainScroll({ heroSettled }: { heroSettled: boolean }) {
+function MainScroll({
+  heroSettled,
+  onHeroReverseOut,
+}: {
+  heroSettled: boolean;
+  onHeroReverseOut?: () => void;
+}) {
   return (
     <main>
       {/* V2 HERO SURGERY (sandbox, frozen-zone lift): the pinned scroll-scrub
           hero replaces the static Summit on desktop. PinnedHero itself renders
           the V1 <Summit /> below 640px (mobile lock), so the mobile site is
-          exactly V1. settleNow: skipping the intro lands the hero settled. */}
-      <PinnedHero settleNow={heroSettled} />
+          exactly V1. settleNow: skipping the intro lands the hero settled.
+          onReverseOut: reverse-scrolling past the scrub's frame 0 remounts the
+          journey at World 3 (reverse handoff, pre-completion only). */}
+      <PinnedHero settleNow={heroSettled} onReverseOut={onHeroReverseOut} />
       <WhoIAm />
       <SelectedWork />
       {/* Standalone thesis beat = a full section in the alternating rhythm, on
@@ -104,6 +112,13 @@ export default function App() {
   // animation. Natural intro completion leaves this false — the World-3
   // dissolve hands off into the playable scrub, which is the core experience.
   const [heroSettled, setHeroSettled] = useState(false);
+  // REVERSE HANDOFF (R14): set when the reader reverse-scrolls past the hero
+  // scrub's frame 0 (pre-completion). Remounts the journey in `resume` mode —
+  // parked at the composed arrival, reversible back into World 3 — and clears
+  // again when the journey finishes forward (the normal handoff). Repeatable
+  // any number of times until the hero completes; the post-completion latch
+  // never fires it (PinnedHero guards on latched).
+  const [resumeJourney, setResumeJourney] = useState(false);
 
   // A reader returning from a case study has already passed the intro; replaying
   // it is a bad experience. The case-study "Back" links navigate to "/" with a
@@ -111,7 +126,8 @@ export default function App() {
   // the journey never mounts (not even for one frame), and mark the session done
   // so any later "/" navigation stays skipped too.
   const skipIntro = (location.state as { skipIntro?: boolean } | null)?.skipIntro === true;
-  const showJourney = !journeyDone && !skipIntro && location.pathname === "/";
+  const showJourney =
+    (!journeyDone || resumeJourney) && !skipIntro && location.pathname === "/";
 
   // On such a return, land the reader on the Selected Work section rather than
   // the hero. MainScroll renders synchronously (journey suppressed), so the
@@ -168,13 +184,20 @@ export default function App() {
           is preserved (overlay freezes the background, never unmounts it).
           The overlay renders directly off the route: it animates IN on mount
           and unmounts instantly on close, so it can never get stuck open. */}
-      <MainScroll heroSettled={heroSettled} />
+      <MainScroll
+        heroSettled={heroSettled}
+        // Withheld while the journey overlay is mounted so the trigger can
+        // never re-fire under it.
+        onHeroReverseOut={showJourney ? undefined : () => setResumeJourney(true)}
+      />
       {overlay}
       {showJourney && (
         <Journey
+          resume={resumeJourney}
           onComplete={() => {
             rememberIntroSeen();
             setJourneyDone(true);
+            setResumeJourney(false);
           }}
           onSkip={() => setHeroSettled(true)}
         />

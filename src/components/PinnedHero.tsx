@@ -144,7 +144,18 @@ export function HeroV2Provider({ children }: { children: ReactNode }) {
     the intro, so skipping lands on the settled end state (arms crossed, full
     text, pin released) instead of depositing the reader at the top of an
     animation. Completing the intro naturally does NOT set it. */
-export default function PinnedHero({ settleNow = false }: { settleNow?: boolean }) {
+export default function PinnedHero({
+  settleNow = false,
+  onReverseOut,
+}: {
+  settleNow?: boolean;
+  /** REVERSE HANDOFF (R14): fired when the reader scrolls UP at the pin's top
+      (progress 0, page top) while the sequence has NOT completed. App remounts
+      the journey in `resume` mode (composed arrival, reversible into World 3)
+      — the mirror of the forward handoff. Never fires once latched: the
+      post-completion one-way latch is untouched. */
+  onReverseOut?: () => void;
+}) {
   const narrow = useNarrow();
   if (narrow) {
     // MOBILE LOCK: small viewports get the V1 static hero exactly as v1
@@ -156,10 +167,16 @@ export default function PinnedHero({ settleNow = false }: { settleNow?: boolean 
       </HeroExperimentContext.Provider>
     );
   }
-  return <PinnedHeroDesktop settleNow={settleNow} />;
+  return <PinnedHeroDesktop settleNow={settleNow} onReverseOut={onReverseOut} />;
 }
 
-function PinnedHeroDesktop({ settleNow }: { settleNow?: boolean }) {
+function PinnedHeroDesktop({
+  settleNow,
+  onReverseOut,
+}: {
+  settleNow?: boolean;
+  onReverseOut?: () => void;
+}) {
   const reduce = useReducedMotion();
   const wrapRef = useRef<HTMLDivElement>(null);
   // If the hero already completed this session, MOUNT already-latched: the pin
@@ -216,6 +233,27 @@ function PinnedHeroDesktop({ settleNow }: { settleNow?: boolean }) {
     setLatched(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [settleNow]);
+
+  // REVERSE HANDOFF (R14): wheel-up at the pin's very top, pre-completion,
+  // hands BACK into the journey (App remounts it in `resume` mode at the
+  // composed arrival). Guards: never once latched (the one-way latch owns
+  // post-completion), never under reduced motion (no pin there), only at
+  // page top with the scrub at frame 0 — i.e. only when reverse literally
+  // has nowhere else to go. App withholds the callback while the journey is
+  // mounted, so this cannot re-fire under the overlay.
+  useEffect(() => {
+    if (!onReverseOut || reduce) return;
+    const onWheel = (e: WheelEvent) => {
+      if (e.deltaY >= 0) return;
+      if (latchedRef.current) return;
+      if (window.scrollY > 1) return;
+      if (progress.get() > 0.002) return;
+      onReverseOut();
+    };
+    window.addEventListener("wheel", onWheel, { passive: true });
+    return () => window.removeEventListener("wheel", onWheel);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [onReverseOut, reduce]);
 
   // SEQUENTIAL PHASES from the one pin progress:
   //   [0 .. CHAR_END]  -> character scrub only (text hidden), LINEAR — the
