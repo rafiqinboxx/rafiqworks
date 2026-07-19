@@ -1,4 +1,5 @@
 import {
+  cubicBezier,
   motion,
   useScroll,
   useMotionValue,
@@ -64,12 +65,43 @@ const HERO_PIN_SCROLL_VH = HERO_CHAR_SCROLL_VH + HERO_TEXT_SCROLL_VH + HERO_SETT
     begins (derived from the vh segments above). */
 const CHAR_END = HERO_CHAR_SCROLL_VH / HERO_PIN_SCROLL_VH;
 
-/** ENTRY SCROLL-CUE fade band (fraction of pin progress). The pre-motion
-    "Keep scrolling" cue is fully gone by this much progress — 0.02 of the
-    880svh pin ≈ 17.6svh ≈ one wheel tick, i.e. it disappears the moment the
-    scrub visibly starts advancing. TUNABLE: up = cue lingers slightly longer
-    into the motion, down = vanishes even sooner. */
-const ENTRY_CUE_FADE = 0.02;
+/** ENTRY SCROLL-CUE — WELDED TO LAPTOP MOTION (R20, replaces the old
+    time/progress-band fade). The cue's opacity is a pure function of the SCRUB
+    FRAME INDEX, not a timer or a fixed progress fraction, so it appears and
+    disappears at two specific animation beats regardless of scroll speed:
+
+      ANCHOR A  (ENTRY_CUE_A_FRAME=0):   fully visible. The pin's first frame is
+        the fully-arrived character with fingers on the laptop lid, about to
+        push it closed — the first frame of laptop motion (the rise/dissolve
+        happened in the journey layer, so at pin frame 0 the hero has fully
+        appeared). The cue is at opacity 1 the instant the reader arrives.
+      HOLD      (ENTRY_CUE_HOLD_FRAME=6): opacity stays at 1 through here — the
+        early laptop-close motion (lid ~50°) — so the cue holds full through the
+        beginning of the motion instead of fading immediately.
+      ANCHOR B  (ENTRY_CUE_B_FRAME=10):  fully faded (0). The laptop lid is
+        roughly HALF closed (~38°) — clearly before the lid finishes (~frame 25)
+        and well before the laptop lowers off-screen. From HOLD to B the cue
+        eases smoothly 1 -> 0 (no abrupt cut). Past B it stays 0 for the rest of
+        the sequence (lid finishing, lower, turn, arm-fold, headline).
+
+    WHY THE OLD ONE FAILED: `ENTRY_CUE_FADE=0.02` faded over a fixed 2% of pin
+    progress (~176px) starting at pin progress 0 — a fixed SCROLL band, not a
+    motion beat. At any real scroll speed that band is crossed in tens of ms, so
+    the cue flashed and vanished before it could be read, and nothing tied its
+    lifetime to a visible event. Welding it to the lid-close motion locks the
+    cue to something the reader can SEE happening (the lid closing), and
+    guarantees it spans that whole beat rather than a static instant.
+
+    Measured span (natural cadence, ~27px/frame at a 900px viewport): frame 0->10
+    ≈ 279px of scroll; full-opacity portion (0->6) ≈ 165px. LIVE-TUNABLE: push
+    B out (e.g. to ~20 = lid nearly shut, or ~40 = laptop lowering, the dense
+    interpolated segment) for a longer dwell; A/HOLD/B are frame indices into
+    the 198-frame flow set. Fade shape = the [1,1,0] keyframes across
+    [A,HOLD,B] with an ease-out on the HOLD->B segment. */
+const ENTRY_CUE_A_FRAME = 0; // fully visible: fingers on lid, first close motion
+const ENTRY_CUE_HOLD_FRAME = 6; // full opacity held through here (lid ~50°)
+const ENTRY_CUE_B_FRAME = 10; // fully faded: lid roughly half closed (~38°)
+const _FC = SCRUB_FRAMES_1080.length - 1; // last frame index (frame pos = scrubPhase * _FC)
 
 /** Line-by-line headline reveal + the KEEP GOING cue, as windows over ONE
     combined text+settle progress (0..1 across [CHAR_END..1]). The three lines
@@ -254,19 +286,25 @@ function PinnedHeroDesktop({ settleNow }: { settleNow?: boolean }) {
   const scrubPhase = useTransform(progress, [0, CHAR_END], [0, 1]);
   const textPhase = useTransform(progress, [CHAR_END, 1], [0, 1]);
 
-  // ENTRY SCROLL-CUE (R16, decoupled in R17): prompts the reader that
-  // scrolling drives the animation, in the empty left area of the
-  // laptop-holding first frame.
-  // DECOUPLED FROM MOTION (R17): presence is tied to the hero being ENTERED,
-  // not to the scrub having advanced — the cue is at full opacity the instant
-  // the pin is live (progress 0) with NO entrance delay, so it covers the
-  // entry moment even if a micro-delay remains at the handoff. It then fades
-  // out purely as a function of scrub advance, across the first
-  // ENTRY_CUE_FADE of pin progress (~1 wheel tick), so it never overlays the
-  // motion. On a latched mount (refresh-restore / skip-intro) progress is 1,
-  // so it never shows. Reversing back to frame 0 pre-completion brings it
-  // back — the reader is in the pre-motion state again, prompt still true.
-  const entryCueOpacity = useTransform(progress, [0, ENTRY_CUE_FADE], [1, 0]);
+  // ENTRY SCROLL-CUE (R16 -> R20): prompts the reader that scrolling drives the
+  // animation, in the empty left area of the laptop-holding first frame.
+  // WELDED TO LAPTOP MOTION (R20): opacity is a pure function of the scrub FRAME
+  // INDEX (scrubPhase * _FC), full through the fingers-on-laptop start and the
+  // early lid-close, then eased to 0 by the half-closed-lid beat — see the
+  // ENTRY_CUE_*_FRAME constants. No timer, no fixed progress band: the cue is
+  // locked to a visible motion beat so it can't flash-vanish during a static
+  // instant. Because scrubPhase = 0 at pin frame 0, the cue is at opacity 1 the
+  // instant the reader arrives (the rise/dissolve happened in the journey layer
+  // above; the pin's frame 0 is the fully-arrived hero). On a latched mount
+  // (refresh-restore / skip-intro) progress is 1, so scrubPhase is 1 and the cue
+  // is 0. Reversing back toward frame 0 pre-completion brings it back — the
+  // reader is at the pre-motion beat again, prompt still true.
+  const entryCueOpacity = useTransform(
+    scrubPhase,
+    [ENTRY_CUE_A_FRAME / _FC, ENTRY_CUE_HOLD_FRAME / _FC, ENTRY_CUE_B_FRAME / _FC],
+    [1, 1, 0],
+    { ease: [cubicBezier(0.4, 0, 1, 1), cubicBezier(0.4, 0, 1, 1)] }
+  );
 
   const composed = useMotionValue(1); // portrait fully composed from the start
   const zero = useMotionValue(0); // no depth parallax while pinned

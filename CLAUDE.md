@@ -679,6 +679,57 @@ the desktop flow. What was edited:
     now reads `compose:[COMPOSE_START,0.9]` / `RELEASE:HERO_RELEASE`. compose[1]=0.9 unchanged. All
     other R15-R17 constants unchanged (PinnedHero pin segments L58-60, HERO_TEXT_WINDOWS,
     ENTRY_CUE_FADE; HeroStage GRADE_STRENGTH; HeroScrub SCRUB_BLEND/198-frame flow set).
+- v2 HERO R20 (2026-07-19) — ENTRY CUE WELDED TO LAPTOP MOTION (scrub-anchored, no timer).
+  PROBLEM: the "KEEP SCROLLING" cue faded over a FIXED progress band (`ENTRY_CUE_FADE=0.02`,
+  ~176px of pin) starting at pin progress 0 — a scroll band, not a motion beat — so at any real
+  scroll speed it flashed and vanished in tens of ms before it could be read, and nothing tied
+  its lifetime to a visible event (it could even fade during a static instant). FIX: the cue's
+  opacity is now a PURE FUNCTION OF THE SCRUB FRAME INDEX (scrubPhase * 197, the 198-frame flow
+  set), locked to two beats of the laptop-close motion so it appears/disappears at the same
+  visible poses regardless of scroll speed.
+  1. THE ANCHORS (identified by inspecting the actual flow frames — the set has variable density
+     from R12/R13 interpolation, so beats are NOT index-arithmetic; read the images):
+     - ANCHOR A = frame 0 (scrubPhase 0): the pin's first frame — the fully-arrived hero with
+       fingers on the OPEN laptop lid, about to push it closed (the rise/dissolve happened in the
+       journey layer above; at pin frame 0 the character has fully appeared). Cue fully visible (1)
+       the instant the reader arrives.
+     - HOLD = frame 6 (~50 deg lid): opacity held at 1 through here, so the cue stays full through
+       the early close motion instead of fading immediately.
+     - ANCHOR B = frame 10 (scrubPhase 10/197 ≈ 0.051; lid ~38 deg = roughly HALF closed): cue
+       fully faded (0). Clearly before the lid finishes (~frame 25) and well before the laptop
+       lowers. From HOLD->B the cue eases 1->0 (cubicBezier(0.4,0,1,1) per segment, smooth, no
+       cut). Past B it stays 0 for the rest (lid finish / lower / turn / arm-fold / headline).
+     Lid-close map (measured from the frames): f0 ~95 deg (open) / f5 ~55 / f8 ~45 / f12 ~35 /
+     f20 ~20 / ~f25 shut.
+  2. MEASURED OPACITY (live, welded exactly): f0-4 = 1.0, f6 = 0.93, f8 = 0.60, f10 = 0.0,
+     f12+ = 0.0. Smooth fade, no abrupt cut. On a latched mount (refresh-restore / skip-intro)
+     scrubPhase is 1 so the cue is 0; reversing toward frame 0 pre-completion brings it back.
+  3. HONEST SPAN / READABILITY (stated so it's not oversold): at ~27px/frame (900px viewport) the
+     cue spans frame 0->10 ≈ 279px of scroll, full-opacity portion (0->6) ≈ 165px. That is welded
+     to the visible lid-close beat (can't fade during a static instant, unlike the old band) but
+     it is still a SHORT beat: ~186ms at 1500px/s, ~465ms at 600px/s, ~930ms at 300px/s. This is
+     inherent to the user's chosen anchor (half-closed lid is physically a small slice of the
+     linear scrub) — it is ~1.75x the old band, not a large dwell. TO EXTEND: push
+     `ENTRY_CUE_B_FRAME` out (e.g. ~20 = lid nearly shut, or ~40 = laptop lowering / the dense
+     interpolated segment) for a longer readable window; the constants are live-tunable via HMR.
+  4. HUMAN-VISIBLE PROOF (rendered screenshots — the pin canvas DID composite mid-pin this round,
+     unlike the blank-canvas note from R13/R17; captured in session): (i) mid-dissolve (spring
+     9.44) = cue hidden (it lives in the pin, occluded by the opaque z-[60] journey overlay; DOM
+     opacity 1 but not on screen); (ii) frame 2 = "KEEP SCROLLING" full, fingers on lid; (iii)
+     frame 7 (op 0.97) = cue up over the lid closing ~48 deg; (iv) frame 10 (op ~0.01) = lid half
+     closed, cue gone; (v) frame 20 = lid nearly shut, cue absent.
+  5. UNCHANGED (re-verified): R19 freeze fix (Journey.tsx untouched); spring/worlds; headline
+     reveal (still only at sequence end, "I do both." present at latch); one-way latch (frame 197,
+     heroDone=1, page collapses, cue op 0); refresh-restore (settled 197, cue 0); skip-intro
+     (settled, cue 0); pixel-matched handoff (lands pin frame 0). 375px mobile = V1 static (no
+     canvas, 0 v2 frames, cue NOT in DOM). `tsc -b && vite build` clean. Dev server left running.
+  - CURRENT TUNABLE CONSTANTS after R20 (PinnedHero.tsx, replacing the deleted `ENTRY_CUE_FADE`):
+    `ENTRY_CUE_A_FRAME=0` (~L92, fully-visible frame), `ENTRY_CUE_HOLD_FRAME=6` (~L93, full-opacity
+    held-through frame), `ENTRY_CUE_B_FRAME=10` (~L94, fully-faded frame — push out for longer
+    dwell); the opacity transform is off `scrubPhase` at `[A,HOLD,B]/_FC -> [1,1,0]` with a
+    per-segment ease-out. `cubicBezier` added to the framer-motion import. All R15-R19 constants
+    unchanged (pin segments, HERO_TEXT_WINDOWS; HeroStage GRADE_STRENGTH; HeroScrub SCRUB_BLEND/
+    198-frame flow; Journey COMPOSE_START=0.02 / HERO_RELEASE=0.495).
 - STATUS (2026-07-08): the scrub MECHANISM is BUILT and VERIFIED with placeholder frames.
   `src/components/HeroScrub.tsx` preloads an ordered frame array, draws to a `<canvas>` via
   requestAnimationFrame, maps hero scroll progress (Summit's `depth` MotionValue, 0 at top ->
