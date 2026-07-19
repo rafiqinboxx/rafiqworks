@@ -1168,15 +1168,33 @@ function ChoiceButton({
     R13 FIRST-ENTRY FREEZE FIX: RELEASE was 0.97 — a "settle beat" past
     compose-complete (0.9). The journey's wheel handler preventDefault()s
     everything while mounted, and the overdamped spring (slow pole ~230ms)
-    crawls through that final 0.07 stretch AFTER the hero already looks
-    finished — so on the FIRST forward entry every scroll in that window was
-    silently swallowed (the 1-2s "freeze" after the World-3 handoff; re-entry
-    was instant because the journey no longer exists). RELEASE now equals
-    compose[1]: the lock releases the instant the hero is visibly composed,
-    so the swallow window is zero and momentum flows straight into the pin. */
+    crawls through that final stretch AFTER the hero already looks finished —
+    so on the FIRST forward entry every scroll in that window was silently
+    swallowed. R13 set RELEASE = compose[1] = 0.9.
+
+    R17 FIRST-ENTRY FREEZE, MEASURED AND CUT FURTHER. A per-event trace of a
+    real scroll-slammed journey proved there is NO lazy initialization left to
+    blame (canvas painted + useScroll bound from t=2ms; the first event after
+    release advanced the scrub in 33ms). The whole residual freeze was this
+    spring-settling window: the user's input maxed `target` 546ms before the
+    spring crawled up to RELEASE, and all 17 wheel ticks in between were
+    swallowed. The spring drives the worlds too, so it cannot be retuned
+    (worlds untouched) — but the RELEASE POINT can move, because the hero is
+    VISUALLY DONE well before composeProgress 1:
+      - every HeroStage compose transform reaches its end value by
+        composeProgress 0.6 (portOpacity by .5, portComposeY by .55,
+        portScale/bgScale by .6; the bg blobs are hidden under flatMeld and
+        the arrival's text is pinned to 0 by the v2 context), and
+      - World 3 has fully receded by t = settle[0] + 0.45*LEN.settle (its
+        WorldLayer recede window), i.e. BEFORE that point.
+    So releasing at composeProgress ~0.66 is pixel-identical to releasing at
+    1.0 and hands control over ~320ms sooner. RELEASE 0.9 -> 0.65 (in settle-
+    window fraction) = composeProgress ~0.66, comfortably past the 0.6 where
+    everything has settled, and past World 3's recede. Anything below ~0.6
+    WOULD visibly truncate the arrival (the portrait would pop mid-rise). */
 const HERO_COMPOSE = {
   compose: [0.16, 0.9] as [number, number],
-  RELEASE: 0.9,
+  RELEASE: 0.65,
 };
 
 function HeroArrival({ t, window: win }: { t: MotionValue<number>; window: [number, number] }) {

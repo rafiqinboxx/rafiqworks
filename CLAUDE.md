@@ -556,6 +556,67 @@ the desktop flow. What was edited:
   375px: V1 static, cue NOT in the DOM at all. No console errors; tsc + build clean.
   TUNABLE: `ENTRY_CUE_FADE` (PinnedHero.tsx ~L72, fade band as fraction of pin progress);
   cue text/placement in the R16 block of PinnedHeroDesktop's return.
+- v2 HERO R17 (2026-07-19) — FIRST-ENTRY FREEZE **ENUMERATED** (not guessed) + halved; entry
+  cue decoupled from motion and enlarged.
+  1. THE ENUMERATION (per-event trace of a real scroll-slammed journey: every wheel event
+     logged with phase / target / spring / scrollYProgress / pin progress / canvas frame /
+     scrollY / body-overflow / defaultPrevented). RESULT — **there is NO lazy initialization
+     left to eager-init.** First-run vs "warm" difference list, with timings:
+       - canvas element mounted + painted at frame 0 ....... warm from t=2ms (App mount)
+       - HeroScrub full decode to resident ImageBitmaps .... warm before the handoff (the
+         canvas only replaces the fallback <img> once ALL frames decoded, and the trace shows
+         `frame=0` on the canvas throughout the whole journey)
+       - useScroll bound to the pin wrapper ................ warm from t=2ms
+       - pin wrapper height / sticky layout ................ warm (wrapper is full height from
+         mount; `scrollYProgress` responded on the FIRST post-release event)
+       - lazy imports / observer registration .............. none exist on this path
+       - **release -> first scrub advance ................. 33ms (ONE sampler tick)**
+     i.e. the instant control transfers, the scrub advances. Nothing initializes on first pin
+     engagement. Prior rounds' "3->2->1 scroll" improvements were never init work at all.
+  2. WHAT THE FREEZE ACTUALLY IS (measured): the user's input maxed `target` at t=2830ms, but
+     the overdamped journey spring (stiffness 120 / damping 30 / mass .5, slow pole tau ~231ms
+     — measured 239ms from the trace) needed **546ms** more to crawl up to the release point.
+     All **17** wheel ticks in that window were `preventDefault`ed by the still-mounted
+     journey. That is the entire freeze: the hero's ARRIVAL COMPOSE ANIMATION playing out
+     while a fast scroller waits for it. It is not initialization, so no amount of eager-init
+     could ever have removed it — which is why five rounds of frame/curve work never touched it.
+  3. THE FIX (release earlier, provably pixel-identical): the spring drives the WORLDS too, so
+     it cannot be retuned (worlds untouched). But the hero is VISUALLY FINISHED long before
+     composeProgress 1: every HeroStage compose transform reaches its end value by
+     composeProgress **0.6** (portOpacity by .5, portComposeY by .55, portScale/bgScale by .6;
+     bg blobs hidden under flatMeld, arrival text pinned to 0 by the v2 context), and World 3
+     has fully receded by `settle[0] + 0.45*LEN.settle` — BEFORE that. So `HERO_COMPOSE.RELEASE`
+     0.9 -> **0.65** (settle-window fraction, = composeProgress ~0.66, past 0.6 with margin and
+     past World 3's recede). MEASURED AFTER, same instrumented run: spring-settle window
+     **546ms -> 251ms**, swallowed ticks **17 -> 8**, release->scrub still 30ms. ~54% cut, with
+     ZERO visual change (all transforms already at end values at release).
+     HONEST RESIDUAL FLOOR: ~251ms. That is the genuine arrival compose (composeProgress 0 ->
+     ~0.66) that a scroll-slamming user outruns. Going below ~0.6 WOULD visibly truncate the
+     arrival (portrait pops mid-rise), so this is the floor for this architecture. At natural
+     reading pace the spring keeps up and the window trends to zero.
+  4. ENTRY CUE DECOUPLED FROM MOTION + ENLARGED: the cue's outer wrapper had an entrance
+     animation (`delay 0.5s`), so it faded in a beat AFTER the hero appeared — exactly the
+     moment it was meant to cover. The wrapper animation is REMOVED: the cue is at full
+     opacity the instant the pin is live (progress 0), and its opacity is now a function of
+     scrub advance ONLY (`entryCueOpacity` over [0, ENTRY_CUE_FADE]) — never a timer.
+     VERIFIED in the trace: `cue=1` on the release sample, `cue=0.01` on the very next sample
+     (frame 6), `cue=0` by frame 13. ENLARGED on desktop: 14px -> **16px**, tracking .24em ->
+     .28em, arrow 18px -> **24px**, gap-3 -> gap-4 (measured live: 16px / 4.48px / 24px vs the
+     post-completion KEEP GOING cue's 14px) — same design tokens (semibold, uppercase, ink/70,
+     bouncing arrow), just larger. NOTE (honest): during the residual 251ms the journey overlay
+     is still on top, so the cue cannot be seen there — the reader is looking at the journey's
+     own composing arrival, and the cue appears the instant control transfers.
+  - Post-completion KEEP GOING unchanged (verified opacity 1 at latch, entry cue 0). Latch
+    (frame 197 / pageH 7929), refresh-settled, skip-settled all re-verified. Mobile 375px = V1
+    static: no canvas, character-hero.png, 0 flow frames, entry cue NOT in the DOM. No console
+    errors; `tsc -b && vite build` clean. Dev server left running.
+  - `window.__pinDebug` (DEV-only, PinnedHero.tsx) added alongside the existing
+    `window.__journeyDebug`: exposes scrollYProgress / progress / wrapRect / latched for
+    exactly this kind of per-event tracing. Keep it — it is how this round was solved.
+  - CURRENT TUNABLE CONSTANTS after R17: unchanged from R15 PLUS Journey.tsx
+    `HERO_COMPOSE.RELEASE=0.65` (~L1197, the handoff release point — raising it back toward 0.9
+    re-introduces swallowed ticks; below ~0.6 truncates the arrival) and PinnedHero.tsx
+    `ENTRY_CUE_FADE=0.02` (~L72) + the R17 cue block in PinnedHeroDesktop's return.
 - STATUS (2026-07-08): the scrub MECHANISM is BUILT and VERIFIED with placeholder frames.
   `src/components/HeroScrub.tsx` preloads an ordered frame array, draws to a `<canvas>` via
   requestAnimationFrame, maps hero scroll progress (Summit's `depth` MotionValue, 0 at top ->

@@ -191,6 +191,15 @@ function PinnedHeroDesktop({ settleNow }: { settleNow?: boolean }) {
   // event and the end state actually paints. Pre-set to 1 when mounting latched.
   const progress = useMotionValue(initiallyLatched ? 1 : 0);
   const latchedRef = useRef(initiallyLatched);
+  if (import.meta.env.DEV) {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (window as any).__pinDebug = {
+      scrollYProgress,
+      progress,
+      wrapRect: () => wrapRef.current?.getBoundingClientRect(),
+      latched: () => latchedRef.current,
+    };
+  }
   useMotionValueEvent(scrollYProgress, "change", (v) => {
     if (latchedRef.current) return;
     if (v >= 0.999) {
@@ -245,14 +254,18 @@ function PinnedHeroDesktop({ settleNow }: { settleNow?: boolean }) {
   const scrubPhase = useTransform(progress, [0, CHAR_END], [0, 1]);
   const textPhase = useTransform(progress, [CHAR_END, 1], [0, 1]);
 
-  // ENTRY SCROLL-CUE (R16): shown only in the PRE-MOTION state (the
-  // laptop-holding first frame, empty left area) so a first-time visitor
-  // knows scrolling drives the animation. Fades out across the first
-  // ENTRY_CUE_FADE of pin progress (~1 wheel tick) — gone as soon as the
-  // scrub visibly advances, so it never overlays the motion. On a latched
-  // mount (refresh-restore / skip-intro) progress is 1, so it never shows.
-  // Reversing back to frame 0 pre-completion brings it back — the reader is
-  // in the pre-motion state again, where the prompt is still true.
+  // ENTRY SCROLL-CUE (R16, decoupled in R17): prompts the reader that
+  // scrolling drives the animation, in the empty left area of the
+  // laptop-holding first frame.
+  // DECOUPLED FROM MOTION (R17): presence is tied to the hero being ENTERED,
+  // not to the scrub having advanced — the cue is at full opacity the instant
+  // the pin is live (progress 0) with NO entrance delay, so it covers the
+  // entry moment even if a micro-delay remains at the handoff. It then fades
+  // out purely as a function of scrub advance, across the first
+  // ENTRY_CUE_FADE of pin progress (~1 wheel tick), so it never overlays the
+  // motion. On a latched mount (refresh-restore / skip-intro) progress is 1,
+  // so it never shows. Reversing back to frame 0 pre-completion brings it
+  // back — the reader is in the pre-motion state again, prompt still true.
   const entryCueOpacity = useTransform(progress, [0, ENTRY_CUE_FADE], [1, 0]);
 
   const composed = useMotionValue(1); // portrait fully composed from the start
@@ -312,31 +325,29 @@ function PinnedHeroDesktop({ settleNow }: { settleNow?: boolean }) {
         style={{ backgroundColor: FLAT_BG_1080 }}
       >
         {stage}
-        {/* ENTRY SCROLL-CUE (R16) — pre-motion only. Same treatment as the
-            post-completion "KEEP GOING" cue in HeroStage (font/size/color/
-            bounce, lg-only), aligned to the text plane's left edge (where the
-            headline later lands, long after this cue is gone). Outer div
-            fades IN softly after the handoff (so it doesn't pop at the seam);
-            inner span fades OUT with scrub progress (entryCueOpacity). Never
-            shows latched (progress 1) and doesn't exist under reduced motion
-            or on mobile (this branch is the desktop pin only). */}
-        <motion.div
-          aria-hidden
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.5, duration: 0.6 }}
-          className="pointer-events-none absolute inset-0 z-10 flex items-center"
-        >
+        {/* ENTRY SCROLL-CUE (R16; decoupled + enlarged R17) — pre-motion only.
+            Same design language as the post-completion "KEEP GOING" cue in
+            HeroStage (semibold, uppercase, wide tracking, ink/70, bouncing
+            arrow, lg-only) but LARGER on desktop so it reads across the empty
+            left area. Aligned to the text plane's left edge, where the
+            headline later lands — long after this cue is gone.
+            NO entrance animation (R17): the cue is at full opacity the moment
+            the pin is live, so it covers the entry instant rather than fading
+            in a beat later. Opacity is driven ONLY by scrub advance
+            (entryCueOpacity), never by a timer. Never shows latched
+            (progress 1); absent under reduced motion and on mobile (this
+            branch is the desktop pin only). */}
+        <div aria-hidden className="pointer-events-none absolute inset-0 z-10 flex items-center">
           <div className="mx-auto w-full max-w-7xl px-6 sm:px-10">
             <motion.span
               style={{ opacity: entryCueOpacity }}
-              className="hidden items-center gap-3 text-xs font-semibold uppercase tracking-[0.24em] text-ink/70 sm:text-sm lg:inline-flex"
+              className="hidden items-center gap-4 text-base font-semibold uppercase tracking-[0.28em] text-ink/70 lg:inline-flex"
             >
               Keep scrolling
-              <span className="inline-block animate-bounce text-lg">&darr;</span>
+              <span className="inline-block animate-bounce text-2xl">&darr;</span>
             </motion.span>
           </div>
-        </motion.div>
+        </div>
       </section>
     </div>
   );
