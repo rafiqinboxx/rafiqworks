@@ -1192,9 +1192,57 @@ function ChoiceButton({
     window fraction) = composeProgress ~0.66, comfortably past the 0.6 where
     everything has settled, and past World 3's recede. Anything below ~0.6
     WOULD visibly truncate the arrival (the portrait would pop mid-rise). */
+/* R19 — BOTH-ENDS FREEZE FIX. The felt "1-2s freeze at the World-3 handoff"
+   was NOT the spring crawling to release (that tail is only ~96-162ms). It was
+   the sum of TWO dead scroll bands that produce no character motion, measured
+   as SCROLL DISTANCE (what a reader feels), not slammed-run elapsed time:
+     - DEAD LEAD-IN (~202px): compose[0] started the arrival 16% into the
+       settle window, so 202px of scroll passed with the character still at
+       opacity 0 (World 3 fading, nothing arriving).
+     - DEAD TAIL (~144px): RELEASE sat 0.16 spring-units past the moment the
+       portrait hits full opacity, so scroll stayed locked on a visually
+       finished, motionless character.
+   Together 346px of an 819px window = 42% dead. At a natural 200-300px/s that
+   is ~1.15-1.73s of "standing still but can't scroll" — exactly the complaint.
+   Prior rounds (R13 0.97->0.9, R17 0.9->0.65) only nudged the TAIL and measured
+   SLAMMED runs (where the same dead distance crosses in ~1/6 the time), so the
+   traces read green while the felt freeze survived.
+
+   FIX (both ends; NO spring physics change — stiffness/damping/mass at
+   useSpring untouched, so the worlds' recede is identical):
+     - COMPOSE_START 0.16 -> 0.02: the character begins arriving as World 3
+       starts receding, killing the lead-in. This overlaps the arrival with the
+       recede more than before (a VISUAL composition change to eyeball, not a
+       physics change).
+     - RELEASE 0.65 -> 0.545: the scroll-lock releases the instant the portrait
+       reaches full opacity (spring ~9.913), killing the tail.
+   Result (measured, natural cadence): dead distance 346px -> ~30px, freeze
+   ~1.15s -> ~0.1s at 300px/s.
+
+   CALIBRATION NOTE: the two ends are NOT independent. Widening the compose
+   window (lowering COMPOSE_START) makes every compose transform finish EARLIER
+   in spring-space, so the perceptual-settle point moves down too and HERO_RELEASE
+   must follow it. Measured with COMPOSE_START=0.02 and EASE front-loading the
+   transforms: the last PERCEPTIBLE change (rise+opacity+scale, thresholds 0.5px
+   / 0.002 scale / 0.01 opacity) lands at spring ~9.81 = settle-fraction ~0.47.
+   HERO_RELEASE=0.495 releases at spring ~9.84 — right at perceptual settle with
+   a ~20px safety margin so the portrait never pops mid-rise (the raw scale/rise
+   micro-settle continues sub-threshold to ~9.92 but is imperceptible under EASE,
+   and the pin's canvas frame 0 is pixel-matched, so the scroll takes over on a
+   visually settled character). 0.545 (the naive "opacity-complete under the OLD
+   window" value) left a 122px tail; 0.495 cuts it to ~30px.
+
+   LIVE-TUNABLE: both are named constants; the dev server hot-reloads them, so
+   the World-3/character overlap and the release point can be nudged while
+   scrolling the handoff. COMPOSE_START lower = character arrives even earlier
+   (more overlap with the recede); HERO_RELEASE lower = lock frees sooner (must
+   stay >= perceptual settle ~0.47 or the portrait pops mid-rise on release).
+   compose[1] (0.9, assembly-complete mark) is unchanged. */
+const COMPOSE_START = 0.02; // R19 lead-in: fraction of settle window where the arrival begins
+const HERO_RELEASE = 0.495; // R19 tail: scroll-lock releases at perceptual settle (spring ~9.84)
 const HERO_COMPOSE = {
-  compose: [0.16, 0.9] as [number, number],
-  RELEASE: 0.65,
+  compose: [COMPOSE_START, 0.9] as [number, number],
+  RELEASE: HERO_RELEASE,
 };
 
 function HeroArrival({ t, window: win }: { t: MotionValue<number>; window: [number, number] }) {

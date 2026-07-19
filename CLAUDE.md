@@ -617,6 +617,68 @@ the desktop flow. What was edited:
     `HERO_COMPOSE.RELEASE=0.65` (~L1197, the handoff release point — raising it back toward 0.9
     re-introduces swallowed ticks; below ~0.6 truncates the arrival) and PinnedHero.tsx
     `ENTRY_CUE_FADE=0.02` (~L72) + the R17 cue block in PinnedHeroDesktop's return.
+- v2 HERO R19 (2026-07-19) — THE REAL FREEZE KILLED: dead LEAD-IN + dead TAIL removed from the
+  World-3->hero handoff (both ends, no spring physics change). This is the freeze the user
+  actually FELT ("character rises, comes fully up, stands still, THEN scroll is still blocked
+  ~1-2s") — distinct from what R13/R17 chased.
+  1. ROOT CAUSE, RE-MEASURED CORRECTLY (the prior rounds' mistake): the felt freeze is NOT the
+     spring crawling to release (that tail is only ~96-162ms). It is the SUM of two dead SCROLL-
+     DISTANCE bands that produce no character motion — and distance is what a reader feels, not
+     slammed-run elapsed time. Instrumented at natural cadence (rendered portrait transform via
+     DOMMatrix off getComputedStyle, NOT a MotionValue/opacity trace; wheel probe reading the
+     journey listener's own defaultPrevented): DEAD LEAD-IN ~202px (compose[0]=0.16 started the
+     arrival 16% into the settle window, so 202px passed with the character still opacity 0 —
+     World 3 fading, nothing arriving) + DEAD TAIL ~144px (RELEASE=0.65 sat 0.16 spring-units
+     past the portrait reaching full opacity, so scroll stayed locked on a motionless character).
+     346px of an 819px window = 42% dead => ~1.15s at 300px/s, ~1.73s at 200px/s — exactly the
+     complaint. R13 (0.97->0.9) and R17 (0.9->0.65) only nudged the TAIL and measured SLAMMED
+     runs (same dead distance crosses in ~1/6 the time), so their traces read green while the
+     felt freeze survived. The LEAD-IN had never been examined in any round (compose[0] was
+     treated as a frozen tuning constant).
+  2. BOTH-ENDS FIX (Journey.tsx ~L1195-1235, additive constants, NO physics change — the
+     useSpring stiffness:120/damping:30/mass:0.5 at ~L235 is untouched, so the worlds' recede is
+     byte-identical):
+     - `COMPOSE_START` 0.16 -> 0.02 (lead-in): the character begins arriving as World 3 starts
+       receding. Kills the lead-in and overlaps the arrival with the recede = a clean CROSS-
+       DISSOLVE (character + the "Build" office/desk scene share a warm palette + laptop motif,
+       so they blend, not clash — verified by rendered screenshots at spring 9.34 / 9.55 / 9.83).
+     - `HERO_RELEASE` 0.65 -> 0.495 (tail): the scroll-lock releases at PERCEPTUAL settle
+       (spring ~9.84), not 0.16 units past it.
+     KEY CALIBRATION NOTE (why RELEASE is 0.495, not the 0.545 first proposed): the two ends are
+     NOT independent. Lowering COMPOSE_START widens the compose window, so every compose transform
+     finishes EARLIER in spring-space and the perceptual-settle point moves DOWN with it (measured
+     ~9.90 under the old window -> ~9.81 under the new). A fixed 0.545 (the naive "opacity-complete
+     under the OLD geometry" value) therefore left a 122px tail; RELEASE must track the new settle
+     point. 0.495 releases at spring ~9.84 = perceptual settle + a ~20px safety margin so the
+     portrait never pops mid-rise (the sub-pixel rise / ~1% scale micro-settle continues sub-
+     threshold to ~9.92 but is imperceptible under EASE, and the pin's canvas frame 0 is pixel-
+     matched, so the scroll takes over on a visually settled character).
+  3. MEASURED BEFORE/AFTER at natural cadence (rendered-transform instrumentation):
+       DEAD LEAD-IN: 202px -> ~40-60px (and no longer dead — the character now fades in over the
+                     recede, so there IS motion throughout it).
+       DEAD TAIL:    144px -> ~31px (target hit).
+       FELT FREEZE (character visually settled but scroll locked = the TAIL only): ~1.15s @ 300px/s
+                    -> ~0.1s @ 300px/s / ~0.15s @ 200px/s.
+       Total dead distance 346px -> ~91px (74% cut); the only truly static-and-locked band is now
+       the 31px tail.
+  4. HUMAN-VISIBLE PROOF (rendered screenshots, journey layer composites normally unlike the pin's
+     sticky canvas): spring 9.34 = character fading in with the office scene still visible (cross-
+     dissolve); 9.55 = character dominant, World 3 a faint wash; 9.83 (release point) = World 3
+     gone, character fully composed + clean, pixel-matched to pin flow frame 0. The overlap reads
+     as a clean dissolve, not busy.
+  5. ALL DOWNSTREAM STATES RE-VERIFIED UNCHANGED: forward handoff lands pin frame 0 / progress 0 /
+     not latched (pixel-matched); scrub advances 0->190->197 and latches (heroDone=1, page
+     collapses, "I do both" headline present = reveal unchanged, still only at sequence end);
+     refresh-restore = settled frame 197 + full text, no replay; skip-intro = settled arms-crossed
+     END frame + full headline + KEEP GOING; 375px mobile = V1 static (no canvas, 0 v2/flow frames,
+     character-hero.png, entry cue NOT in DOM). `tsc -b && vite build` clean. Dev server left running.
+  - CURRENT TUNABLE CONSTANTS after R19 (Journey.tsx, LIVE-TUNABLE via HMR — nudge while scrolling
+    the handoff): `COMPOSE_START=0.02` (~L1229, arrival start / World-3 overlap; lower = character
+    arrives even earlier) and `HERO_RELEASE=0.495` (~L1230, scroll-lock release point; lower = frees
+    sooner but must stay >= perceptual settle ~0.47 or the portrait pops mid-rise). `HERO_COMPOSE`
+    now reads `compose:[COMPOSE_START,0.9]` / `RELEASE:HERO_RELEASE`. compose[1]=0.9 unchanged. All
+    other R15-R17 constants unchanged (PinnedHero pin segments L58-60, HERO_TEXT_WINDOWS,
+    ENTRY_CUE_FADE; HeroStage GRADE_STRENGTH; HeroScrub SCRUB_BLEND/198-frame flow set).
 - STATUS (2026-07-08): the scrub MECHANISM is BUILT and VERIFIED with placeholder frames.
   `src/components/HeroScrub.tsx` preloads an ordered frame array, draws to a `<canvas>` via
   requestAnimationFrame, maps hero scroll progress (Summit's `depth` MotionValue, 0 at top ->
