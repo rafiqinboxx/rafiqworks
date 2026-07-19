@@ -535,6 +535,27 @@ the desktop flow. What was edited:
     R14 STANDS: the residual hand-dissolve softness (~3 flow frames in the laptop-lowering,
     where the flow bridges the excluded source-damaged frames 57/59) is a deliberate
     acceptance, not an open bug — do not chase it.
+- v2 HERO R16 (2026-07-19) — ENTRY SCROLL-CUE on the pre-motion hero. WHY: at the World-3
+  handoff the hero's first frame (laptop-holding, left side blank) gave no signal that
+  scrolling drives an animation — a first-time visitor could read it as the final state and
+  move on; the cue also papers over the brief residual first-entry beat. WHAT: a "KEEP
+  SCROLLING ↓" cue in the empty left area, styled EXACTLY like the post-completion "KEEP
+  GOING" cue in HeroStage (text-xs font-semibold uppercase tracking-[0.24em] text-ink/70
+  sm:text-sm, animate-bounce ↓, lg-only) and aligned to the text plane's left edge (max-w-7xl
+  px-6 sm:px-10 container), vertically centered — where the headline later lands, long after
+  the cue is gone. BEHAVIOR: lives in PinnedHeroDesktop's sticky section only (so: never on
+  mobile — V1 static has no pin — and never under reduced motion). Outer wrapper fades IN
+  softly (0.5s delay, 0.6s) so it doesn't pop at the handoff seam; inner span opacity is a
+  transform of pin progress over [0, ENTRY_CUE_FADE=0.02] — fully gone within ~1 wheel tick
+  (~17.6svh) of scrub motion. Latched mounts (refresh-restore / skip-intro) have progress 1,
+  so it never shows there. Reversing back to frame 0 pre-completion brings it back (the
+  reader is in the pre-motion state again — the prompt is still true). VERIFIED (desktop
+  1280): pre-motion opacity 1 at the correct spot; scrollY 70 -> opacity 0.5 @ frame 3;
+  scrollY 400 -> opacity 0 @ frame 18; back to top -> returns; complete -> latch: entry cue 0,
+  bottom KEEP GOING present at opacity 1 (unchanged); refresh-settled: entry cue 0. Mobile
+  375px: V1 static, cue NOT in the DOM at all. No console errors; tsc + build clean.
+  TUNABLE: `ENTRY_CUE_FADE` (PinnedHero.tsx ~L72, fade band as fraction of pin progress);
+  cue text/placement in the R16 block of PinnedHeroDesktop's return.
 - STATUS (2026-07-08): the scrub MECHANISM is BUILT and VERIFIED with placeholder frames.
   `src/components/HeroScrub.tsx` preloads an ordered frame array, draws to a `<canvas>` via
   requestAnimationFrame, maps hero scroll progress (Summit's `depth` MotionValue, 0 at top ->

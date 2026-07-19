@@ -1,4 +1,5 @@
 import {
+  motion,
   useScroll,
   useMotionValue,
   useMotionValueEvent,
@@ -62,6 +63,13 @@ const HERO_PIN_SCROLL_VH = HERO_CHAR_SCROLL_VH + HERO_TEXT_SCROLL_VH + HERO_SETT
 /** Progress boundary where the character scrub ends and the text+settle phase
     begins (derived from the vh segments above). */
 const CHAR_END = HERO_CHAR_SCROLL_VH / HERO_PIN_SCROLL_VH;
+
+/** ENTRY SCROLL-CUE fade band (fraction of pin progress). The pre-motion
+    "Keep scrolling" cue is fully gone by this much progress — 0.02 of the
+    880svh pin ≈ 17.6svh ≈ one wheel tick, i.e. it disappears the moment the
+    scrub visibly starts advancing. TUNABLE: up = cue lingers slightly longer
+    into the motion, down = vanishes even sooner. */
+const ENTRY_CUE_FADE = 0.02;
 
 /** Line-by-line headline reveal + the KEEP GOING cue, as windows over ONE
     combined text+settle progress (0..1 across [CHAR_END..1]). The three lines
@@ -237,6 +245,16 @@ function PinnedHeroDesktop({ settleNow }: { settleNow?: boolean }) {
   const scrubPhase = useTransform(progress, [0, CHAR_END], [0, 1]);
   const textPhase = useTransform(progress, [CHAR_END, 1], [0, 1]);
 
+  // ENTRY SCROLL-CUE (R16): shown only in the PRE-MOTION state (the
+  // laptop-holding first frame, empty left area) so a first-time visitor
+  // knows scrolling drives the animation. Fades out across the first
+  // ENTRY_CUE_FADE of pin progress (~1 wheel tick) — gone as soon as the
+  // scrub visibly advances, so it never overlays the motion. On a latched
+  // mount (refresh-restore / skip-intro) progress is 1, so it never shows.
+  // Reversing back to frame 0 pre-completion brings it back — the reader is
+  // in the pre-motion state again, where the prompt is still true.
+  const entryCueOpacity = useTransform(progress, [0, ENTRY_CUE_FADE], [1, 0]);
+
   const composed = useMotionValue(1); // portrait fully composed from the start
   const zero = useMotionValue(0); // no depth parallax while pinned
   const one = useMotionValue(1); // reduced motion: text shown, statically
@@ -294,6 +312,31 @@ function PinnedHeroDesktop({ settleNow }: { settleNow?: boolean }) {
         style={{ backgroundColor: FLAT_BG_1080 }}
       >
         {stage}
+        {/* ENTRY SCROLL-CUE (R16) — pre-motion only. Same treatment as the
+            post-completion "KEEP GOING" cue in HeroStage (font/size/color/
+            bounce, lg-only), aligned to the text plane's left edge (where the
+            headline later lands, long after this cue is gone). Outer div
+            fades IN softly after the handoff (so it doesn't pop at the seam);
+            inner span fades OUT with scrub progress (entryCueOpacity). Never
+            shows latched (progress 1) and doesn't exist under reduced motion
+            or on mobile (this branch is the desktop pin only). */}
+        <motion.div
+          aria-hidden
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.5, duration: 0.6 }}
+          className="pointer-events-none absolute inset-0 z-10 flex items-center"
+        >
+          <div className="mx-auto w-full max-w-7xl px-6 sm:px-10">
+            <motion.span
+              style={{ opacity: entryCueOpacity }}
+              className="hidden items-center gap-3 text-xs font-semibold uppercase tracking-[0.24em] text-ink/70 sm:text-sm lg:inline-flex"
+            >
+              Keep scrolling
+              <span className="inline-block animate-bounce text-lg">&darr;</span>
+            </motion.span>
+          </div>
+        </motion.div>
       </section>
     </div>
   );
