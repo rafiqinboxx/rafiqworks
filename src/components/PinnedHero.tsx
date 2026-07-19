@@ -75,32 +75,41 @@ const CHAR_END = HERO_CHAR_SCROLL_VH / HERO_PIN_SCROLL_VH;
         push it closed — the first frame of laptop motion (the rise/dissolve
         happened in the journey layer, so at pin frame 0 the hero has fully
         appeared). The cue is at opacity 1 the instant the reader arrives.
-      HOLD      (ENTRY_CUE_HOLD_FRAME=6): opacity stays at 1 through here — the
-        early laptop-close motion (lid ~50°) — so the cue holds full through the
-        beginning of the motion instead of fading immediately.
-      ANCHOR B  (ENTRY_CUE_B_FRAME=10):  fully faded (0). The laptop lid is
-        roughly HALF closed (~38°) — clearly before the lid finishes (~frame 25)
-        and well before the laptop lowers off-screen. From HOLD to B the cue
-        eases smoothly 1 -> 0 (no abrupt cut). Past B it stays 0 for the rest of
-        the sequence (lid finishing, lower, turn, arm-fold, headline).
+      HOLD      (ENTRY_CUE_HOLD_FRAME=32): opacity stays at 1 all the way through
+        the lid close AND the MAX-CLOSE POSE — the laptop never fully shuts; the
+        lid reaches its most-closed angle (~11°) around frames 25-33 while the
+        laptop is still held up at chest (this is the pose the user's screenshot
+        pins). The cue is full through that entire hold, not fading during the
+        close.
+      ANCHOR B  (ENTRY_CUE_B_FRAME=40):  fully faded (0). Just AFTER max-close the
+        character LOWERS the whole laptop down and out of frame (lowering starts
+        ~frame 35: f35 begins dropping, f38 clearly descending, f45 at waist).
+        The cue eases smoothly 1 -> 0 across HOLD->B, so it is full at the
+        max-close/screenshot pose and gone as the lower gets underway. Past B it
+        stays 0 for the rest (lower, turn, arm-fold, headline).
 
-    WHY THE OLD ONE FAILED: `ENTRY_CUE_FADE=0.02` faded over a fixed 2% of pin
-    progress (~176px) starting at pin progress 0 — a fixed SCROLL band, not a
-    motion beat. At any real scroll speed that band is crossed in tens of ms, so
-    the cue flashed and vanished before it could be read, and nothing tied its
-    lifetime to a visible event. Welding it to the lid-close motion locks the
-    cue to something the reader can SEE happening (the lid closing), and
-    guarantees it spans that whole beat rather than a static instant.
+    R20 -> R21 RETUNE: R20 put B at frame 10 (lid ~half closed). That was too
+    early and too brief — the cue faded DURING the close and, at fast scroll, its
+    ~279px span still flashed away. The lid does not "finish" at ~25 as R20's
+    comment guessed; it plateaus at a max-close (~11°) held pose (~25-33) and
+    then the laptop LOWERS. Welding B to lowering-start holds the cue full through
+    the whole visible close + the max-close pose, then fades in the gap before
+    the lower — a far longer, readable dwell.
 
-    Measured span (natural cadence, ~27px/frame at a 900px viewport): frame 0->10
-    ≈ 279px of scroll; full-opacity portion (0->6) ≈ 165px. LIVE-TUNABLE: push
-    B out (e.g. to ~20 = lid nearly shut, or ~40 = laptop lowering, the dense
-    interpolated segment) for a longer dwell; A/HOLD/B are frame indices into
-    the 198-frame flow set. Fade shape = the [1,1,0] keyframes across
-    [A,HOLD,B] with an ease-out on the HOLD->B segment. */
+    WHY THE ORIGINAL (pre-R20) FAILED: `ENTRY_CUE_FADE=0.02` faded over a fixed 2%
+    of pin progress (~176px) from pin progress 0 — a fixed SCROLL band, not a
+    motion beat, crossed in tens of ms at any real speed, tied to no visible
+    event. Welding to the lid motion locks the cue to something the reader SEES.
+
+    Measured span after R21 (~27px/frame at a 900px viewport): frame 0->40
+    ≈ 1080px of scroll (≈3.9x R20's 279px); full-opacity portion (0->32)
+    ≈ 865px. LIVE-TUNABLE: lower B toward ~35 to have the cue gone exactly at
+    lowering-start, or raise HOLD to keep it fuller later; A/HOLD/B are frame
+    indices into the 198-frame flow set. Fade shape = the [1,1,0] keyframes
+    across [A,HOLD,B] with an ease on the HOLD->B segment. */
 const ENTRY_CUE_A_FRAME = 0; // fully visible: fingers on lid, first close motion
-const ENTRY_CUE_HOLD_FRAME = 6; // full opacity held through here (lid ~50°)
-const ENTRY_CUE_B_FRAME = 10; // fully faded: lid roughly half closed (~38°)
+const ENTRY_CUE_HOLD_FRAME = 32; // full opacity held through the max-close pose (lid ~11°, held up)
+const ENTRY_CUE_B_FRAME = 40; // fully faded: laptop lowering underway (lowering starts ~frame 35)
 const _FC = SCRUB_FRAMES_1080.length - 1; // last frame index (frame pos = scrubPhase * _FC)
 
 /** Line-by-line headline reveal + the KEEP GOING cue, as windows over ONE

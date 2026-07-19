@@ -723,13 +723,46 @@ the desktop flow. What was edited:
      heroDone=1, page collapses, cue op 0); refresh-restore (settled 197, cue 0); skip-intro
      (settled, cue 0); pixel-matched handoff (lands pin frame 0). 375px mobile = V1 static (no
      canvas, 0 v2 frames, cue NOT in DOM). `tsc -b && vite build` clean. Dev server left running.
-  - CURRENT TUNABLE CONSTANTS after R20 (PinnedHero.tsx, replacing the deleted `ENTRY_CUE_FADE`):
-    `ENTRY_CUE_A_FRAME=0` (~L92, fully-visible frame), `ENTRY_CUE_HOLD_FRAME=6` (~L93, full-opacity
-    held-through frame), `ENTRY_CUE_B_FRAME=10` (~L94, fully-faded frame — push out for longer
-    dwell); the opacity transform is off `scrubPhase` at `[A,HOLD,B]/_FC -> [1,1,0]` with a
-    per-segment ease-out. `cubicBezier` added to the framer-motion import. All R15-R19 constants
-    unchanged (pin segments, HERO_TEXT_WINDOWS; HeroStage GRADE_STRENGTH; HeroScrub SCRUB_BLEND/
-    198-frame flow; Journey COMPOSE_START=0.02 / HERO_RELEASE=0.495).
+- v2 HERO R21 (2026-07-20) — ENTRY CUE ANCHOR B RETUNED to lowering-start (holds through the
+  max-close pose). R20 put B at frame 10 ("lid ~half closed") — too early and too brief: the cue
+  faded DURING the close and, at fast scroll, its ~279px span still flashed away. CORRECTED MOTION
+  READING (from inspecting the frames): the laptop NEVER fully shuts — the lid closes to a
+  MAX-CLOSE angle (~11°) and PLATEAUS while the laptop is still held up at chest (frames ~25-33,
+  the pose the user's screenshot pins), THEN the character LOWERS the whole laptop down and out of
+  frame without shutting it further (lowering starts ~frame 35: f35 begins dropping, f38 clearly
+  descending, f45 at waist). R20's "lid finishes ~25" was wrong; 25 is where the lid REACHES
+  max-close, not where it finishes.
+  NEW ANCHORS (PinnedHero.tsx): `ENTRY_CUE_A_FRAME=0` (unchanged — fingers on lid, cue full on
+  arrival), `ENTRY_CUE_HOLD_FRAME=32` (full opacity held all the way through the lid close AND the
+  max-close pose — the screenshot pose is fully covered), `ENTRY_CUE_B_FRAME=40` (fully faded;
+  eases 1->0 across HOLD->B = through the max-close→lowering gap, gone as the lower gets underway).
+  MEASURED OPACITY (live): frames 0-30 = 1.0 (full through the whole close + max-close), f32=0.97,
+  f34=0.80, f36=0.54, f38=0.21, f40=0.0, f42+=0.0 — smooth, no cut.
+  MEASURED SPAN (live, 25.2px/frame at 900px viewport): frame 0->40 ≈ 1008px (≈3.6x R20's 279px);
+  full-opacity portion 0->32 ≈ 816px. READABLE-DURATION at natural cadence — full-opacity 816px:
+  ~544ms @1500px/s, ~1360ms @600px/s, ~2720ms @300px/s; until fully gone 1008px: ~672ms @1500,
+  ~1680ms @600, ~3360ms @300. So even a fast scroller sees the cue at full for >0.5s (vs R20's
+  ~186ms), tied to the visible close+max-close motion.
+  HUMAN-VISIBLE PROOF (rendered screenshots, journey driven to completion then real page-scroll —
+  captured in session): (i) frame 0 = "KEEP SCROLLING" full, fingers on open lid; (ii) frame 30
+  (MAX-CLOSE pose = the user's screenshot: lid ~11°, laptop held up at chest) = cue STILL fully
+  visible; (iii) frame 40 (lowering underway, laptop descending) = cue faded to 0; (iv) frame 50
+  (laptop lowering further) = cue absent. NOTE: the sticky+canvas layer intermittently renders
+  BLANK in the automated compositor at deeper pin scroll (known R13/R17 artifact; getImageData
+  confirms the character IS drawn) — the clean proof frames were captured via the natural
+  completion + real-scroll path, where it composited.
+  UNCHANGED (re-verified): R19 freeze fix + Journey.tsx untouched; spring/worlds; headline reveal
+  (only at sequence end, "I do both." present at latch); one-way latch (frame 197, heroDone=1, page
+  collapses, cue 0); refresh-restore (settled 197, cue 0); skip (settled, cue 0); pixel-matched
+  handoff (lands pin frame 0). 375px mobile = V1 static (no canvas, 0 v2 frames, cue NOT in DOM).
+  `tsc -b && vite build` clean. Dev server left running.
+  - CURRENT TUNABLE CONSTANTS after R21 (PinnedHero.tsx, replacing the deleted `ENTRY_CUE_FADE`):
+    `ENTRY_CUE_A_FRAME=0` (~L101, fully-visible frame), `ENTRY_CUE_HOLD_FRAME=32` (~L102, full-opacity
+    held-through the max-close pose), `ENTRY_CUE_B_FRAME=40` (~L103, fully-faded frame — lower toward
+    ~35 to have it gone exactly at lowering-start, raise for a longer dwell); the opacity transform is
+    off `scrubPhase` at `[A,HOLD,B]/_FC -> [1,1,0]` with a per-segment ease. `cubicBezier` in the
+    framer-motion import. All R15-R19 constants unchanged (pin segments, HERO_TEXT_WINDOWS; HeroStage
+    GRADE_STRENGTH; HeroScrub SCRUB_BLEND/198-frame flow; Journey COMPOSE_START=0.02 / HERO_RELEASE=0.495).
 - STATUS (2026-07-08): the scrub MECHANISM is BUILT and VERIFIED with placeholder frames.
   `src/components/HeroScrub.tsx` preloads an ordered frame array, draws to a `<canvas>` via
   requestAnimationFrame, maps hero scroll progress (Summit's `depth` MotionValue, 0 at top ->
