@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import Reveal from "./Reveal";
+import BlueprintGate from "./BlueprintGate";
 
 /* ==========================================================================
    Case-study page for Selected Work card 02 — the Healthcare AI Blueprint. A
@@ -268,18 +269,9 @@ export default function BlueprintCaseStudy() {
         <p>
           The method underneath - what to measure, how to route, verify, and govern - will not.
         </p>
-        <div className="pt-2">
-          <a
-            href={`${IMG}/blueprint.pdf`}
-            download="Blueprint.pdf"
-            className="group inline-flex items-center justify-center gap-2 rounded-full bg-teal px-8 py-4 text-base font-semibold text-oatmeal shadow-lift transition-transform duration-300 hover:-translate-y-0.5"
-          >
-            Download the full blueprint (PDF)
-            <span className="transition-transform duration-300 group-hover:translate-y-0.5">
-              &darr;
-            </span>
-          </a>
-        </div>
+        {/* Task A: the download is gated behind a name + email capture that
+            POSTs to Web3Forms; the same PDF releases on submit. */}
+        <BlueprintGate />
       </Beat>
 
       {/* Close — no eyebrow */}

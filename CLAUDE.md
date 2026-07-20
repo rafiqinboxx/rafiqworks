@@ -1067,6 +1067,45 @@ Every main-site prompt opens with a scope lock protecting the frozen intro.
 - Eyebrow-to-content distance: eyebrow->headline = mt-6 (or mb-6); eyebrow->content-block = mt-12 sm:mt-14.
 - Alternating background tones (natural section dividers): TWO warm tones only, base oatmeal #EDE6D9 and a subtle deeper warm step (token oatmeal.deep = #E5DAC6 in tailwind.config.js; single source of truth, tweak that one value). Pattern, no two adjacent alike (re-cascaded after the Thesis beat was inserted as a full section): Hero (untouched gradient) / Who I Am DEEPER / Selected Work base / Thesis DEEPER / How I Work base / Kind Words DEEPER / Writing base / Contact (untouched dark petrol). Hero and Contact sit OUTSIDE the alternation. Who I Am has no bg of its own (centered section over body oatmeal), so its deeper band is a full-bleed wrapper div added inside WhoIAm.tsx (background fill only; section layout + portrait grounding unchanged).
 
+## TASK A — Blueprint email gate (2026-07-20) — CLOSES the long-pending "Blueprint email-gate" item
+The Card 02 PDF download is no longer a direct link: it is gated behind a name + email capture
+that POSTs to Web3Forms (no backend). Additive UI only; nothing else on the page changed.
+- WHERE: NEW `src/components/BlueprintGate.tsx` owns the whole gate (button -> inline form ->
+  success + download). `src/components/BlueprintCaseStudy.tsx` changed in exactly two places:
+  the `import BlueprintGate`, and the old `<a href={`${IMG}/blueprint.pdf`} download>` block in
+  the "What's in the full document" Beat replaced by `<BlueprintGate />`. All other Card 02
+  copy, images, spacing, and structure are byte-identical.
+- FLOW: initial button keeps the ORIGINAL label + styling ("Download the full blueprint (PDF)"
+  + ↓, teal pill) -> click reveals an INLINE form (no route change, no overlay) on an
+  oatmeal-deep card -> submit -> success copy "Thanks. Your download is starting." + the PDF
+  download fires programmatically, with a manual "click here" fallback link. Error state keeps
+  the form usable and retryable (never a dead end).
+- VALIDATION: submit is disabled until name is non-empty AND email matches
+  `/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/`. The inline hint ("That email doesn't look complete yet.")
+  only appears after the field is touched AND non-empty, so it never nags an untouched form.
+  `noValidate` on the form so OUR hint shows, not the browser bubble.
+- WEB3FORMS: POST JSON to `https://api.web3forms.com/submit` with EXACTLY five keys —
+  `access_key` (16bd7836-8585-462c-a6c6-134b8d03ff60, public by design), `subject` (fixed:
+  "New Blueprint download — rafiqworks.in"), `name`, `email`, `botcheck`. NO `message` field,
+  NO hCaptcha.
+- HONEYPOT GOTCHA (bug caught in build, do not regress): `botcheck` is a hidden checkbox, and an
+  UNCHECKED checkbox still reports `.value === "on"`. Reading `.value` would have sent
+  `botcheck:"on"` on EVERY submission and Web3Forms would have silently dropped every real
+  capture. The code reads `.checked` and sends `"on"` / `""`. If this ever gets refactored,
+  keep reading `.checked`.
+- PDF: reuses the exact file the old button served, `public/assets/blueprint.pdf` (note the
+  LOWERCASE filename on disk), served at `/assets/blueprint.pdf`, downloaded as `Blueprint.pdf`.
+  Verified identical: 1,716,479 bytes, `application/pdf`.
+- VERIFIED (2026-07-20): real client-side POST returned HTTP 200 `{"success":true,"message":
+  "Form submitted successfully!"}` with the payload confirmed (five keys, `botcheck:""`, no
+  `message`). All five states rendered at desktop 1280 AND 375px (button / form / invalid-email
+  + disabled submit / "Sending..." / success). No layout jump on the loading swap (submit button
+  pinned at 216px via `min-w-[13.5rem]`). No horizontal overflow at 375px. Console clean.
+  `tsc -b && vite build` clean. NOTE: Web3Forms' free tier REJECTS server-side POSTs (curl gets
+  403 "Use our API in client side"), so the gate must stay a browser-side fetch and any future
+  test POST has to be driven through the page, not the shell.
+  STILL TO CONFIRM (Rafiq, manual): that the test submission actually landed in the Gmail inbox.
+
 ## PENDING (polish phase)
 1. Colour scheme: RESOLVED — KEEP original oatmeal #EDE6D9 + sage #7C9A92. Explored alternatives
    in a temporary /palette-compare page (navy-ink on off-white, navy alternating bands, and a
