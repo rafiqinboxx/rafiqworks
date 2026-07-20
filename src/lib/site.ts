@@ -5,7 +5,6 @@ export const LINKS = {
   emailHref: "mailto:rafiq.inboxx@gmail.com",
   linkedin: "https://www.linkedin.com/in/syedrafiqahmed",
   clarityCircuit: "https://claritycircuit.com/",
-  cv: "/assets/cv.pdf",
   blueprintPdf: "/assets/blueprint.pdf",
 } as const;
 
@@ -16,8 +15,6 @@ export const ASSETS = {
   character: "/assets/character.png" + V,
   hero: "/assets/character-hero.png" + V,
   thinking: "/assets/character-thinking.png" + V,
-  guide: "/assets/character-guide.png" + V,
-  about: "/assets/character-about-clean.png" + V,
   worldSpark: "/assets/world-spark.png",
   worldSurge: "/assets/world-surge.png",
   worldBuild: "/assets/world-build.png",
@@ -54,5 +51,4 @@ export const OVERLAY_PATHS = [
   "/work/diagnostic",
   "/work/blueprint",
   "/work/campaigns",
-  "/about",
 ] as const;

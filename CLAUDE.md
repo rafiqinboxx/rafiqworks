@@ -1067,6 +1067,43 @@ Every main-site prompt opens with a scope lock protecting the frozen intro.
 - Eyebrow-to-content distance: eyebrow->headline = mt-6 (or mb-6); eyebrow->content-block = mt-12 sm:mt-14.
 - Alternating background tones (natural section dividers): TWO warm tones only, base oatmeal #EDE6D9 and a subtle deeper warm step (token oatmeal.deep = #E5DAC6 in tailwind.config.js; single source of truth, tweak that one value). Pattern, no two adjacent alike (re-cascaded after the Thesis beat was inserted as a full section): Hero (untouched gradient) / Who I Am DEEPER / Selected Work base / Thesis DEEPER / How I Work base / Kind Words DEEPER / Writing base / Contact (untouched dark petrol). Hero and Contact sit OUTSIDE the alternation. Who I Am has no bg of its own (centered section over body oatmeal), so its deeper band is a full-bleed wrapper div added inside WhoIAm.tsx (background fill only; section layout + portrait grounding unchanged).
 
+## /about OVERLAY REMOVED (2026-07-20, Session 1c) — route + component + assets
+The standalone `/about` overlay page was REMOVED entirely: it duplicated the in-scroll Who-I-Am
+section and sat outside the scroll experience, breaking the brand flow. The in-scroll Who I Am
+(`src/components/WhoIAm.tsx`) is untouched and remains the real "about".
+- CODE REMOVED: `src/overlays/About.tsx` (deleted); the `case "/about"` arm of `overlayFor` and
+  the `import About` line in `App.tsx`; `ASSETS.about`, `ASSETS.guide`, `LINKS.cv`, and the
+  `"/about"` entry of `OVERLAY_PATHS` in `src/lib/site.ts`. `OverlayShell`/`bits` were KEPT —
+  the other three overlays still use them.
+- `src/components/Sections.tsx` ALSO DELETED — confirmed ZERO importers (all forms of
+  import/require grepped). It held `WhoYouAre` / `Quirks` / `Thinking` / `Contact` / `Footer`,
+  all superseded by real components. NOTE: it also contained the codebase's ONLY `<footer>`,
+  which means the live site has rendered NO footer for some time — deleting the file changed
+  nothing visually, but if a footer is ever wanted it must be BUILT, not restored. (This
+  supersedes the older note that said "Footer still comes from Sections.tsx" — that was stale.)
+- ASSETS DELETED (4): `photo.png` (1.9M) + `cv.pdf` (40K) — both were live ONLY on `/about`;
+  `character-about-clean.png` (1.1M) — `ASSETS.about` had 0 consumers; `character-guide.png`
+  (1.3M) — its only consumer was the dead `Sections.tsx`.
+- ⚠️ `character.png` IS THE FAVICON — `index.html:5`
+  (`<link rel="icon" type="image/png" href="/assets/character.png" />`). It renders on EVERY page
+  and ships in `dist/`. DO NOT DELETE IT in any future cleanup round. Its `ASSETS.character` key
+  has 0 consumers, so a "0 consumers = orphan" scan WILL falsely flag it — the favicon reference
+  lives in `index.html`, not in `src/`.
+- KEPT THIS ROUND (audited UNSURE, deliberately untouched): `character-about.png` (input to
+  `scripts/clean-about-alpha.py` / `matte-about.py`) and `assets-src/hero-720p.mp4` (outside
+  `public/`, so it does NOT ship — deleting it saves repo weight only).
+- `/about` NOW: `overlayFor` returns null for it, so the app falls through and renders the MAIN
+  SITE at that URL (no overlay, no missing images, no 404s, no broken page). Nothing links to
+  `/about`, so it is only reachable by an old direct link. If a hard 404 is ever preferred, that
+  is a separate routing decision.
+- VERIFIED: `/about` clean (0 404s, overlay gone, main site renders); Who-I-Am intact; favicon
+  intact; blueprint gate intact (button -> "Almost there." form, PDF 200/1,716,479 bytes); hero
+  scrub works (scrollY 3000 -> frame 127, drawn, 0 404s); 375px mobile V1 static
+  (`character-hero.png`, no canvas, 0 frame requests); `tsc -b && vite build` clean; console
+  clean on a FRESH dev server. NOTE: deleting files under a running Vite dev server produces
+  stale HMR errors ("Failed to reload /src/overlays/About.tsx") — restart the server before
+  judging the console.
+
 ## ASSET CLEANUP — retired hero frame sets REMOVED (2026-07-20, Session 1b)
 Four retired experiment frame sets were DELETED from `public/assets/`. Media only; no code,
 component, route, or config change in that round.

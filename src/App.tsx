@@ -20,7 +20,6 @@ import PinnedHero, { HeroV2Provider } from "./components/PinnedHero";
 import Diagnostic from "./overlays/Diagnostic";
 import Blueprint from "./overlays/Blueprint";
 import Campaigns from "./overlays/Campaigns";
-import About from "./overlays/About";
 
 // Once-per-session intro memory. sessionStorage is per-tab and clears when the
 // tab/window closes, so a refresh / back-nav / re-open in the SAME session skips
@@ -51,8 +50,6 @@ function overlayFor(pathname: string) {
       return <Blueprint key="blueprint" />;
     case "/work/campaigns":
       return <Campaigns key="campaigns" />;
-    case "/about":
-      return <About key="about" />;
     default:
       return null;
   }
