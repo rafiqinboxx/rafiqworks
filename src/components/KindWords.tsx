@@ -1,6 +1,7 @@
 /* ==========================================================================
-   SECTION 5 — "Kind Words". Calm social proof. Two real quotes (Tamanna
-   Sakhala, Srobona Choudhury), understated text-only attribution, warm palette.
+   SECTION 5 — "Kind Words". Calm social proof. Three real quotes (Tamanna
+   Sakhala, Srobona Choudhury, Lakshana), understated text-only attribution,
+   warm palette.
 
    Treatment: each quote sits in a restrained, barely-there warm card (soft
    rounded corners, faint fill, the lightest lift, no heavy border) that quietly
@@ -21,7 +22,7 @@ import Reveal from "./Reveal";
 
 type Quote = { words: string; name: string };
 
-// Real quotes, equal weight. Roughly 30 words each so the pair stays balanced.
+// Real quotes, equal weight. Roughly 30 words each so the set stays balanced.
 const QUOTES: Quote[] = [
   {
     words:
@@ -32,6 +33,11 @@ const QUOTES: Quote[] = [
     words:
       "Rafiq stayed calm under real pressure, valued the team's input, and made room for creativity. Under his leadership we delivered some of our most successful projects.",
     name: "Srobona Choudhury",
+  },
+  {
+    words:
+      "Rafiq has a way of bringing clarity to complex situations. He is dependable, consistent, and someone people can trust. He leads through his actions and follows through on what he says.",
+    name: "Lakshana",
   },
 ];
 
@@ -49,14 +55,17 @@ export default function KindWords() {
           </h2>
         </Reveal>
 
-        {/* Two equal cards, side by side on desktop, stacked on mobile. */}
-        <div className="mt-12 grid grid-cols-1 gap-8 sm:mt-14 md:grid-cols-2 md:gap-10">
+        {/* Three equal cards, 3-across on desktop, stacked evenly below lg.
+            Going straight from 1 column to 3 (no 2-up middle step) is
+            deliberate: an odd count in a 2-column grid would orphan the third
+            card as a half-width row on its own. */}
+        <div className="mt-12 grid grid-cols-1 gap-8 sm:mt-14 lg:grid-cols-3 lg:gap-8">
           {QUOTES.map((q, i) => (
             <Reveal key={q.name} delay={i * 0.1}>
               {/* Restrained card: soft rounded corners, barely-there warm fill,
                   the faintest lift. Intentionally lighter and quieter than the
                   Selected Work cards. No heavy border, no loud social UI. */}
-              <figure className="relative h-full rounded-[1.75rem] bg-brown/[0.05] p-8 shadow-[0_1px_2px_rgba(58,46,38,0.04)] sm:p-10">
+              <figure className="relative flex h-full flex-col rounded-[1.75rem] bg-brown/[0.05] p-8 shadow-[0_1px_2px_rgba(58,46,38,0.04)] sm:p-10">
                 {/* Soft quotation-mark accent, decorative only. */}
                 <span
                   aria-hidden="true"
@@ -67,8 +76,11 @@ export default function KindWords() {
                 <blockquote className="relative font-display font-medium leading-[1.2] text-balance text-ink text-[clamp(1.35rem,2.2vw,1.8rem)]">
                   {q.words}
                 </blockquote>
-                {/* Understated attribution: name only, quiet muted Inter. */}
-                <figcaption className="mt-7 font-sans text-sm tracking-[0.02em] text-brown/80">
+                {/* Understated attribution: name only, quiet muted Inter.
+                    mt-auto sits it on the card floor so all three attributions
+                    share one baseline regardless of quote length; pt-7 keeps
+                    the original minimum gap under the shortest quote. */}
+                <figcaption className="mt-auto pt-7 font-sans text-sm tracking-[0.02em] text-brown/80">
                   {q.name}
                 </figcaption>
               </figure>
