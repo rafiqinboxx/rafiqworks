@@ -1094,7 +1094,37 @@ standalone case-study page. NO assets were deleted this round (see the pending a
   drawn); 375px mobile V1 static (no canvas, 0 frame requests); favicon intact; 0 404s anywhere;
   `tsc -b && vite build` clean; console clean on a fresh dev server.
 
-## ROOT-ASSET AUDIT — PENDING USER APPROVAL (2026-07-20, Session 1e) — NOTHING DELETED
+## FINAL CLEANUP DONE (2026-07-20, Session 1f) — 7 root duplicates + 5 dead overlays removed
+Closes the audit below (that block is now HISTORICAL — the approved deletions happened here).
+- DELETED, 7 BYTE-IDENTICAL root duplicates (hash-verified against their `public/assets/`
+  copies, referenced by nothing): `world-spark.png`, `world-surge.png`, `world-build.png`,
+  `frag-build-notebook.png`, `frag-surge-whatsapp.png`, `frag-build-dashboard.png`,
+  `frag-build-flowchart.png` (the last two were identical to the `-v2` files in public). The
+  SERVED copies in `public/assets/` are untouched and still 200 — verified by fetch.
+- DELETED, the whole `src/overlays/` directory (5 files): `Diagnostic.tsx`, `Blueprint.tsx`,
+  `Campaigns.tsx`, `OverlayShell.tsx`, `bits.tsx`. Zero importers (verified: every remaining
+  "overlays" hit in `src/` is a COMMENT or unrelated CSS text). The overlay MECHANISM was
+  already retired in 1e; this removes the orphaned components. Bundle unchanged at 364.53 kB
+  (they were already tree-shaken); CSS dropped 32.30 -> 31.00 kB.
+- KEPT AS SOURCE MASTERS (root, 12 files, ~17M): `Character.png`, `character-hero.png`, all six
+  `bot-*.png`, `frag-spark-handshake.png`, `frag-spark-poster.png`, `frag-surge-feed.png`,
+  `frag-surge-views.png`, `frag-spark-books 1.14.58 AM.png`, plus `Blueprint.pdf`. These are NOT
+  duplicates: same pixel dimensions as their public counterparts but with NO ALPHA CHANNEL —
+  they are the original FLAT (un-keyed) sources, and the `public/assets/` versions are the
+  background-removed RGBA cutouts. Deleting them would discard the only pre-keying originals.
+  They do not ship (only `public/` is copied to `dist/`), so they cost repo weight only.
+- ⚠️ FAVICON — `public/assets/character.png` is served as the favicon (`index.html:5`) and root
+  `Character.png` is its flat source. NEVER delete either. `ASSETS.character` has 0 consumers,
+  so any "0 consumers = orphan" scan will falsely flag it.
+- VERIFIED end to end after deletion: intro/journey mounts with all bots + all 3 world images
+  serving 200; hero scrub works (scrollY 3000 -> frame 127, drawn, 199 flow requests); all 4
+  case studies 200 and rendering; legacy redirects still land (`/work/diagnostic`,
+  `/work/campaigns`, `/about` all 200 via redirect); blueprint gate intact ("Almost there." +
+  `you@email.com`, PDF 200 / 1,716,479 bytes); Contact + mailto present; favicon intact; 375px
+  mobile V1 static (no canvas, 0 frame requests); 0 404s anywhere; `tsc -b && vite build` clean;
+  console clean on a fresh dev server.
+
+## ROOT-ASSET AUDIT (2026-07-20, Session 1e) — HISTORICAL, superseded by Session 1f above
 The ~30M of tracked media at the repo root was audited by CONTENT HASH. KEY FINDING: they are
 mostly NOT true duplicates. Same pixel dimensions as their `public/assets/` counterparts, but
 the root files have NO ALPHA CHANNEL while the public ones DO — i.e. the root copies are the
