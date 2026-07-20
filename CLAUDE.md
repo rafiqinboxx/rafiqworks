@@ -1067,6 +1067,43 @@ Every main-site prompt opens with a scope lock protecting the frozen intro.
 - Eyebrow-to-content distance: eyebrow->headline = mt-6 (or mb-6); eyebrow->content-block = mt-12 sm:mt-14.
 - Alternating background tones (natural section dividers): TWO warm tones only, base oatmeal #EDE6D9 and a subtle deeper warm step (token oatmeal.deep = #E5DAC6 in tailwind.config.js; single source of truth, tweak that one value). Pattern, no two adjacent alike (re-cascaded after the Thesis beat was inserted as a full section): Hero (untouched gradient) / Who I Am DEEPER / Selected Work base / Thesis DEEPER / How I Work base / Kind Words DEEPER / Writing base / Contact (untouched dark petrol). Hero and Contact sit OUTSIDE the alternation. Who I Am has no bg of its own (centered section over body oatmeal), so its deeper band is a full-bleed wrapper div added inside WhoIAm.tsx (background fill only; section layout + portrait grounding unchanged).
 
+## ASSET CLEANUP — retired hero frame sets REMOVED (2026-07-20, Session 1b)
+Four retired experiment frame sets were DELETED from `public/assets/`. Media only; no code,
+component, route, or config change in that round.
+- DELETED (325 files, ~22.8M): `hero-frames-1080/` (168, the pre-trim R3-R10 set),
+  `hero-frames-720/` (97, the retired Seedance render), `hero-frames-real/` (30, the synthetic
+  drift/rotation look-test), `hero-frames/` (30, the numbered placeholder cards).
+- THE LIVE SET IS `public/assets/hero-frames-1080-flow/` (198 frames, 8.4M) — UNTOUCHED. Both
+  scrub paths resolve to it: `PinnedHero.tsx` passes `scrubSourceOverride="1080"` explicitly and
+  `HeroV2Provider` sets the same via context. Verified by live network capture: 198 requests to
+  `-flow/`, ZERO to any other frame folder.
+- RETAINED AS REBUILD INPUTS (do NOT delete casually): `hero-frames-1080-close/` (138 frames,
+  6.1M) is the INPUT `scripts/build-flow-frames.cjs` reads to regenerate the live flow set —
+  deleting it means the hero can never be re-interpolated without re-extracting from the mp4s.
+  `assets-src/` (15M: hero-720p.mp4, hero-1080p.mp4, hero-endframe-reference.png) is the root of
+  the whole pipeline and sits OUTSIDE `public/`, so it does NOT ship — it costs repo weight only,
+  zero upload weight.
+- SIZES: `public/assets` 91M -> 69M; `dist` 92M -> 69M (-23M off the Hostinger upload).
+- ⚠️ KNOWN DEAD CONSTANTS (deliberately left, scope was media-only — clean up in a future code
+  round): `HeroScrub.tsx` still exports `SCRUB_FRAMES_720` / `SCRUB_FRAMES_REAL` /
+  `SCRUB_FRAMES_PLACEHOLDER`, which now build URLs into DELETED folders, and `HeroStage.tsx`
+  still has `const SCRUB_SOURCE = "720"`. These are HARMLESS: they are plain string arrays that
+  are never fetched (the only consumer is `SCRUB_FRAME_SETS[...]`, reachable solely when
+  `USE_SCRUB` is true, and it is hardcoded `false`; every real path overrides to "1080").
+  Build is clean and there are no 404s. BUT do not "restore" the 720 default thinking it is
+  live — flipping `USE_SCRUB` to true with `SCRUB_SOURCE = "720"` would now 404 every frame.
+- VERIFIED after deletion: `tsc -b && vite build` clean; hero scrubs monotonically
+  (scrollY 0->frame 0, 1200->51, 3000->127, 5000->197) with every frame drawn and frames 195 vs
+  197 rendering distinct pixel data; zero 404s; zero requests to the deleted folders;
+  `/assets/blueprint.pdf` still serves (200, application/pdf, 1,716,479 bytes); 375px mobile
+  still V1 static (`character-hero.png`, no canvas, 0 frame requests).
+- NOTE on the decode gate (useful for future verification): `HeroScrub` flips `ready` ONLY after
+  ALL frames decode — any single failure returns early and leaves the static fallback up. So a
+  painting canvas is itself proof that every frame in the set loaded. Also: Chrome's resource-
+  timing buffer caps at 250 entries, so a 198-frame set can under-report in
+  `performance.getEntriesByType('resource')` — raise it with `setResourceTimingBufferSize` before
+  the load, or the last frames will look "missing" when they are not.
+
 ## TASK A — Blueprint email gate (2026-07-20) — CLOSES the long-pending "Blueprint email-gate" item
 The Card 02 PDF download is no longer a direct link: it is gated behind a name + email capture
 that POSTs to Web3Forms (no backend). Additive UI only; nothing else on the page changed.
