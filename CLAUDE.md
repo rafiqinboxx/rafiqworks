@@ -1080,6 +1080,15 @@ that POSTs to Web3Forms (no backend). Additive UI only; nothing else on the page
   oatmeal-deep card -> submit -> success copy "Thanks. Your download is starting." + the PDF
   download fires programmatically, with a manual "click here" fallback link. Error state keeps
   the form usable and retryable (never a dead end).
+- FINAL GATE COPY (revised 2026-07-20, copy-only pass — logic/flow/validation/POST/download all
+  untouched). Heading: "Almost there." Subtext: "Fill in your details and the download starts."
+  Name placeholder: "Your name". Email placeholder: "you@email.com". Button: "Get the blueprint →".
+  WHY these words: the previous heading "Where should I send it?" implied the PDF gets EMAILED,
+  but the flow is an immediate download — misleading, so it was cut. The previous email
+  placeholder "you@company.com" implied a corporate address and quietly excluded students,
+  independents, and individuals; "you@email.com" welcomes any address. If this copy is ever
+  revisited, keep both properties: do NOT imply the file is sent by email, and do NOT imply a
+  work/company address is required.
 - VALIDATION: submit is disabled until name is non-empty AND email matches
   `/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/`. The inline hint ("That email doesn't look complete yet.")
   only appears after the field is touched AND non-empty, so it never nags an untouched form.

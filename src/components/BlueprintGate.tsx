@@ -160,10 +160,10 @@ export default function BlueprintGate() {
         className="rounded-2xl border border-ink/10 bg-oatmeal-deep p-6 sm:p-7"
       >
         <p className="font-display text-xl font-bold leading-tight text-ink sm:text-2xl">
-          Where should I send it?
+          Almost there.
         </p>
         <p className="mt-2 text-base leading-relaxed text-ink/70">
-          Two fields, then the download starts.
+          Fill in your details and the download starts.
         </p>
 
         {/* Honeypot: present, empty, and unreachable for humans. Web3Forms
@@ -210,7 +210,7 @@ export default function BlueprintGate() {
               onChange={(e) => setEmail(e.target.value)}
               onBlur={() => setEmailTouched(true)}
               disabled={sending}
-              placeholder="you@company.com"
+              placeholder="you@email.com"
               aria-invalid={showEmailHint || undefined}
               aria-describedby={showEmailHint ? "bp-email-hint" : undefined}
               className={`mt-2 ${inputClass} ${showEmailHint ? "border-brown" : ""}`}
