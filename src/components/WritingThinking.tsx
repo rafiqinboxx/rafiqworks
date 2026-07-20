@@ -38,7 +38,7 @@ const POINTERS: Pointer[] = [
   },
   {
     name: "What If",
-    descriptor: "What if famous brands made bolder moves?",
+    descriptor: "What if brands made bolder moves?",
     href: "https://www.linkedin.com/newsletters/what-if%3F-7194604684785901568/",
   },
 ];
