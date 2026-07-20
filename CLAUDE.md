@@ -1067,6 +1067,53 @@ Every main-site prompt opens with a scope lock protecting the frozen intro.
 - Eyebrow-to-content distance: eyebrow->headline = mt-6 (or mb-6); eyebrow->content-block = mt-12 sm:mt-14.
 - Alternating background tones (natural section dividers): TWO warm tones only, base oatmeal #EDE6D9 and a subtle deeper warm step (token oatmeal.deep = #E5DAC6 in tailwind.config.js; single source of truth, tweak that one value). Pattern, no two adjacent alike (re-cascaded after the Thesis beat was inserted as a full section): Hero (untouched gradient) / Who I Am DEEPER / Selected Work base / Thesis DEEPER / How I Work base / Kind Words DEEPER / Writing base / Contact (untouched dark petrol). Hero and Contact sit OUTSIDE the alternation. Who I Am has no bg of its own (centered section over body oatmeal), so its deeper band is a full-bleed wrapper div added inside WhoIAm.tsx (background fill only; section layout + portrait grounding unchanged).
 
+## LEGACY OVERLAY ROUTES REDIRECTED (2026-07-20, Session 1e) — overlay system fully retired
+The three legacy in-page overlay routes are gone; every `/work/*` URL now serves a real
+standalone case-study page. NO assets were deleted this round (see the pending audit below).
+- `/work/diagnostic` -> `/work/ai-diagnostic` and `/work/campaigns` -> `/work/ipac`, via
+  `LEGACY_ROUTE_REDIRECTS` (App.tsx ~L41) + `<Navigate to={...} replace />` just below the
+  `/about` redirect. `replace` (not push) so Back does not bounce between old and new URLs —
+  VERIFIED: Back from a redirected page lands on the previous REAL page, never the legacy URL.
+- `/work/blueprint`'s legacy overlay was REMOVED, not redirected: that path was already
+  intercepted by the `CASE_STUDY_PATHS` early return, so the overlay case was unreachable dead
+  code. The path keeps serving `BlueprintCaseStudy` exactly as before — no redirect needed.
+- CONSEQUENTLY the whole overlay mechanism is retired: `overlayFor()`, the `overlay` variable,
+  the `{overlay}` render slot, and the `Diagnostic`/`Blueprint`/`Campaigns` imports are all
+  deleted from App.tsx. `useScrollLock` is now called with a literal `false` (nothing ever
+  overlays the page, so the body is never locked; the call stays so the hook's teardown runs).
+  Bundle dropped 371.70 kB -> 364.53 kB.
+- ⚠️ NOW-UNUSED COMPONENT FILES (left on disk deliberately, NOT deleted — needs a decision):
+  `src/overlays/Diagnostic.tsx`, `Blueprint.tsx`, `Campaigns.tsx` and their shared
+  `OverlayShell.tsx` + `bits.tsx`. Nothing imports them any more. They are dead weight in the
+  repo but cost nothing in the bundle (tree-shaken — hence the size drop). Delete in a future
+  round if wanted.
+- VERIFIED: `/work/diagnostic` -> `/work/ai-diagnostic` (Card 01 renders, URL corrected);
+  `/work/campaigns` -> `/work/ipac` (Card 03 renders); `/work/blueprint` serves the real Card 02
+  with the gate intact (PDF 200); `/work/clarity` + `/work/ai-diagnostic` + `/work/ipac` all 200;
+  main site all 7 sections incl. Contact + mailto; hero scrub works (scrollY 3000 -> frame 127,
+  drawn); 375px mobile V1 static (no canvas, 0 frame requests); favicon intact; 0 404s anywhere;
+  `tsc -b && vite build` clean; console clean on a fresh dev server.
+
+## ROOT-ASSET AUDIT — PENDING USER APPROVAL (2026-07-20, Session 1e) — NOTHING DELETED
+The ~30M of tracked media at the repo root was audited by CONTENT HASH. KEY FINDING: they are
+mostly NOT true duplicates. Same pixel dimensions as their `public/assets/` counterparts, but
+the root files have NO ALPHA CHANNEL while the public ones DO — i.e. the root copies are the
+ORIGINAL FLAT (un-keyed) sources and the public copies are the background-removed RGBA cutouts.
+So "root = duplicate" is WRONG for most of them; deleting them discards the only pre-keying
+originals. Byte-identical (safe) vs differing (originals) is itemised in the session report.
+- Byte-identical true duplicates: `world-spark/surge/build.png`, `frag-build-notebook.png`,
+  `frag-surge-whatsapp.png`, `Blueprint.pdf`, plus `frag-build-dashboard.png` +
+  `frag-build-flowchart.png` (identical to the `-v2` files in public).
+- Differing (flat originals, no alpha): `Character.png`, `character-hero.png`, all five
+  `bot-*.png`, `frag-spark-handshake/poster.png`, `frag-surge-feed.png`, `frag-surge-views.png`,
+  `frag-spark-books 1.14.58 AM.png`.
+- ZERO root files are referenced by any code or script — every script reads from
+  `public/assets/` (verified incl. `gen-hero-frames-real.cjs`, which reads
+  `public/assets/character-hero.png`).
+- PROTECTED regardless of hash: root `Character.png` (favicon SOURCE) and root `Blueprint.pdf`
+  (matches the live gated PDF). Never in a delete list.
+- STATUS: awaiting approval. Do not record deletions here until they actually happen.
+
 ## LEFTOVER SOURCE FILES REMOVED + /about REDIRECTS (2026-07-20, Session 1d)
 1. THE "GIT SAID DELETED BUT I STILL SEE THEM" MYSTERY — SOLVED, and it was NOT a git bug.
    `git status` was clean and accurate the whole time. The files still visible in Finder were

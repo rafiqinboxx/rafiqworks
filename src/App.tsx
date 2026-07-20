@@ -17,9 +17,6 @@ import Contact from "./components/Contact";
 // V2 HERO: the pinned scroll-scrub hero (desktop) + the provider that makes
 // the journey's arrival compose the v2 start state (see PinnedHero.tsx).
 import PinnedHero, { HeroV2Provider } from "./components/PinnedHero";
-import Diagnostic from "./overlays/Diagnostic";
-import Blueprint from "./overlays/Blueprint";
-import Campaigns from "./overlays/Campaigns";
 
 // Once-per-session intro memory. sessionStorage is per-tab and clears when the
 // tab/window closes, so a refresh / back-nav / re-open in the SAME session skips
@@ -41,19 +38,17 @@ function rememberIntroSeen() {
   }
 }
 
-/** Maps an overlay route to its component (null = no overlay, show main only). */
-function overlayFor(pathname: string) {
-  switch (pathname) {
-    case "/work/diagnostic":
-      return <Diagnostic key="diagnostic" />;
-    case "/work/blueprint":
-      return <Blueprint key="blueprint" />;
-    case "/work/campaigns":
-      return <Campaigns key="campaigns" />;
-    default:
-      return null;
-  }
-}
+/** Legacy overlay routes -> the real case-study pages that superseded them.
+    The old in-page overlays (Diagnostic / Campaigns) duplicated the standalone
+    case studies, and /work/blueprint's overlay was already unreachable (the
+    CASE_STUDY_PATHS early return below caught that path first), so its case was
+    pure dead code and is simply gone: /work/blueprint keeps serving the real
+    BlueprintCaseStudy exactly as before. Old links stay alive and land on the
+    real page with the URL corrected. */
+const LEGACY_ROUTE_REDIRECTS: Record<string, string> = {
+  "/work/diagnostic": "/work/ai-diagnostic",
+  "/work/campaigns": "/work/ipac",
+};
 
 function MainScroll({ heroSettled }: { heroSettled: boolean }) {
   return (
@@ -86,13 +81,10 @@ function MainScroll({ heroSettled }: { heroSettled: boolean }) {
 
 export default function App() {
   const location = useLocation();
-  const overlay = overlayFor(location.pathname);
-  // Standalone case-study pages (see the early return below) render alone and
-  // never show an overlay, so they must never be scroll-locked. Guard against a
-  // stale overlayFor() match on a shared path (e.g. /work/blueprint) locking the
-  // body out from under a long, scrollable case-study page.
-  const isCaseStudyPath = CASE_STUDY_PATHS.includes(location.pathname);
-  useScrollLock(overlay !== null && !isCaseStudyPath);
+  // No route renders an in-page overlay any more (the legacy overlays were
+  // superseded by the standalone case-study pages), so nothing ever scroll-locks
+  // the body. Kept as an explicit false so the lock's teardown still runs.
+  useScrollLock(false);
 
   // The journey plays in front of the main site on every visit (no skip-memory
   // yet). It only mounts at "/", so deep links to overlays bypass it. On
@@ -157,6 +149,11 @@ export default function App() {
   // bounce the reader between /about and /.
   if (location.pathname === "/about") return <Navigate to="/" replace />;
 
+  // Legacy overlay routes -> their real case-study pages (see the map above).
+  // `replace` so Back does not bounce between the old and new URL.
+  const legacyTarget = LEGACY_ROUTE_REDIRECTS[location.pathname];
+  if (legacyTarget) return <Navigate to={legacyTarget} replace />;
+
   // Selected Work tiles route to their OWN shareable case-study pages. These are
   // standalone pages, not overlays: render the page alone, with no journey and no
   // main scroll behind it. Card 01 has its real page built; the rest are stubs.
@@ -174,12 +171,7 @@ export default function App() {
     // dissolve hands off pixel-matched into the pinned hero. Mobile is immune:
     // HeroStage neutralizes the context below 640px.
     <HeroV2Provider>
-      {/* Main scroll stays mounted across overlay routes so scroll position
-          is preserved (overlay freezes the background, never unmounts it).
-          The overlay renders directly off the route: it animates IN on mount
-          and unmounts instantly on close, so it can never get stuck open. */}
       <MainScroll heroSettled={heroSettled} />
-      {overlay}
       {showJourney && (
         <Journey
           onComplete={() => {
