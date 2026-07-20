@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { Navigate, useLocation } from "react-router-dom";
 import { useScrollLock } from "./lib/useScrollLock";
 import Journey from "./journey/Journey";
 import WhoIAm from "./components/WhoIAm";
@@ -149,6 +149,13 @@ export default function App() {
       window.removeEventListener("touchstart", stop);
     };
   }, [skipIntro, location.pathname, location.hash]);
+
+  // The /about overlay was REMOVED (it duplicated the in-scroll Who-I-Am section).
+  // Without this, /about fell through to the main render and served the homepage
+  // under a stale URL. Redirect instead, so an old link lands on "/" with the
+  // address bar corrected. `replace` keeps it out of history, so Back does not
+  // bounce the reader between /about and /.
+  if (location.pathname === "/about") return <Navigate to="/" replace />;
 
   // Selected Work tiles route to their OWN shareable case-study pages. These are
   // standalone pages, not overlays: render the page alone, with no journey and no

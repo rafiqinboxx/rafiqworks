@@ -1067,6 +1067,58 @@ Every main-site prompt opens with a scope lock protecting the frozen intro.
 - Eyebrow-to-content distance: eyebrow->headline = mt-6 (or mb-6); eyebrow->content-block = mt-12 sm:mt-14.
 - Alternating background tones (natural section dividers): TWO warm tones only, base oatmeal #EDE6D9 and a subtle deeper warm step (token oatmeal.deep = #E5DAC6 in tailwind.config.js; single source of truth, tweak that one value). Pattern, no two adjacent alike (re-cascaded after the Thesis beat was inserted as a full section): Hero (untouched gradient) / Who I Am DEEPER / Selected Work base / Thesis DEEPER / How I Work base / Kind Words DEEPER / Writing base / Contact (untouched dark petrol). Hero and Contact sit OUTSIDE the alternation. Who I Am has no bg of its own (centered section over body oatmeal), so its deeper band is a full-bleed wrapper div added inside WhoIAm.tsx (background fill only; section layout + portrait grounding unchanged).
 
+## LEFTOVER SOURCE FILES REMOVED + /about REDIRECTS (2026-07-20, Session 1d)
+1. THE "GIT SAID DELETED BUT I STILL SEE THEM" MYSTERY — SOLVED, and it was NOT a git bug.
+   `git status` was clean and accurate the whole time. The files still visible in Finder were
+   SEPARATE COPIES AT THE REPO ROOT — `character-about.png`, `character-guide.png`, `cv.pdf`,
+   `Photo.png` (note the CAPITAL P) — tracked and committed months ago, sitting at the top level
+   where Finder shows them first. Session 1c deleted the `public/assets/` copies only, because
+   every audit scan targeted `public/assets/` and `src/`. Two files were also never deleted at
+   all (deliberately, marked UNSURE in the audit): `public/assets/character-about.png` and
+   `assets-src/hero-720p.mp4`. So: no staged-but-not-removed state, no path mismatch — just
+   duplicates outside the audited folders. LESSON: the repo ROOT is an unaudited staging area;
+   scan it explicitly, and remember macOS is case-insensitive (`Photo.png` vs `photo.png`).
+2. REMOVED THIS ROUND (6 targets, both copies where two existed): `assets-src/hero-720p.mp4`
+   (10M), root + `public/assets/character-about.png`, root `character-guide.png`, root
+   `Photo.png`, root `cv.pdf`. `character-about-clean.png` / `character-guide.png` /
+   `photo.png` / `cv.pdf` under `public/assets/` were already gone from 1c. Disk and git now
+   agree (`git add -A`, working tree clean). `public/assets` 69M -> 63M; `dist` 69M -> 63M.
+   NOTE: this retires `scripts/matte-about.py` + `scripts/clean-about-alpha.py` — their INPUT
+   (`character-about.png`) and OUTPUT (`character-about-clean.png`) are both gone, and the Who
+   I Am portrait they served was removed long ago. The scripts remain on disk but can no longer
+   run; treat them as historical.
+3. ⚠️ STILL ~30M OF ROOT-LEVEL DUPLICATES (reported, NOT touched — out of scope): the repo root
+   still holds tracked copies of `character-hero.png`, `Character.png`, `Blueprint.pdf`, all
+   `world-*.png`, all `bot-*.png`, and all `frag-*.png` — staging duplicates of files that also
+   live in `public/assets/`. They do NOT ship (only `public/` is copied into `dist/`), so they
+   cost repo weight only. They are what makes the folder look cluttered in Finder. Cleaning them
+   is a separate decision. DO NOT confuse root `Character.png` with `public/assets/character.png`
+   — the latter is the FAVICON and must never be deleted (see below).
+4. `/about` NOW REDIRECTS to `/` (App.tsx, just above the case-study early return):
+   `if (location.pathname === "/about") return <Navigate to="/" replace />;` with `Navigate`
+   added to the react-router-dom import. Before this it FELL THROUGH and served the homepage
+   under a stale `/about` URL. `replace` (not push) keeps it out of history so Back does not
+   bounce between `/about` and `/`. VERIFIED: visiting `/about` lands on `/`, address bar reads
+   `/`, history.length does not grow, 0 404s.
+5. OTHER DANGLING PATHS — REPORTED, NOT FIXED (needs a decision): `overlayFor` still maps
+   `/work/diagnostic`, `/work/blueprint`, `/work/campaigns` to the legacy overlay components
+   (which still exist, so these are NOT broken like /about was). BUT `/work/blueprint` is
+   intercepted by the `CASE_STUDY_PATHS` early return, so its overlay is UNREACHABLE dead code,
+   while `/work/diagnostic` and `/work/campaigns` still render real legacy overlays that
+   duplicate the case-study pages at `/work/ai-diagnostic` and `/work/ipac`. Decide later
+   whether to redirect those to their case studies or delete the legacy overlays.
+6. NO FOOTER — BY DESIGN. The Contact section ("Let's talk about the hard part." + the mailto)
+   is the closer. The only `<footer>` in the codebase died with `Sections.tsx` in 1c; a footer
+   was explicitly decided against, so do not "restore" one.
+- ⚠️ `character.png` IS THE FAVICON (`index.html:5`) — never delete. Its `ASSETS.character` key
+  has 0 consumers, so any "0 consumers = orphan" scan will falsely flag it.
+- VERIFIED this round: 6 files gone from disk with git agreeing (no staged/unstaged mismatch);
+  favicon + `character-hero.png` + `hero-frames-1080-flow/` (198 frames) all intact; `/about`
+  redirects; hero scrub works (scrollY 3000 -> frame 127, drawn); journey/worlds mount with all
+  5 bots + 3 world images; all 7 main sections render incl. Contact + mailto; blueprint gate
+  intact (PDF 200 / 1,716,479 bytes); 375px mobile V1 static (no canvas, 0 frame requests);
+  `tsc -b && vite build` clean; console clean on a FRESH dev server.
+
 ## /about OVERLAY REMOVED (2026-07-20, Session 1c) — route + component + assets
 The standalone `/about` overlay page was REMOVED entirely: it duplicated the in-scroll Who-I-Am
 section and sat outside the scroll experience, breaking the brand flow. The in-scroll Who I Am
