@@ -7,6 +7,18 @@
     color-scheme: light;
   }
 
+  /* Framer-motion's useScroll({target}) measures a target by walking
+     offsetParent up to the SCROLL CONTAINER, and warns in dev when that
+     container is position:static ("Please ensure that the container has a
+     non-static position..."). That container defaults to
+     `document.documentElement` (see framer-motion scroll/track.mjs), i.e. HTML
+     — not body, and NOT the individual useScroll targets. Marking a target
+     relative does not silence it and actively broke the Who-I-Am reveal when
+     tried, so the lever is here. */
+  html {
+    position: relative;
+  }
+
   body {
     @apply bg-oatmeal text-ink font-sans antialiased;
     -webkit-font-smoothing: antialiased;

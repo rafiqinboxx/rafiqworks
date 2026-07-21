@@ -156,7 +156,7 @@ export default function BlueprintCaseStudy() {
         <p>That principle applies beyond healthcare.</p>
       </Beat>
       <Figure
-        src={`${IMG}/blueprint-orchestration.png`}
+        src={`${IMG}/blueprint-orchestration.webp`}
         caption="The orchestration model: route, execute, verify, use."
       />
 
@@ -190,7 +190,7 @@ export default function BlueprintCaseStudy() {
         <p>Data is the asset. AI only renders what the system gives it.</p>
       </Beat>
       <Figure
-        src={`${IMG}/blueprint-readiness.png`}
+        src={`${IMG}/blueprint-readiness.webp`}
         caption="The readiness assessment, run before any tool decision."
         narrow
       />
@@ -219,7 +219,7 @@ export default function BlueprintCaseStudy() {
         </p>
       </Beat>
       <Figure
-        src={`${IMG}/blueprint-approval-matrix.png`}
+        src={`${IMG}/blueprint-approval-matrix.webp`}
         caption="Use cases mapped to risk, with review escalating by consequence."
       />
 
@@ -251,7 +251,7 @@ export default function BlueprintCaseStudy() {
         </p>
       </Beat>
       <Figure
-        src={`${IMG}/blueprint-deployment.png`}
+        src={`${IMG}/blueprint-deployment.webp`}
         caption="Three deployment models, compared on what actually decides the choice."
       />
 

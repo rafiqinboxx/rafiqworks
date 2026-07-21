@@ -13,15 +13,15 @@ const V = "?v=2";
 
 export const ASSETS = {
   character: "/assets/character.png" + V,
-  hero: "/assets/character-hero.png" + V,
+  hero: "/assets/character-hero.webp" + V,
   thinking: "/assets/character-thinking.png" + V,
-  worldSpark: "/assets/world-spark.png",
-  worldSurge: "/assets/world-surge.png",
-  worldBuild: "/assets/world-build.png",
-  work01: "/assets/work-01-diagnostic.png",
-  work02: "/assets/work-02-blueprint.png",
-  work03: "/assets/work-03-ipac.png",
-  work04: "/assets/work-04-clarity-circuit.png",
+  worldSpark: "/assets/world-spark.webp",
+  worldSurge: "/assets/world-surge.webp",
+  worldBuild: "/assets/world-build.webp",
+  work01: "/assets/work-01-diagnostic.webp",
+  work02: "/assets/work-02-blueprint.webp",
+  work03: "/assets/work-03-ipac.webp",
+  work04: "/assets/work-04-clarity-circuit.webp",
   photo: "/assets/photo.png",
   botFarewell: "/assets/bot-farewell.png",
 } as const;

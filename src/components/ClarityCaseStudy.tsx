@@ -133,7 +133,7 @@ export default function ClarityCaseStudy() {
           content system, and how it got discovered.
         </p>
       </Reveal>
-      <Figure src={`${IMG}/clarity-live-site.png`} caption="Clarity Circuit, live." />
+      <Figure src={`${IMG}/clarity-live-site.webp`} caption="Clarity Circuit, live." />
 
       {/* Why it started */}
       <Beat eyebrow="Why it started">
@@ -188,7 +188,7 @@ export default function ClarityCaseStudy() {
           shipped it anyway.
         </p>
       </Beat>
-      <Figure src={`${IMG}/clarity-editors-picks.png`} caption="Editor's picks on the home page." />
+      <Figure src={`${IMG}/clarity-editors-picks.webp`} caption="Editor's picks on the home page." />
       <Prose>
         <p>
           Under the surface sat the harder half, the part that decides whether anyone ever finds the
@@ -199,7 +199,7 @@ export default function ClarityCaseStudy() {
           sitemap so it could find them at all. I learned each piece in the act of shipping it.
         </p>
       </Prose>
-      <Figure src={`${IMG}/clarity-plugins.png`} caption="The plugin stack, a specific tool for each job." />
+      <Figure src={`${IMG}/clarity-plugins.webp`} caption="The plugin stack, a specific tool for each job." />
 
       {/* The system that made it rank */}
       <Beat eyebrow="The system that made it rank">
@@ -247,7 +247,7 @@ export default function ClarityCaseStudy() {
         </p>
       </Beat>
       <Figure
-        src={`${IMG}/clarity-linkedin.png`}
+        src={`${IMG}/clarity-linkedin.webp`}
         caption="The LinkedIn page built to send readers back."
         tall
         capClass="max-h-[22rem]"
@@ -263,8 +263,8 @@ export default function ClarityCaseStudy() {
           system could reach past the easier niches.
         </p>
       </Beat>
-      <Figure src={`${IMG}/clarity-rank-princess.png`} caption="The piece on the Tamil queen, ranking." tall />
-      <Figure src={`${IMG}/clarity-rank-fluid.png`} caption="The piece on fluid intelligence, ranking." tall />
+      <Figure src={`${IMG}/clarity-rank-princess.webp`} caption="The piece on the Tamil queen, ranking." tall />
+      <Figure src={`${IMG}/clarity-rank-fluid.webp`} caption="The piece on fluid intelligence, ranking." tall />
       <Prose>
         <p>
           At its peak it drew over five thousand readers a month for a sustained stretch, most of them
@@ -277,7 +277,7 @@ export default function ClarityCaseStudy() {
           than it was, but it was built to outlast my daily attention, and it has.
         </p>
       </Prose>
-      <Figure src={`${IMG}/clarity-footer.png`} caption="The foot of the site." />
+      <Figure src={`${IMG}/clarity-footer.webp`} caption="The foot of the site." />
 
       {/* Close — no heading */}
       <Prose>

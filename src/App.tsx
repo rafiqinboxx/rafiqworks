@@ -165,6 +165,14 @@ export default function App() {
     return <CaseStudyStub />;
   }
 
+  // CATCH-ALL. Anything not matched above is not a real page. Without this it
+  // fell through and served the FULL HOMEPAGE under the junk URL at HTTP 200 —
+  // so /work/nonexistent (or any typo) rendered the whole site at a stale
+  // address, which is duplicate content for crawlers and confusing to a reader.
+  // Redirect home and correct the address bar. `replace` (not push) so Back
+  // does not bounce the reader onto the junk URL again.
+  if (location.pathname !== "/") return <Navigate to="/" replace />;
+
   return (
     // HeroV2Provider wraps the whole main route so the journey's HeroArrival
     // composes the v2 hero start state (typing frame, no text) — the World-3

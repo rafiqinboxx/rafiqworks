@@ -17,7 +17,7 @@ import HeroScrub, { SCRUB_FRAMES_1080 } from "./HeroScrub";
    GPU transforms only (translate/scale/opacity). Honors reduced motion.
    ========================================================================== */
 
-const HERO_SRC = "/assets/character-hero.png?v=2";
+const HERO_SRC = "/assets/character-hero.webp?v=2";
 const EASE = cubicBezier(0.22, 1, 0.36, 1);
 
 /** SCROLL-SCRUB HERO EXPERIMENT — flip to `true` to preview the frame-sequence

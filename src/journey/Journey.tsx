@@ -15,11 +15,11 @@ type Phase = "cold" | "q1" | "gag" | "q2" | "handoff" | "done";
 type GagStage = "jolt" | "hold" | null;
 
 const BOT = {
-  greeting: "/assets/bot-greeting.png",
-  asking: "/assets/bot-asking.png",
-  asking2: "/assets/bot-asking-2.png",
-  knowing: "/assets/bot-knowing.png",
-  guide: "/assets/bot-guide.png",
+  greeting: "/assets/bot-greeting.webp",
+  asking: "/assets/bot-asking.webp",
+  asking2: "/assets/bot-asking-2.webp",
+  knowing: "/assets/bot-knowing.webp",
+  guide: "/assets/bot-guide.webp",
 } as const;
 
 /** One distinct pose per beat; consecutive beats never repeat a pose.
@@ -139,19 +139,19 @@ const LEVITATE = {
     Each tunnel teases the world AHEAD with that world's own fragments. */
 // -> Spark tunnel: warm and inviting (mild tilts).
 const DEBRIS_A = [
-  { src: "/assets/frag-spark-books.png", start: 0.06, angle: 205, tilt: -8, drift: -5, mobile: true },
-  { src: "/assets/frag-spark-poster.png", start: 0.33, angle: 22, tilt: 7, drift: 5, mobile: true },
-  { src: "/assets/frag-spark-handshake.png", start: 0.6, angle: 152, tilt: -6, drift: -6, mobile: true },
+  { src: "/assets/frag-spark-books.webp", start: 0.06, angle: 205, tilt: -8, drift: -5, mobile: true },
+  { src: "/assets/frag-spark-poster.webp", start: 0.33, angle: 22, tilt: 7, drift: 5, mobile: true },
+  { src: "/assets/frag-spark-handshake.webp", start: 0.6, angle: 152, tilt: -6, drift: -6, mobile: true },
 ];
 // -> Surge tunnel: kinetic (big tilts). -v2 names are cache-busted art. The
 // whatsapp pass is the readable one: larger and routed near center (exits down
 // through the middle, not off an edge), so "Broadcast Group" is legible. Its
 // smaller scaleTo automatically gives it a shorter span at the SAME loom rate.
 const DEBRIS_B = [
-  { src: "/assets/frag-surge-feed.png", start: 0.06, angle: 200, tilt: -16, drift: -9, mobile: true },
-  { src: "/assets/frag-surge-views-v2.png", start: 0.33, angle: 25, tilt: 12, drift: 9, mobile: true },
+  { src: "/assets/frag-surge-feed.webp", start: 0.06, angle: 200, tilt: -16, drift: -9, mobile: true },
+  { src: "/assets/frag-surge-views-v2.webp", start: 0.33, angle: 25, tilt: 12, drift: 9, mobile: true },
   {
-    src: "/assets/frag-surge-whatsapp.png",
+    src: "/assets/frag-surge-whatsapp.webp",
     start: 0.6,
     angle: 96, // mostly downward: stays horizontally centered while passing
     tilt: 6,
@@ -168,7 +168,7 @@ const DEBRIS_B = [
 // off a far edge. Same loom rate as every other tunnel via PACE.
 const DEBRIS_C = [
   {
-    src: "/assets/frag-build-notebook.png",
+    src: "/assets/frag-build-notebook.webp",
     start: 0.06,
     angle: 258, // exits upward, just left of center
     tilt: -5,
@@ -180,7 +180,7 @@ const DEBRIS_C = [
     scaleTo: 1.9,
   },
   {
-    src: "/assets/frag-build-dashboard-v2.png",
+    src: "/assets/frag-build-dashboard-v2.webp",
     start: 0.33,
     angle: 99, // exits downward, just left of center
     tilt: 4,
@@ -192,7 +192,7 @@ const DEBRIS_C = [
     scaleTo: 1.9,
   },
   {
-    src: "/assets/frag-build-flowchart-v2.png",
+    src: "/assets/frag-build-flowchart-v2.webp",
     start: 0.6,
     angle: 80, // exits downward, just right of center
     tilt: -3,
@@ -732,7 +732,12 @@ export default function Journey({
           onSkip?.();
           finish();
         }}
-        className="group absolute right-5 top-5 z-[70] rounded-full border border-oatmeal/30 bg-ink px-4 py-2 text-xs font-medium uppercase tracking-[0.16em] text-oatmeal transition-colors duration-300 hover:bg-brown sm:right-8 sm:top-8"
+        // min-h-[44px] + inline-flex centering meets the 44px touch-target
+        // floor (it measured 136x34, under-tall for a thumb — and this is the
+        // intro's ONLY escape hatch, so it has to be easy to hit). The fill IS
+        // the hit area on a solid pill, so the pill itself grows; type size,
+        // color, radius, border and position are unchanged.
+        className="group absolute right-5 top-5 z-[70] inline-flex min-h-[44px] items-center rounded-full border border-oatmeal/30 bg-ink px-5 py-2.5 text-xs font-medium uppercase tracking-[0.16em] text-oatmeal transition-colors duration-300 hover:bg-brown sm:right-8 sm:top-8"
       >
         Skip intro
         <span className="ml-2 inline-block transition-transform duration-300 group-hover:translate-x-0.5">

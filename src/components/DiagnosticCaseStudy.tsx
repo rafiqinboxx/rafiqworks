@@ -124,7 +124,7 @@ export default function DiagnosticCaseStudy() {
           the safe answer.
         </p>
       </Beat>
-      <Figure src={`${IMG}/questionnaire-intro.png`} caption="The survey opened by setting the terms." narrow />
+      <Figure src={`${IMG}/questionnaire-intro.webp`} caption="The survey opened by setting the terms." narrow />
 
       {/* What I found */}
       <Beat eyebrow="What I found">
@@ -147,7 +147,7 @@ export default function DiagnosticCaseStudy() {
           entered the conversation, AI was already part of how the company ran.
         </p>
       </Beat>
-      <Figure src={`${IMG}/org-snapshot.png`} caption="The organisation-level picture." />
+      <Figure src={`${IMG}/org-snapshot.webp`} caption="The organisation-level picture." />
 
       {/* The number that misled */}
       <Beat eyebrow="The number that misled">
@@ -205,7 +205,7 @@ export default function DiagnosticCaseStudy() {
           workflows and training couldn't be generic.
         </p>
       </Beat>
-      <Figure src={`${IMG}/team-snapshot.png`} caption="One team, up close." />
+      <Figure src={`${IMG}/team-snapshot.webp`} caption="One team, up close." />
 
       {/* What high usage was quietly costing */}
       <Beat eyebrow="What high usage was quietly costing">
@@ -249,7 +249,7 @@ export default function DiagnosticCaseStudy() {
           what needed review, which tools were approved, and where the rollout should begin.
         </p>
       </Beat>
-      <Figure src={`${IMG}/roadmap.png`} caption="The diagnostic was step one." />
+      <Figure src={`${IMG}/roadmap.webp`} caption="The diagnostic was step one." />
 
       {/* Close — no eyebrow */}
       <Reveal className="mx-auto mt-7 w-full max-w-3xl px-6 sm:mt-8 sm:px-10">

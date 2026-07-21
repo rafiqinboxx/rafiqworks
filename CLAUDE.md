@@ -1374,6 +1374,51 @@ length, overflow). FINDINGS ARE RECORDED IN THE SESSION REPORT, awaiting decisio
   (the Who-I-Am oatmeal-deep wrapper appeared to stop mid-page in a screenshot but measures a full
   1280px with the correct background). TRUST DOM MEASUREMENTS OVER SCREENSHOTS here.
 
+## SIX PRE-DEPLOY FIXES (2026-07-21) — perf + a11y + routing
+1. INTRO/SECTION PNGs -> WebP q82. 37 referenced PNGs converted with ffmpeg-static
+   (`-c:v libwebp -quality 82 -compression_level 6`) and the originals deleted from
+   `public/assets/`; every reference updated (Journey.tsx, copy.ts, site.ts, HeroStage.tsx,
+   the four case-study components, index.html). FILES: 39.3MB -> 2.5MB (-93.5%). MEASURED FIRST
+   LOAD: total media 36.44MB -> 9.4MB; NON-FRAME media 28.25MB -> 1.22MB (-95.7%). The frame set
+   is untouched at 8.18MB/196 requests and is now ~87% of remaining media weight (expected, it is
+   load-bearing). NOT converted, deliberately: `character.png` (the favicon, path must not change)
+   and the four dead assets (`bot-farewell`, `bot-farewell-original`, `bot-surprised`,
+   `character-thinking` — 5.2MB still shipping, pending the delete decision).
+   QUALITY GATE (do this before trusting any future conversion): a naive RGB PSNR on an
+   alpha image reads ~20.9dB and looks catastrophic — that is an ARTIFACT of undefined RGB in
+   fully-transparent pixels, NOT visible loss. Composite both over the page bg FIRST, then
+   compare: the real visible PSNR at q82 is 44.9dB (q90 = 46.6dB for 31% more bytes), i.e.
+   visually lossless. Alpha + dimensions verified preserved (rgba -> yuva420p, same WxH).
+2. `hero-frames-1080-close/` (138 frames, 6.1M) MOVED `public/assets/` -> `assets-src/`. It is
+   only the rebuild INPUT for `scripts/build-flow-frames.cjs` (its `SRC` const updated) and the
+   browser never requested it, but living under `public/` meant Vite copied it into `dist/`.
+   Now unshipped. dist: 63M -> 20M.
+3. UNKNOWN-URL CATCH-ALL. `App.tsx` gained `if (location.pathname !== "/") return <Navigate to="/"
+   replace />;` as the LAST check (after /about, the legacy map, and CASE_STUDY_PATHS). Before, any
+   unmatched URL fell through and served the FULL HOMEPAGE at HTTP 200 under the junk path
+   (duplicate content for crawlers). VERIFIED all 8 route cases: 4 case studies render, 2 legacy
+   redirects land correctly, /about -> /, /junk/path -> /.
+4. FRAMER "non-static position" WARNING — fixed on `html`, in `index.css`. ⚠️ IMPORTANT LESSON:
+   the obvious fix (mark the useScroll TARGET `relative`, i.e. WhoIAm's section) is WRONG. It does
+   not silence the warning AND it BROKE the Who-I-Am reveal — the statement stayed at opacity 0 at
+   every scroll position (caught by measuring the reveal across 6 scroll offsets before/after;
+   with `static` it ramps 0 -> 0.92 -> 1). Reading the framer source settled it: the warning tests
+   the SCROLL CONTAINER, which defaults to `document.documentElement` (scroll/track.mjs), not body
+   and not the target. `html { position: relative }` clears it. Body was tried first and did NOT
+   work. NOTE: the corrected measurement shifts WHEN the reveal fires slightly (that is the point
+   of the fix); it still ramps 0 -> 1 within the section's entry.
+5. TESTIMONIAL ATTRIBUTION CONTRAST. `text-brown/80` -> `text-ink/75` in KindWords.tsx:
+   2.45:1 -> 4.77:1 (AA pass) on the card fill. It still reads secondary via SIZE (14px vs the
+   28px quote), WEIGHT (400) and FAMILY (sans vs display) instead of by being washed out.
+6. SKIP BUTTON TAP TARGET. Journey.tsx: added `inline-flex min-h-[44px] items-center`, `px-4 py-2`
+   -> `px-5 py-2.5`. 136x34 -> 144x44. Type size, colour, radius, border and position unchanged.
+VERIFIED both breakpoints: desktop 21/21 images WebP + 0 broken + 0 404s/HTML-fallbacks across 122
+asset URLs; mobile 375px 23/23 WebP, 0 broken, 0 frame requests (V1 static hero intact), no
+horizontal overflow; all 7 case-study images load at full resolution; console has 0 errors and the
+non-static warning is gone (confirmed past a logged reload boundary — this pane's console log is
+CUMULATIVE across reloads, so always mark a boundary before judging). `tsc -b && vite build` clean;
+dist 63M -> 20M; JS 368.13 kB / 118.24 kB gzip.
+
 ## PENDING (polish phase)
 1. Colour scheme: RESOLVED — KEEP original oatmeal #EDE6D9 + sage #7C9A92. Explored alternatives
    in a temporary /palette-compare page (navy-ink on off-white, navy alternating bands, and a

@@ -7,7 +7,7 @@
    re-applied), so the color grade + feather are byte-preserved and the
    interpolated frames sit seamlessly beside the untouched real frames.
 
-   In:  public/assets/hero-frames-1080-close/  (138 real frames 000..137)
+   In:  assets-src/hero-frames-1080-close/  (138 real frames 000..137)
    Out: public/assets/hero-frames-1080-flow/   (sequential, mixed density)
 */
 const { execSync } = require("child_process");
@@ -15,7 +15,10 @@ const fs = require("fs");
 const path = require("path");
 
 const FF = "node_modules/ffmpeg-static/ffmpeg";
-const SRC = "public/assets/hero-frames-1080-close";
+// BUILD INPUT — lives OUTSIDE public/ so its 138 frames (6.1M) never ship to
+// dist/. The browser only ever requests the OUT set below. Moved here from
+// public/assets/ on 2026-07-21; nothing at runtime references this folder.
+const SRC = "assets-src/hero-frames-1080-close";
 const OUT = "public/assets/hero-frames-1080-flow";
 const TMP = "/private/tmp/claude-501/-Users-rafiq-Downloads-3D-Experiment/b0ccfd6d-00e7-4a0b-a9f9-7c119703f4f7/scratchpad/flowbuild";
 const BG = "0xF0E9D8"; // FLAT_BG_1080

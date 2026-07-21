@@ -33,21 +33,21 @@ export const Q2 = {
 // these center that slice on the character's face so it never crops out.
 export const WORLDS = [
   {
-    src: "/assets/world-spark.png",
+    src: "/assets/world-spark.webp",
     alt: "The Spark world",
     line: "First, he connected with people.",
     objectPosition: "78% center",
     objectPositionMobile: "73% center",
   },
   {
-    src: "/assets/world-surge.png",
+    src: "/assets/world-surge.webp",
     alt: "The Surge world",
     line: "Then, he reached millions.",
     objectPosition: "62% center",
     objectPositionMobile: "72% center",
   },
   {
-    src: "/assets/world-build.png",
+    src: "/assets/world-build.webp",
     alt: "The Build world",
     line: "Now, he makes systems work.",
     objectPosition: "62% center",

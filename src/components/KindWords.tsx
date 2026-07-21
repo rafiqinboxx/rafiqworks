@@ -266,10 +266,15 @@ export default function KindWords() {
                     <blockquote className="relative font-display font-medium leading-[1.2] text-balance text-ink text-[clamp(1.35rem,2.2vw,1.8rem)]">
                       {q.words}
                     </blockquote>
-                    {/* Understated attribution: name only, quiet muted Inter.
+                    {/* Understated attribution: name only, quiet muted sans.
                         mt-auto sits it on the card floor so all attributions share
-                        one baseline regardless of quote length. */}
-                    <figcaption className="mt-auto pt-7 font-sans text-sm tracking-[0.02em] text-brown/80">
+                        one baseline regardless of quote length.
+                        COLOR: text-ink/75, NOT the old text-brown/80 — that
+                        measured 2.45:1 on this card fill, well under WCAG AA.
+                        The attribution now reads as secondary through SIZE (14px
+                        vs the 28px quote), WEIGHT (400) and FAMILY (sans vs
+                        display) rather than by being washed out. */}
+                    <figcaption className="mt-auto pt-7 font-sans text-sm tracking-[0.02em] text-ink/75">
                       {q.name}
                     </figcaption>
                   </figure>
