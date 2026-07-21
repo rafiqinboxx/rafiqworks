@@ -1419,6 +1419,32 @@ non-static warning is gone (confirmed past a logged reload boundary — this pan
 CUMULATIVE across reloads, so always mark a boundary before judging). `tsc -b && vite build` clean;
 dist 63M -> 20M; JS 368.13 kB / 118.24 kB gzip.
 
+## 4 DEAD PNGs DELETED (2026-07-21) — closes the last pre-deploy cleanup
+DELETED (5.2M, zero live consumers confirmed by live grep of `src/` + `index.html` + `scripts/`,
+not from memory): `bot-farewell.png` (1.4M), `bot-farewell-original.png` (1.1M),
+`bot-surprised.png` (1.1M), `character-thinking.png` (1.6M). `bot-surprised` had ZERO references
+anywhere; the other three appeared only in dead `ASSETS` keys and in the one-off historical
+`scripts/key-bot-farewell.cjs`.
+- `src/lib/site.ts` cleaned: removed `thinking`, `botFarewell` and the long-dangling `photo`
+  (whose file vanished in the 2026-07-20 cleanup). `LINKS` untouched.
+- ⚠️ KEPT DELIBERATELY, and the reason is written into site.ts so no future scan re-flags them:
+  `ASSETS.character` and `ASSETS.hero` also have 0 consumers, but their FILES ARE LIVE —
+  `character.png` is the favicon (referenced from `index.html`, never from `src/`) and
+  `character-hero.webp` is the mobile V1 hero (referenced by the `HERO_SRC` literal in
+  HeroStage.tsx). "0 consumers" is NOT evidence a file is unused.
+- ⚠️ `scripts/key-bot-farewell.cjs` is now UNRUNNABLE (its SRC + BACKUP files are gone). Left on
+  disk as history, same status as `matte-about.py` / `clean-about-alpha.py`. Do not try to run it.
+- `public/assets` 20368K -> 15072K. `character.png` (favicon) is now the ONLY PNG left in
+  `public/assets/`; everything else is WebP or JPG.
+- FINAL dist: **15M** (was 63M before this pre-deploy round: 63M -> 20M via WebP + unshipping the
+  close-frames, then 20M -> 15M here). JS 368.13 kB / 118.24 kB gzip, CSS 33.27 kB / 7.20 kB gzip.
+- VERIFIED both breakpoints: desktop all 5 journey BOT-map bots render at full 1254px, 0 broken
+  images, 0 bad/missing across 117 asset URLs, favicon 200 image/png, hero scrub intact (frame 122
+  @ scrollY 3000, drawn, 199 requests all to hero-frames-1080-flow); mobile 375px 23 images 0
+  broken, 0 frame requests, no horizontal overflow, V1 static hero loads
+  (`character-hero.webp?v=2`, naturalWidth 1122, no canvas); console 0 errors; `tsc -b && vite
+  build` clean.
+
 ## PENDING (polish phase)
 1. Colour scheme: RESOLVED — KEEP original oatmeal #EDE6D9 + sage #7C9A92. Explored alternatives
    in a temporary /palette-compare page (navy-ink on off-white, navy alternating bands, and a
