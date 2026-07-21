@@ -1,11 +1,6 @@
 import { cubicBezier, motion, useTransform, type MotionValue } from "framer-motion";
 import { createContext, useContext, useEffect, useState } from "react";
-import HeroScrub, {
-  SCRUB_FRAMES_PLACEHOLDER,
-  SCRUB_FRAMES_REAL,
-  SCRUB_FRAMES_720,
-  SCRUB_FRAMES_1080,
-} from "./HeroScrub";
+import HeroScrub, { SCRUB_FRAMES_1080 } from "./HeroScrub";
 
 /* ==========================================================================
    THE HERO — the payoff of the journey and the anchor of the main site.
@@ -29,18 +24,16 @@ const EASE = cubicBezier(0.22, 1, 0.36, 1);
     scrub (HeroScrub canvas). `false` = the current static hero portrait,
     byte-identical behaviour. */
 const USE_SCRUB: boolean = false;
-/** Which frame set the scrub draws:
-    "720"         = REAL clip, Seedance 2.0 Lite (accurate warm skin), WebP
-    "1080"        = REAL clip, VAN 2.7 (sharper, skin color-corrected), WebP
-    "real"        = transparent hero-cutout look-test (hero-frames-real/)
-    "placeholder" = numbered opaque test cards (hero-frames/) */
-export type ScrubSource = "720" | "1080" | "real" | "placeholder";
-const SCRUB_SOURCE: ScrubSource = "720";
+/** Which frame set the scrub draws. ONE set now survives:
+    "1080" = the live 198-frame optical-flow set (hero-frames-1080-flow/).
+    The retired "720" / "real" / "placeholder" sources were removed on
+    2026-07-21 along with their constants — their folders were deleted in the
+    2026-07-20 asset cleanup, so selecting one would have 404'd every frame.
+    Keeping the type a single member means that is no longer expressible. */
+export type ScrubSource = "1080";
+const SCRUB_SOURCE: ScrubSource = "1080";
 const SCRUB_FRAME_SETS: Record<ScrubSource, string[]> = {
-  "720": SCRUB_FRAMES_720,
   "1080": SCRUB_FRAMES_1080,
-  real: SCRUB_FRAMES_REAL,
-  placeholder: SCRUB_FRAMES_PLACEHOLDER,
 };
 
 /** V2 HERO CONTEXT (production mechanism since the hero surgery).
@@ -134,9 +127,10 @@ export default function HeroStage({
   depth: MotionValue<number>;
   breath: boolean;
   reduce: boolean | null;
-  /** EXPERIMENT ROUTES ONLY (/720, /1080, /compare): force a frame source for
-      this instance. The main route never passes these — it follows the
-      USE_SCRUB / SCRUB_SOURCE constants above. */
+  /** Force a frame source for this instance. PinnedHero + HeroV2Provider pass
+      "1080" explicitly; with one surviving source this is now redundant with
+      the default, kept only so the wiring stays explicit at the call sites.
+      (The /720 /1080 /compare experiment routes it was built for are gone.) */
   scrubSourceOverride?: ScrubSource;
   forceScrub?: boolean;
   /** EXPERIMENT (/1080 pinned v2) opt-ins — the main route passes none of

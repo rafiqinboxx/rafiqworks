@@ -25,24 +25,14 @@ import type { MotionValue } from "framer-motion";
    Reduced motion: paints one static frame (reducedProgress) and never scrubs.
    ========================================================================== */
 
-const FRAME_COUNT = 30;
-/** Numbered opaque test cards (scripts/gen-hero-frames.cjs). */
-export const SCRUB_FRAMES_PLACEHOLDER: string[] = Array.from(
-  { length: FRAME_COUNT },
-  (_, i) => `/assets/hero-frames/frame-${String(i).padStart(3, "0")}.png`
-);
-/** Real-art look-test: the transparent hero cutout with a small per-frame
-    drift/rotation, alpha preserved (scripts/gen-hero-frames-real.cjs). */
-export const SCRUB_FRAMES_REAL: string[] = Array.from(
-  { length: FRAME_COUNT },
-  (_, i) => `/assets/hero-frames-real/frame-${String(i).padStart(3, "0")}.png`
-);
-/** REAL clip, 720p Seedance render (97 frames @ 12fps) — retired, kept for
-    the internal fallback map only. */
-export const SCRUB_FRAMES_720: string[] = Array.from(
-  { length: 97 },
-  (_, i) => `/assets/hero-frames-720/frame-${String(i).padStart(3, "0")}.webp`
-);
+/* RETIRED FRAME SETS — the `hero-frames/`, `hero-frames-real/` and
+   `hero-frames-720/` folders were DELETED in the 2026-07-20 asset cleanup, and
+   the constants that built URLs into them (SCRUB_FRAMES_PLACEHOLDER / _REAL /
+   _720) were removed here on 2026-07-21. They were inert (nothing selected them
+   once every path overrode to the flow set) but they were a latent 404 trap:
+   selecting one would have requested files that no longer exist. The ONLY frame
+   set is SCRUB_FRAMES_1080 below. */
+
 /** THE PRODUCTION SET (R12): the close-trimmed clip with TARGETED optical-flow
     interpolation. The two fast-motion segments (laptop lower/close and the arm
     raise/cross) — where cross-fade "haze" lived because the source had too few

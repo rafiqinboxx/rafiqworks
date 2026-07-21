@@ -1325,6 +1325,55 @@ that POSTs to Web3Forms (no backend). Additive UI only; nothing else on the page
   test POST has to be driven through the page, not the shell.
   STILL TO CONFIRM (Rafiq, manual): that the test submission actually landed in the Gmail inbox.
 
+## DEAD FRAME CONSTANTS REMOVED + PRE-DEPLOY QA (2026-07-21)
+PART 1 (code change, committed): the constants that built URLs into the frame folders deleted in
+the 2026-07-20 cleanup are GONE. Removed from `HeroScrub.tsx`: `SCRUB_FRAMES_PLACEHOLDER`,
+`SCRUB_FRAMES_REAL`, `SCRUB_FRAMES_720` (and the now-unused `FRAME_COUNT`). In `HeroStage.tsx` the
+`ScrubSource` type is narrowed from `"720"|"1080"|"real"|"placeholder"` to just `"1080"`,
+`SCRUB_SOURCE` repointed `"720"` -> `"1080"`, and `SCRUB_FRAME_SETS` is a one-entry map. WHY the
+type narrowing matters: it makes the 404 trap UNEXPRESSIBLE — previously flipping `USE_SCRUB` to
+true would have requested 97 frames from a folder that no longer exists. `SCRUB_FRAMES_1080` (the
+198-frame flow set) is the only frame constant left. `USE_SCRUB` stays `false`; `scrubSourceOverride`
+is kept (PinnedHero + HeroV2Provider still pass `"1080"` explicitly) though it is now redundant with
+the default. VERIFIED: `tsc -b` clean, build clean, live network capture shows frames requested from
+`hero-frames-1080-flow` ONLY (199 requests, 0 to any other folder), scrub renders (scrollY 3000 ->
+frame 122, drawn), mobile 375px still 0 frame requests.
+PRE-DEPLOY QA (report-only, nothing else changed). Design skills applied: `frontend-design` (hierarchy,
+restraint, templated-look check) + `ui-ux-pro-max` (`--domain ux`: contrast, touch targets, line
+length, overflow). FINDINGS ARE RECORDED IN THE SESSION REPORT, awaiting decisions. Headlines:
+- ⚠️ `dist/` ships `hero-frames-1080-close/` (6.1M, 138 frames) which the browser NEVER requests —
+  it is only the rebuild INPUT for `scripts/build-flow-frames.cjs`. It lives under `public/` so Vite
+  copies it. Moving it OUT of `public/` cuts ~6M of upload with zero runtime effect. BIGGEST easy win.
+- ⚠️ First desktop load pulls ~36.4MB of media: 28.25MB of it is 17 intro PNGs (several 1.5-2.3MB
+  each), only 8.19MB is the 198-frame scrub. The FRAME SET IS NOT THE MAIN COST — the intro PNGs are.
+- ⚠️ Contrast below WCAG AA 4.5:1 (measured with proper alpha compositing): testimonial attribution
+  2.45:1, eyebrows on the oatmeal-deep band 4.22:1 (they pass at 4.71:1 on base oatmeal), Contact
+  sage eyebrow on petrol 3.93:1.
+- ⚠️ Any unknown URL (e.g. `/work/nonexistent`) renders the FULL HOMEPAGE under that URL — no 404,
+  no redirect. SEO/duplicate-content risk on deploy.
+- ⚠️ Framer-motion console warning "container has a non-static position" traced to `WhoIAm.tsx` —
+  its `useScroll({target: ref})` section is `position: static`. One class (`relative`) fixes it.
+- ⚠️ Dead exports in `src/lib/site.ts`: `WORK` (0 consumers), `OVERLAY_PATHS` (0 consumers, mechanism
+  retired), `LINKS.blueprintPdf` (0), `ASSETS.photo` -> `/assets/photo.png` which NO LONGER EXISTS on
+  disk (dev serves it as an SPA-fallback HTML 200; production would 404 if anything ever used it).
+  `ASSETS.character/hero/thinking/worldSpark/worldSurge/worldBuild/botFarewell` also have 0 consumers
+  BUT their FILES are live (character.png is the favicon via index.html; worlds/hero are referenced by
+  literal string paths) — do NOT treat "0 consumers" as "delete the file".
+- ⚠️ Unreferenced asset FILES: `bot-farewell.png` (1.4M) + `character-thinking.png` (1.6M) reachable
+  only through dead keys, plus `bot-farewell-original.png` (1.1M) and `bot-surprised.png` (1.1M) with
+  zero references anywhere. ~5.2M.
+- ⚠️ Touch targets under 44px: intro Skip button is 136x34, carousel dots are 40x44 (44 tall, 40 wide).
+- CLEAN: 0 console ERRORS on a fresh dev server (only React-Router v7 future-flag notices + the one
+  framer warning); 0 broken images (the 4 that read "incomplete" are `loading="lazy"`, not broken);
+  0 images missing an `alt` attribute (13 carry `alt=""`, correct for decorative); no horizontal
+  overflow at 375px or 1280px; heading outline h1->h2->h3 with no skips; eyebrow left edges match the
+  documented intent (64px shared line for work/kind-words/writing; who + how-i-work keep their
+  sanctioned offsets; thesis + contact centered); all routes 200 incl. legacy redirects; gate opens
+  and validates at 375px; PDF serves as application/pdf (1,716,479 bytes).
+- NOTE for future QA: this pane's screenshot compositor intermittently renders partial/blank bands
+  (the Who-I-Am oatmeal-deep wrapper appeared to stop mid-page in a screenshot but measures a full
+  1280px with the correct background). TRUST DOM MEASUREMENTS OVER SCREENSHOTS here.
+
 ## PENDING (polish phase)
 1. Colour scheme: RESOLVED — KEEP original oatmeal #EDE6D9 + sage #7C9A92. Explored alternatives
    in a temporary /palette-compare page (navy-ink on off-white, navy alternating bands, and a
