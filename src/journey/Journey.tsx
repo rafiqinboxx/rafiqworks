@@ -7,7 +7,7 @@ import {
   useTransform,
   type MotionValue,
 } from "framer-motion";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { COLD_OPEN_LINES, Q1, Q2, WORLDS, type Q2Key } from "./copy";
 import HeroStage from "../components/HeroStage";
 
@@ -81,23 +81,31 @@ const SENS = 900; // px of wheel/swipe per unit of travel
     boundaries. Revisit only if 3.25 still feels dead on a real flick. */
 const TOUCH_GAIN = 3.25;
 
-/** MOBILE GHOST-TEXT SNAP THRESHOLD (2026-07-23) — shared by ALL THREE
-    parkable text layers (world narration, the Q2 handoff card line via
-    phase1Opacity, and the "Keep going" cue via keepGoingFade). WHY: on touch,
-    one swipe = one spring flight that can PARK at any t; any text sitting on a
-    fade slope then renders at partial opacity indefinitely (the real-device
-    "ghost text" complaint — reverse browsing is park-and-look, so reverse
-    exposes it most). Below 0.3 a line is no longer readable as text, only as
-    smudge — snap it to fully invisible; the 0 -> 0.3 jump while MOVING is
-    masked by spring motion. Applied on NARROW only, always as a SINGLE
-    MotionValue chain with the narrow flag read inside the transform callback —
-    NEVER as a render-time `narrow ? mvA : mvB` instance swap (the round-2
-    band-rewrite + instance-swap variant put two worlds' narrations on a real
-    iPhone simultaneously and was reverted; original fade bands restored).
-    Desktop passes raw values through everywhere. NOTE: parks in the 0.3-1.0
-    part of a slope still render partial text — the proper fix for that is
-    diagnosed in CLAUDE.md (round-3 Part B) and awaits a decision. */
-const GHOST_SNAP = 0.3;
+/** MOBILE TEXT VISIBILITY THRESHOLD (2026-07-23 round 4 — the PROPER ghost
+    fix, replacing the snap-threshold approach). WHY: on touch, one swipe = one
+    spring flight that can PARK at any t; any text whose opacity is a direct
+    function of scroll then freezes at partial opacity indefinitely (the
+    real-device "ghost text" complaint). Thresholds/band-tweaks failed twice —
+    a parked spring can sit anywhere on a slope. FIX (mobile only): opacity is
+    DECOUPLED from scroll for the three parkable text layers (world narration,
+    the Q2 handoff card line, the "Keep going" cue). Visibility becomes a
+    BOOLEAN of t — "would the desktop scrub-fade be at >= this threshold?" —
+    and the rendered opacity is a short ~250ms timed tween toward that boolean
+    (instant under prefers-reduced-motion). A parked spring therefore renders
+    text FULLY visible or FULLY absent; partial opacity exists only during the
+    brief tween, never at rest. 0.5 = the fade midpoint, so the beats land
+    exactly where the desktop choreography's fades are half-done.
+    IMPLEMENTATION SHAPE (per layer): the scroll-linked chain stays on an OUTER
+    element but passes 1 on narrow (flag read INSIDE the transform callback);
+    an INNER element carries `animate={{opacity: narrow ? (visible?1:0) : 1}}`.
+    Desktop: outer = original raw scrub fade, inner = constant 1 -> unchanged.
+    ⚠️ ARCHITECTURE RULE (from the round-2/3 iOS regression): NEVER bind a
+    motion style to a render-time `narrow ? mvA : mvB` MotionValue instance
+    swap — narrow flips false->true one render after mount (async matchMedia
+    init) and a stale binding froze one world's narration on a real iPhone
+    while its sibling ran (two narrations superimposed). Single chain per
+    element, flag inside the callback, always. */
+const MOBILE_TEXT_VISIBLE = 0.5;
 
 /* ======================== PHASE-2 SEGMENT LAYOUT =========================
    Travel begins at t=1 (questions release). Each section's SCROLL LENGTH is
@@ -302,7 +310,10 @@ export default function Journey({
   const cardRef = useRef<HTMLDivElement>(null);
   const botRef = useRef<HTMLDivElement>(null);
   const [shiftBudget, setShiftBudget] = useState(0);
-  useEffect(() => {
+  // useLayoutEffect (2026-07-23 round 4): measured BEFORE the browser paints,
+  // so the first painted frame already has the correct perch position (a plain
+  // useEffect painted one frame at budget 0 first).
+  useLayoutEffect(() => {
     const measure = () => {
       if (!cardRef.current || !botRef.current) return;
       // Budget from the VISIBLE robot width (the art fills at most ~68% of its
@@ -324,7 +335,15 @@ export default function Journey({
   // Never scales up past 1. offsetHeight ignores transforms, so no feedback.
   const compRef = useRef<HTMLDivElement>(null);
   const [fit, setFit] = useState(1);
-  useEffect(() => {
+  // useLayoutEffect (2026-07-23 round 4, the desktop "robot flashes large then
+  // shrinks" fix): a plain useEffect runs AFTER first paint, so short viewports
+  // painted the composition at scale 1 and then snapped it down (reproduced at
+  // 1280x620: fit≈0.75, a visible 25% shrink). useLayoutEffect runs after DOM
+  // layout but BEFORE paint, so the first painted frame is already scaled.
+  // NOTE: this flash is invisible to layout-shift audits — `scale` is a CSS
+  // transform and transforms are exempt from LS tracking; verify first-paint
+  // transform state with an rAF check instead.
+  useLayoutEffect(() => {
     const measure = () => {
       if (!compRef.current) return;
       const avail = window.innerHeight - 96; // headroom for skip button + breathing
@@ -371,6 +390,10 @@ export default function Journey({
 
   // ---- input drive ---------------------------------------------------------
   useEffect(() => {
+    // Live media query (not a captured boolean) so a rotation/resize mid-intro
+    // picks the right behavior on the very next event. Shared by the touch
+    // gain below and the cold->q1 flip threshold.
+    const narrowMq = window.matchMedia("(max-width: 639px)");
     const drive = (deltaY: number) => {
       const p = phaseRef.current;
       // HARD LOCK during the questions; nothing moves until a choice is made.
@@ -388,7 +411,17 @@ export default function Journey({
         }
         const next = clamp(target.get() + deltaY / SENS, 0, 1);
         target.set(next);
-        if (next >= 0.999) {
+        // FIRST-CARD DEAD-BEAT FIX (2026-07-23 round 4, mobile only): the cold
+        // text is fully faded by t=0.4 (coldOpacity [0,0.4]), but the flip to
+        // q1 required next >= 0.999 — so t∈(0.4,1) was a BLANK-CARD dead zone.
+        // At TOUCH_GAIN 3.25 the visible cold text spans only the first ~111
+        // finger-px of the ~277px cold segment; a hesitant first swipe
+        // (~110-270px) stranded the reader on an empty card until swipe 2
+        // ("scroll 1 blanks, scroll 2 brings Q1"). On narrow, flip exactly
+        // where the cold text finishes fading, so the FIRST swipe of any
+        // realistic length lands Q1 directly. Desktop keeps 0.999 (wheel users
+        // scroll continuously; the cold beat reads as designed).
+        if (next >= (narrowMq.matches ? 0.4 : 0.999)) {
           target.set(1);
           setPhaseBoth("q1");
         }
@@ -427,10 +460,9 @@ export default function Journey({
       drive(e.deltaY);
     };
     let lastTouch: number | null = null;
-    // Live media query (not a captured boolean) so a rotation/resize mid-intro
-    // picks the right gain on the very next touch event. Touch on a >=640px
-    // viewport (e.g. iPad landscape) stays 1:1, same as before.
-    const narrowMq = window.matchMedia("(max-width: 639px)");
+    // (narrowMq is declared at the top of this effect — shared with the
+    // cold->q1 flip. Touch on a >=640px viewport, e.g. iPad landscape, stays
+    // 1:1, same as before.)
     const onTouchStart = (e: TouchEvent) => {
       lastTouch = e.touches[0].clientY;
     };
@@ -552,24 +584,44 @@ export default function Journey({
   );
   const skipPointerEvents = useTransform(skipFadeMobile, (v) => (v < 0.5 ? "none" : "auto"));
 
-  // GHOST SNAP on narrow (see GHOST_SNAP at the top) — REVERTED BANDS
-  // (2026-07-23 round 3): the round-2 narrow-only band rewrite ([1,1.12] card,
-  // [1.15,1.3] cue, compressed narration) shipped alongside a render-time
-  // MotionValue-instance swap (`narrow ? snappedMV : rawMV`) and the real
-  // iPhone then showed TWO worlds' narrations superimposed — worse than the
-  // original single faint ghost. The bands are restored to the ORIGINAL
-  // choreography; only the snap threshold survives, applied as a SINGLE
-  // MotionValue chain with the narrow flag read inside the transform callback
-  // (the proven pre-round-2 architecture: no instance swapping anywhere, so a
-  // stale binding can never freeze one layer while its sibling runs live).
-  // Desktop passes raw values through (narrowViewport is false there).
-  // Questions are unaffected: t is locked at 1 there, where phase1Opacity = 1.
-  const phase1OpacitySnapped = useTransform(phase1Opacity, (v) =>
-    narrowViewport && v < GHOST_SNAP ? 0 : v
+  // BOOLEAN-TWEEN GHOST FIX (2026-07-23 round 4; see MOBILE_TEXT_VISIBLE at
+  // the top for the full rationale). Outer chains pass the raw scrub fade on
+  // desktop and a constant 1 on narrow (flag INSIDE the callback — never an
+  // instance swap); the inner elements carry the mobile boolean tween.
+  // Questions are unaffected: t is locked at 1 there, where phase1Opacity = 1
+  // (boolean: visible).
+  const phase1OpacityOuter = useTransform(phase1Opacity, (v) =>
+    narrowViewport ? 1 : v
   );
-  const keepGoingFadeSnapped = useTransform(keepGoingFade, (v) =>
-    narrowViewport && v < GHOST_SNAP ? 0 : v
+  const keepGoingFadeOuter = useTransform(keepGoingFade, (v) =>
+    narrowViewport ? 1 : v
   );
+  // Visibility booleans: track the raw scrub fades, setState ONLY on a flip
+  // across the 0.5 midpoint (ref-guarded; two or three flips per journey).
+  const [cardVisible, setCardVisible] = useState(true);
+  const cardVisRef = useRef(true);
+  const [keepGoingVisible, setKeepGoingVisible] = useState(true);
+  const keepGoingVisRef = useRef(true);
+  useEffect(() => {
+    const un1 = phase1Opacity.on("change", (v) => {
+      const vis = v >= MOBILE_TEXT_VISIBLE;
+      if (vis !== cardVisRef.current) {
+        cardVisRef.current = vis;
+        setCardVisible(vis);
+      }
+    });
+    const un2 = keepGoingFade.on("change", (v) => {
+      const vis = v >= MOBILE_TEXT_VISIBLE;
+      if (vis !== keepGoingVisRef.current) {
+        keepGoingVisRef.current = vis;
+        setKeepGoingVisible(vis);
+      }
+    });
+    return () => {
+      un1();
+      un2();
+    };
+  }, [phase1Opacity, keepGoingFade]);
 
   const pose = POSE_BY_PHASE[phase];
   const jolting = gagStage === "jolt";
@@ -609,7 +661,7 @@ export default function Journey({
         {/* PHASE 1: robot host + card on plain oatmeal */}
         <motion.div
           style={{
-            opacity: phase1OpacitySnapped,
+            opacity: phase1OpacityOuter,
             y: phase1Y,
             pointerEvents: phase === "handoff" || phase === "done" ? "none" : "auto",
           }}
@@ -617,10 +669,15 @@ export default function Journey({
         >
           {/* The whole composition scales down (never up) on short viewports,
               robot and card together so the perch stays flush. The small y
-              nudge optically centers it against the skip button's top weight. */}
+              nudge optically centers it against the skip button's top weight.
+              The animate opacity is the MOBILE boolean tween (constant 1 on
+              desktop); scale/y live in style, no property conflict. */}
           <motion.div
             ref={compRef}
             style={{ scale: fit, y: -10 }}
+            initial={false}
+            animate={{ opacity: narrowViewport ? (cardVisible ? 1 : 0) : 1 }}
+            transition={{ duration: reduce ? 0 : 0.25, ease: "easeOut" }}
             className="flex w-full max-w-xl flex-col items-center"
           >
             {/* The robot host: perched on the card's top edge, scooting to a
@@ -813,8 +870,18 @@ export default function Journey({
               the cold-open cue's weight (full ink, 14px bold, SVG chevron);
               every sm: override below restores the original desktop quiet
               treatment byte-for-byte. */}
-          <motion.div style={{ opacity: keepGoingFadeSnapped }} className="flex flex-col items-center gap-2.5 text-ink sm:gap-2 sm:text-ink/55">
-            <span className="text-sm font-bold uppercase tracking-[0.28em] sm:text-xs sm:font-medium sm:tracking-[0.22em]">Keep going</span>
+          {/* Outer: the desktop scrub-linked fade (passes 1 on narrow).
+              Inner: the mobile boolean tween (constant 1 on desktop). Two
+              nested elements because style-MV and animate cannot share one
+              element's opacity. */}
+          <motion.div style={{ opacity: keepGoingFadeOuter }}>
+            <motion.div
+              initial={false}
+              animate={{ opacity: narrowViewport ? (keepGoingVisible ? 1 : 0) : 1 }}
+              transition={{ duration: reduce ? 0 : 0.25, ease: "easeOut" }}
+              className="flex flex-col items-center gap-2.5 text-ink sm:gap-2 sm:text-ink/55"
+            >
+              <span className="text-sm font-bold uppercase tracking-[0.28em] sm:text-xs sm:font-medium sm:tracking-[0.22em]">Keep going</span>
             <motion.svg
               animate={reduce ? undefined : { y: [0, 7, 0] }}
               transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
@@ -836,6 +903,7 @@ export default function Journey({
             >
               &darr;
             </motion.span>
+            </motion.div>
           </motion.div>
         </motion.div>
       )}
@@ -928,18 +996,27 @@ function WorldLayer({
   // Narrow portrait screens see only a slim slice of the landscape scene;
   // reframe that slice on the character's face.
   const narrow = useNarrowViewport();
+  const reduce = useReducedMotion();
 
-  // MOBILE GHOST-TEXT SNAP (2026-07-23 round 3 — original band choreography
-  // RESTORED; the round-2 compressed bands + MotionValue-instance swap put two
-  // worlds' narrations on a real iPhone simultaneously and were reverted).
-  // Kept: the GHOST_SNAP (0.3) floor — a parked spring can leave the line at
-  // a faint sub-readable opacity on the fade slopes (framer restDelta, or a
-  // reader parking a swipe inside the window); below 0.3 the line renders
-  // fully invisible on narrow. Single MV chain, narrow read in the callback —
-  // no instance swapping. Desktop returns the raw value unchanged.
-  const lineOpacity = useTransform(lineOpacityRaw, (v) =>
-    narrow && v < GHOST_SNAP ? 0 : v
-  );
+  // BOOLEAN-TWEEN GHOST FIX (2026-07-23 round 4; rationale at
+  // MOBILE_TEXT_VISIBLE). Outer <p> keeps the scroll-linked chain (raw on
+  // desktop, constant 1 on narrow — flag INSIDE the callback, never an
+  // instance swap); the inner span tweens to the visibility boolean on
+  // mobile. Parked spring => the line renders fully 0 or fully 1, never a
+  // frozen partial fade.
+  const lineOpacityOuter = useTransform(lineOpacityRaw, (v) => (narrow ? 1 : v));
+  const [lineVisible, setLineVisible] = useState(false);
+  const lineVisRef = useRef(false);
+  useEffect(() => {
+    const unsub = lineOpacityRaw.on("change", (v) => {
+      const vis = v >= MOBILE_TEXT_VISIBLE;
+      if (vis !== lineVisRef.current) {
+        lineVisRef.current = vis;
+        setLineVisible(vis);
+      }
+    });
+    return unsub;
+  }, [lineOpacityRaw]);
 
   return (
     <div className="absolute inset-0">
@@ -967,10 +1044,17 @@ function WorldLayer({
             phone width) forces the same left-aligned two-line treatment as
             desktop for ALL three lines. sm:max-w-md = desktop byte-identical. */}
         <motion.p
-          style={{ opacity: lineOpacity, y: lineY }}
+          style={{ opacity: lineOpacityOuter, y: lineY }}
           className="max-w-[9.5em] font-display text-[clamp(1.8rem,3.6vw,3rem)] font-medium leading-[1.12] text-balance text-ink sm:max-w-md"
         >
-          {line}
+          <motion.span
+            initial={false}
+            animate={{ opacity: narrow ? (lineVisible ? 1 : 0) : 1 }}
+            transition={{ duration: reduce ? 0 : 0.25, ease: "easeOut" }}
+            className="block"
+          >
+            {line}
+          </motion.span>
         </motion.p>
       </div>
     </div>

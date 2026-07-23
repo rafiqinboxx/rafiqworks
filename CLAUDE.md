@@ -1612,7 +1612,8 @@ PART A SHIPPED — REVERT of the round-2 fade-band rewrite, keeping the GHOST_SN
   fixed before commit; always mark a console boundary before judging).
 - TDZ GOTCHA (hit during this round): `useTransform(mv, v => narrowViewport && ...)` computes
   its initial value IMMEDIATELY — the transform must be declared AFTER `narrowViewport`.
-PART B/C — DIAGNOSED, NO CHANGES, AWAITING APPROVAL:
+PART B/C — ALL RESOLVED IN ROUND 4 (2026-07-23, approved + shipped; see the ROUND 4 block
+below). Diagnoses kept for the mechanism record:
 1. DESKTOP PACING (user: "feels faster/smoother"): objectively UNCHANGED. Wheel tick 0.1333
    (=120/SENS) measured identical pre/post; targeted diff audit of 063c1df..HEAD shows ZERO
    functional changes to SENS / LEN / SEG / spring / COMPOSE_START / HERO_RELEASE (comment
@@ -1658,6 +1659,50 @@ PART B/C — DIAGNOSED, NO CHANGES, AWAITING APPROVAL:
    shiftBudget measure, same pattern, robot x-position) from useEffect to useLayoutEffect —
    runs after DOM layout but BEFORE paint, so the first painted frame is already scaled.
    Risk: low (one extra synchronous render pass at mount).
+
+## MOBILE ROUND 4 (2026-07-23) — the 3 round-3 diagnoses SHIPPED + PUSHED
+All three implemented as approved and verified end to end. ⚠️ THE MOTIONVALUE ARCHITECTURE
+RULE STANDS PERMANENTLY: never bind a motion style to a render-time `narrow ? mvA : mvB`
+MotionValue instance swap (narrow flips false->true one render after mount via the async
+matchMedia init; a stale binding froze one world's narration live on a real iPhone = two
+narrations superimposed). Single chain per element, flag read INSIDE the transform callback.
+1. GHOST TEXT — BOOLEAN-TWEEN DECOUPLE (the proper fix; threshold/band-tweaks failed twice).
+   `MOBILE_TEXT_VISIBLE = 0.5` (Journey.tsx top, replaces GHOST_SNAP). On narrow, each of the
+   three parkable text layers (world narration, Q2 handoff card line, "Keep going" cue) renders
+   opacity as a ~250ms timed tween toward a BOOLEAN of t ("would the desktop scrub-fade be
+   >= 0.5?"), so a parked spring shows text FULLY visible or FULLY absent — partials exist only
+   during the brief tween, never at rest. Instant under prefers-reduced-motion. SHAPE per
+   layer: outer element keeps the scroll-linked chain but passes 1 on narrow (flag inside the
+   callback); inner element carries `animate={{opacity: narrow ? (visible?1:0) : 1}}`; the
+   visibility booleans are ref-guarded state flipped by `.on("change")` on the raw fades
+   (2-3 setStates per journey). Desktop: outer = original raw scrub fade, inner = constant 1.
+   Narration's tween wraps the line in an inner <motion.span className="block"> inside the
+   existing <motion.p>; the card's tween rides the existing compRef composition div (animate
+   opacity + style scale/y, no property conflict); the cue gained one nested div (style-MV and
+   animate cannot share one element's opacity). VERIFIED 375 + 430: every previously-failing
+   park now renders EXACTLY 0 or 1 at rest (t=3.75 -> 1 was 0.60; t=5.90 -> 1 was 0.62;
+   t=3.85/6.44 -> 0; card t=1.10 -> 1 / t=1.20 -> 0; cue t=1.35 -> 1 / t=1.48 -> 0); 12-park
+   rest audit all 0-or-1 (one 0.379 reading was a pane-throttle transient — 3/3 re-runs = 1.0);
+   241 reverse frames, 0 simultaneous narrations. DESKTOP 1280: same parks render the ORIGINAL
+   raw partials (0.617 / 0.637 / 0.444 / 0.8) — scrub-linked fades byte-equivalent.
+2. FIRST-CARD DEAD BEAT — cold->q1 flip at `next >= 0.4` when `narrowMq.matches` (exactly
+   where coldOpacity [0,0.4] finishes), desktop keeps 0.999; target still set to 1 at the
+   flip. `narrowMq` moved to the top of the input effect (shared with TOUCH_GAIN). VERIFIED:
+   ONE 150 finger-px swipe (inside the old dead zone) lands phase q1 with the Q1 choices
+   rendered, 375 + 430; desktop 4 wheel ticks -> target 0.533, phase still cold.
+3. ROBOT FLASH — `fit` AND `shiftBudget` measures switched useEffect -> useLayoutEffect
+   (measured before paint; first painted frame already scaled/positioned). VERIFIED at
+   1280x620 (the short-window repro): scale 0.7518 from the earliest observable frame, stable
+   across 10 consecutive rAF samples, robot 225.5px, no large-then-shrink; 1280x800 unaffected
+   (scale 1, robot 300px, 0 LS entries). Verified via rAF sampling per the round-3 method
+   finding (transforms are EXEMPT from layout-shift tracking — an LS audit cannot see this
+   class of flash).
+- FULL REGRESSION (375): one-swipe -> Q1 -> Q2 -> handoff; forward 1.625 units/swipe (gain
+  3.25); reverse symmetric 5.87 -> 2.63; completion -> journey unmounts, introSeen=1, hero
+  visible, overflow restored. Prior fixes intact: #4 plate opacity 1 at settle park, #5 pill
+  128x34.5 font-swap-invariant, cues prominent, World-2 narration 2 lines, wheel tick 0.1333 /
+  ~74 ticks. `tsc -b && vite build` clean (370.10 kB / 118.83 kB gzip); fresh-load console
+  clean (all cumulative error entries carry mid-edit HMR timestamps).
 
 ## PENDING (polish phase)
 1. Colour scheme: RESOLVED — KEEP original oatmeal #EDE6D9 + sage #7C9A92. Explored alternatives
