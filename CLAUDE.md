@@ -1456,6 +1456,46 @@ anywhere; the other three appeared only in dead `ASSETS` keys and in the one-off
   (= `tsc -b && vite build`), output dir `dist` (~15M). Verified reproducible from tracked files
   only (clean-room `npm ci` + build in a scratch clone, byte-identical bundle hashes, Node 20).
 
+## MOBILE FIXES ROUND (2026-07-23) — 5 real-device fixes, ALL <640px only; desktop verified identical
+Site is LIVE (rafiqworks.in, GitHub->Hostinger auto-deploy on push to main). iPhone testing found
+5 issues; all fixed MOBILE-ONLY in Journey.tsx (sanctioned frozen-file touch). Design skills applied:
+frontend-design (cue = quiet text, deliberately NOT a pill so it never reads as a control) +
+ui-ux-pro-max (44px touch floor, cue visibility).
+1. SKIP-INTRO OVERLAP (real-device bug): on mobile the arrival composes the V1 hero whose HEADLINE
+   is at the TOP — same corner as the Skip pill, which lived until unmount => overlap for the whole
+   settle segment. FIX: `skipFadeMobile` (Journey.tsx, next to scrollCueOpacity) fades the pill
+   over settle fraction [0.08, 0.30] with pointer-events killed below 0.5 — gone well before the
+   headline is legible, long before RELEASE (0.495). Applied via `style={narrowViewport ? ... :
+   undefined}` so DESKTOP GETS NO STYLE AT ALL (verified: opacity 1 + pe auto mid-arrival at 1280).
+2. GHOST WORLD TEXT (real-device bug): one swipe = one spring flight on touch (no follow-up wheel
+   ticks), so the spring can rest (restDelta ~0.01 travel units) or be parked a hair inside a
+   narration fade window; on the 0.2L slope that renders the line at a faint few-% opacity that
+   sits over the next tunnel. FIX in WorldLayer: `lineOpacity` now snaps raw values < 0.12 to 0
+   when narrow. Desktop returns the raw value (verified: parked value renders 0.063 at 1280 =
+   original math; same parked point renders 0 at 375).
+3. WORLD TEXT ONE-LINE (real-device bug): max-w-md (448px) never binds on a phone, so wrap width
+   was the viewport and "Then, he reached millions." (26ch) rendered as ONE edge-to-edge line at
+   390pt while the other two worlds wrapped. FIX: narration <p> is `max-w-[9.5em] sm:max-w-md` —
+   em-based so identical at EVERY phone width. Verified 375 AND 430: all three lines exactly 2
+   left-aligned lines (measure 273.6px, x=24); desktop still 448px.
+4. SCROLL CUE too faint: mobile cold-open cue ink/55 12px medium -> ink/85 13px semibold
+   tracking-[0.24em], arrow lg->xl. Still plain text (not a pill — must not look tappable).
+   Desktop's in-flow cue untouched (13px/600/ink-65 verified).
+5. SKIP SMALLER ON MOBILE: px-4 py-2 text-[11px] => visual pill 128x35 (was 144x44), with a
+   before: overlay (-inset-x-2 -inset-y-2) keeping the true hit area 51px tall — verified
+   elementFromPoint 6px above AND below the pill still hits the button. Desktop restored exactly
+   via sm: overrides (144x44, padding 10px 20px, font 12px, min-h 44, before hidden — verified).
+- Regression suite after: mobile skip click pre-arrival still finishes the intro; desktop hero
+  scrub frame 122 @ scrollY 3000 drawn; console 0 errors; `tsc -b && vite build` clean.
+- ⚠️ PART B — MOBILE SCROLL FEEL: DIAGNOSED, NOT CHANGED (awaiting user approval). The journey is
+  touch-driven 1:1 (`drive(lastTouch - y)`, SENS=900px/unit, native momentum killed by
+  preventDefault, none synthesized). Total = ~9.84 units ≈ 8,900px of literal finger travel ≈
+  18-25 swipes (a swipe ≈ 350-600px, flick momentum DISCARDED) => the reported strain. Options:
+  (A, recommended) mobile TOUCH_GAIN ~2.5 multiplier on touch deltas only — one line, low risk;
+  (B) synthesize touchend momentum decay — native feel, medium-high risk (new physics in frozen
+  journey: release gating, question hard-lock, decay cancellation); (C) shorter mobile LEN table —
+  highest blast radius (SEG feeds every transform). Do NOT change SENS itself (shared with wheel).
+
 ## PENDING (polish phase)
 1. Colour scheme: RESOLVED — KEEP original oatmeal #EDE6D9 + sage #7C9A92. Explored alternatives
    in a temporary /palette-compare page (navy-ink on off-white, navy alternating bands, and a

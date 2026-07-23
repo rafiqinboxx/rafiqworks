@@ -493,6 +493,22 @@ export default function Journey({
   const scrollCueOpacity = useTransform(t, [0, 0.12], [1, 0]);
   const keepGoingFade = useTransform(t, [1.3, 1.55], [1, 0]);
 
+  // MOBILE ONLY (2026-07-23): fade the Skip button out as the hero ARRIVAL
+  // composes. On mobile the arrival is the V1 hero whose HEADLINE sits at the
+  // top of the screen — the same corner the Skip pill occupies — so a pill that
+  // lives until unmount overlaps "Vision without execution..." for the whole
+  // settle segment (the real-device bug). Desktop is untouched (its arrival is
+  // the v2 typing frame with no text near the button; style is only applied
+  // when narrow). Gone by 30% of the settle window — well before the headline
+  // is legible, and long before the RELEASE point (0.495) unmounts us.
+  const narrowViewport = useNarrowViewport();
+  const skipFadeMobile = useTransform(
+    t,
+    [SEG.settle[0] + 0.08 * LEN.settle, SEG.settle[0] + 0.3 * LEN.settle],
+    [1, 0]
+  );
+  const skipPointerEvents = useTransform(skipFadeMobile, (v) => (v < 0.5 ? "none" : "auto"));
+
   const pose = POSE_BY_PHASE[phase];
   const jolting = gagStage === "jolt";
 
@@ -690,16 +706,21 @@ export default function Journey({
       </motion.div>
 
       {/* Scroll cue at the cold open (mobile only; desktop uses the in-flow
-          cue below the card) */}
+          cue below the card). PROMINENCE BUMP (2026-07-23, real-device
+          feedback: ink/55 read as nearly invisible on a phone in daylight):
+          ink/55 -> ink/85, label 12px medium -> 13px semibold with the site's
+          standard 0.24em eyebrow tracking, arrow lg -> xl. Still quiet text on
+          the page — deliberately NOT a pill, so it never reads as a tappable
+          control next to the real Skip button. sm:hidden = desktop untouched. */}
       <motion.div
         style={{ opacity: scrollCueOpacity }}
-        className="pointer-events-none absolute inset-x-0 bottom-8 flex flex-col items-center gap-2 text-ink/55 sm:hidden"
+        className="pointer-events-none absolute inset-x-0 bottom-8 flex flex-col items-center gap-2 text-ink/85 sm:hidden"
       >
-        <span className="text-xs font-medium uppercase tracking-[0.22em]">Scroll</span>
+        <span className="text-[13px] font-semibold uppercase tracking-[0.24em]">Scroll</span>
         <motion.span
           animate={reduce ? undefined : { y: [0, 6, 0] }}
           transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
-          className="text-lg"
+          className="text-xl"
         >
           &darr;
         </motion.span>
@@ -726,24 +747,30 @@ export default function Journey({
         </motion.div>
       )}
 
-      {/* Persistent skip intro */}
-      <button
+      {/* Persistent skip intro.
+          DESKTOP (sm:+): byte-identical to the approved build — min-h-[44px]
+          pill, px-5 py-2.5 text-xs, lives until the journey unmounts.
+          MOBILE (2026-07-23, two changes):
+          1. SMALLER PILL — px-4 py-2 text-[11px], visually ~31px tall (it read
+             oversized on a phone). The 44px TOUCH TARGET is preserved by an
+             invisible before: overlay extending the hit area 8px above/below
+             (before: is part of the button's hit-testing box).
+          2. FADES OUT during the hero arrival via skipFadeMobile (see the
+             transform above) so it can never overlap the mobile hero headline;
+             pointer-events off once faded. Desktop gets NO style override. */}
+      <motion.button
         onClick={() => {
           onSkip?.();
           finish();
         }}
-        // min-h-[44px] + inline-flex centering meets the 44px touch-target
-        // floor (it measured 136x34, under-tall for a thumb — and this is the
-        // intro's ONLY escape hatch, so it has to be easy to hit). The fill IS
-        // the hit area on a solid pill, so the pill itself grows; type size,
-        // color, radius, border and position are unchanged.
-        className="group absolute right-5 top-5 z-[70] inline-flex min-h-[44px] items-center rounded-full border border-oatmeal/30 bg-ink px-5 py-2.5 text-xs font-medium uppercase tracking-[0.16em] text-oatmeal transition-colors duration-300 hover:bg-brown sm:right-8 sm:top-8"
+        style={narrowViewport ? { opacity: skipFadeMobile, pointerEvents: skipPointerEvents } : undefined}
+        className="group absolute right-5 top-5 z-[70] inline-flex items-center rounded-full border border-oatmeal/30 bg-ink px-4 py-2 text-[11px] font-medium uppercase tracking-[0.16em] text-oatmeal transition-colors duration-300 before:absolute before:-inset-x-2 before:-inset-y-2 before:content-[''] hover:bg-brown sm:right-8 sm:top-8 sm:min-h-[44px] sm:px-5 sm:py-2.5 sm:text-xs sm:before:hidden"
       >
         Skip intro
         <span className="ml-2 inline-block transition-transform duration-300 group-hover:translate-x-0.5">
           &rarr;
         </span>
-      </button>
+      </motion.button>
     </div>
   );
 }
@@ -787,7 +814,7 @@ function WorldLayer({
     recedeInto ? [inW[0], outW[0], outW[1]] : [inW[0], b],
     recedeInto ? [1.08, 1, 0.955] : [1.08, 1]
   );
-  const lineOpacity = useTransform(
+  const lineOpacityRaw = useTransform(
     t,
     [a + 0.22 * L, a + 0.42 * L, a + 0.72 * L, a + 0.92 * L],
     [0, 1, 1, 0]
@@ -797,6 +824,17 @@ function WorldLayer({
   // Narrow portrait screens see only a slim slice of the landscape scene;
   // reframe that slice on the character's face.
   const narrow = useNarrowViewport();
+
+  // MOBILE GHOST-TEXT FIX (2026-07-23, real-device bug): on touch, one swipe =
+  // one spring flight — there are no follow-up wheel ticks to nudge the spring
+  // home, so it can REST (framer restDelta ~0.01 travel units) or simply be
+  // parked by the reader a hair inside the narration's fade window. On the
+  // 0.2L fade slope that residue renders the line at a faint few-percent
+  // opacity that then just sits there over the next tunnel. Snap anything
+  // below 12% to fully invisible on mobile; entering text jumps 0 -> 0.12
+  // mid-spring-flight, which is imperceptible. Desktop path returns the raw
+  // value unchanged.
+  const lineOpacity = useTransform(lineOpacityRaw, (v) => (narrow && v < 0.12 ? 0 : v));
 
   return (
     <div className="absolute inset-0">
@@ -815,9 +853,17 @@ function WorldLayer({
         className="pointer-events-none absolute inset-0 bg-gradient-to-r from-oatmeal/95 via-oatmeal/70 to-transparent sm:via-oatmeal/45"
       />
       <div className="absolute inset-y-0 left-0 flex w-full items-center px-6 sm:w-[55%] sm:px-12 lg:w-[44%] lg:px-16">
+        {/* MOBILE MEASURE CAP (2026-07-23): max-w-md (448px) never binds on a
+            phone, so the real wrap width was the viewport — and whether a line
+            wrapped became an accident of its character count: "Then, he
+            reached millions." (26ch) squeaked through as ONE edge-to-edge line
+            at 390pt while the other worlds wrapped to two. max-w-[9.5em]
+            (~274px at the clamped 28.8px size; em-based, so identical at every
+            phone width) forces the same left-aligned two-line treatment as
+            desktop for ALL three lines. sm:max-w-md = desktop byte-identical. */}
         <motion.p
           style={{ opacity: lineOpacity, y: lineY }}
-          className="max-w-md font-display text-[clamp(1.8rem,3.6vw,3rem)] font-medium leading-[1.12] text-balance text-ink"
+          className="max-w-[9.5em] font-display text-[clamp(1.8rem,3.6vw,3rem)] font-medium leading-[1.12] text-balance text-ink sm:max-w-md"
         >
           {line}
         </motion.p>
