@@ -52,6 +52,8 @@ type NodeSample = {
   eff: number | null;
   /** what the scroll math alone says this line's opacity should be at this t */
   expected: number;
+  /** the React boolean gate (data-ghost-vis) — "true"/"false"/null */
+  gate: string | null;
 };
 
 type Frame = {
@@ -155,13 +157,15 @@ export function startGhostProbe(
     const n: NodeSample[] = nodes.map((node, i) => {
       const [a, b] = wins[i];
       const expected = +expectedLineOpacity(tSpring, a, b).toFixed(3);
-      if (!node || !node.p) return { w: i, mounted: false, pOp: null, spanOp: null, eff: null, expected };
+      if (!node || !node.p)
+        return { w: i, mounted: false, pOp: null, spanOp: null, eff: null, expected, gate: null };
       const pOp = +parseFloat(getComputedStyle(node.p).opacity || "1").toFixed(3);
       const spanOp = node.span
         ? +parseFloat(getComputedStyle(node.span).opacity || "1").toFixed(3)
         : null;
       const eff = +effectiveOpacity(node.span || node.p).toFixed(3);
-      return { w: i, mounted: true, pOp, spanOp, eff, expected };
+      const gate = (node.span || node.p).getAttribute("data-ghost-vis");
+      return { w: i, mounted: true, pOp, spanOp, eff, expected, gate };
     });
     const visible = n.filter((x) => (x.eff ?? 0) > VISIBLE_EPS).length;
     return {
@@ -303,9 +307,9 @@ export function startGhostProbe(
     const rows = f.n
       .map(
         (x) =>
-          `w${x.w} ${x.mounted ? "M" : "-"} eff=${x.eff ?? "-"} p=${x.pOp ?? "-"} s=${
-            x.spanOp ?? "-"
-          } exp=${x.expected}`
+          `w${x.w} eff=${x.eff ?? "-"} exp=${x.expected} p=${x.pOp ?? "-"} d=${
+            x.eff == null ? "-" : Math.abs(x.eff - x.expected) > 0.25 ? "MISMATCH" : "ok"
+          }`
       )
       .join("\n");
     const vis = f.n.filter((x) => (x.eff ?? 0) > VISIBLE_EPS).length;

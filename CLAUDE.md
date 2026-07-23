@@ -1704,6 +1704,61 @@ narrations superimposed). Single chain per element, flag read INSIDE the transfo
   ~74 ticks. `tsc -b && vite build` clean (370.10 kB / 118.83 kB gzip); fresh-load console
   clean (all cumulative error entries carry mid-edit HMR timestamps).
 
+## MOBILE ROUND 5 (2026-07-24) — GHOST TEXT ROOT-CAUSED AND FIXED: opacity is a pure
+## function of t again on every breakpoint (round 4's boolean-tween decouple REVERTED)
+⚠️ THE INVARIANT, KEEP IT: every parkable text layer's opacity must be a PURE FUNCTION OF t
+through the MotionValue chain. FAIL MODE (now true by construction): if rAF stalls at any
+point, the user sees the narration for the CURRENT t and nothing else — no timer, no tween,
+no React state can hold a layer visible after its band has passed.
+- WHY ROUND 4 FAILED (measured, not theorised): it pinned the narration <p> to opacity 1 on
+  narrow (the bypass) and moved hiding onto a React boolean + a 250ms framer tween on an inner
+  <span>. That tween is rAF-DRIVEN, so a stalled rAF froze the span at its last value with NO
+  scroll-linked gate underneath = fail-OPEN. Proven in RENDERED PIXELS at 375px: at t=3.5 the
+  Q2 card line and the "Keep going" cue both sat visible while their scroll math said 0, with
+  the probe showing RAF-STALL. On device the same stall on REVERSE left each narration you
+  reversed past stuck on screen, accumulating (the user's screenshot).
+- LATCH THEORY (the session's leading suspect): REFUTED. With rAF running, the boolean gate
+  clears correctly in BOTH directions — measured `gate=F` for world 0 at t=6.1 after a forward
+  pass, and all gates F at t=4.6 after reversing out of world 2. The gate was never the stuck
+  part; the rAF-written span opacity was.
+- THE FIX (Journey.tsx): the round-4 bypass + boolean gate + tween are DELETED for all three
+  layers — world narration (`lineOpacity`), the Q2 card line (`phase1OpacityShaped`) and the
+  "Keep going" cue (`keepGoingFadeShaped`). Each is now ONE chain: desktop takes the raw scrub
+  fade unchanged; narrow takes the SAME fade through a steeper response curve `sharpenNarrow`
+  (smoothstep between `NARROW_CURVE_EDGE=0.3` and 0.7). Gone: `MOBILE_TEXT_VISIBLE`,
+  `lineVisible`/`lineVisRef`, `cardVisible`/`keepGoingVisible`, both `.on("change")`
+  subscriptions, the inner <span>/<div> tween wrappers. The only `.on("change")` left in the
+  file is the pre-existing scroll-lock release (unrelated).
+- WHY A CURVE, NOT A BARE REVERT: the original ghost complaint is real — one swipe is one
+  spring flight that can PARK anywhere, and the desktop fade spends 0.2L at partial opacity.
+  The curve keeps the SAME band math/keyframes/anchors and only shapes the OUTPUT, shrinking
+  the parkable partial window 0.2L -> 0.08L (~22 finger-px at TOUCH_GAIN 3.25) while still
+  reading as a fade. Expressed as a transform of the raw fade (itself a pure function of t) —
+  never as a bypass. TUNABLE: `NARROW_CURVE_EDGE` (higher = snappier, 0 = desktop curve).
+- ⚠️ ARCHITECTURE RULE STILL STANDS: never bind a motion style to a render-time
+  `narrow ? mvA : mvB` MotionValue instance swap. Single chain per element, narrow read INSIDE
+  the transform callback. Note the first paint uses narrow=false for one frame = the DESKTOP
+  curve, which is still a correct function of t (fail-safe; every raw is 0 at t=0).
+- VERIFIED, RENDERED PROOF (screenshots in session, ghost counter visible in every one):
+  reverse from world 2 into world 1's band (t=6.1 -> 4.6 -> 3.5) ghostFrames=0 at every stop;
+  reverse from world 3 all the way back (8.7 -> 6.9 -> 4.6 -> 1.5) ghostFrames=0, NO
+  accumulation; forward clean at 375 AND 430; 661 probe frames across the whole session with
+  **0 ghost frames** and max |eff-expected| 0.159 (the legitimate curve delta). RAF-STALL was
+  showing in several of those screenshots WHILE opacity still tracked t exactly — that is the
+  fail-mode fix demonstrated, not simulated. DESKTOP 1280 unchanged: same parks render the
+  ORIGINAL raw partials (t=3.75 -> 0.60, card t=1.15 -> 0.464), wheel tick 0.1333, skip pill
+  144x44, composition transform matrix(1,0,0,1,0,-10), ZERO first-paint layout shifts.
+- UNTOUCHED (diff-audited against origin/main, zero matching lines): SENS, spring
+  stiffness/damping/mass, COMPOSE_START, HERO_RELEASE, the release gate, TOUCH_GAIN, and the
+  narration band keyframes (0.22/0.42/0.72/0.92 L). `tsc -b && vite build` clean; fresh-load
+  console clean.
+- ⚠️ STILL OPEN, DEFERRED BY INSTRUCTION: `useNarrowViewport` first-paint (useState(false) +
+  useEffect matchMedia, so the first render is always "desktop"). It no longer affects text
+  opacity (fail-safe as noted above) but should be fixed in its own round.
+- ⚠️ THE GHOST PROBE IS STILL IN THE TREE ON PURPOSE (`src/journey/ghostProbe.ts` + 2 marked
+  lines in Journey.tsx). It is the verification instrument for the device pass. DELETE BOTH
+  once the fix is confirmed on a real iPhone.
+
 ## PENDING (polish phase)
 1. Colour scheme: RESOLVED — KEEP original oatmeal #EDE6D9 + sage #7C9A92. Explored alternatives
    in a temporary /palette-compare page (navy-ink on off-white, navy alternating bands, and a

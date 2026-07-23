@@ -83,31 +83,54 @@ const SENS = 900; // px of wheel/swipe per unit of travel
     boundaries. Revisit only if 3.25 still feels dead on a real flick. */
 const TOUCH_GAIN = 3.25;
 
-/** MOBILE TEXT VISIBILITY THRESHOLD (2026-07-23 round 4 — the PROPER ghost
-    fix, replacing the snap-threshold approach). WHY: on touch, one swipe = one
-    spring flight that can PARK at any t; any text whose opacity is a direct
-    function of scroll then freezes at partial opacity indefinitely (the
-    real-device "ghost text" complaint). Thresholds/band-tweaks failed twice —
-    a parked spring can sit anywhere on a slope. FIX (mobile only): opacity is
-    DECOUPLED from scroll for the three parkable text layers (world narration,
-    the Q2 handoff card line, the "Keep going" cue). Visibility becomes a
-    BOOLEAN of t — "would the desktop scrub-fade be at >= this threshold?" —
-    and the rendered opacity is a short ~250ms timed tween toward that boolean
-    (instant under prefers-reduced-motion). A parked spring therefore renders
-    text FULLY visible or FULLY absent; partial opacity exists only during the
-    brief tween, never at rest. 0.5 = the fade midpoint, so the beats land
-    exactly where the desktop choreography's fades are half-done.
-    IMPLEMENTATION SHAPE (per layer): the scroll-linked chain stays on an OUTER
-    element but passes 1 on narrow (flag read INSIDE the transform callback);
-    an INNER element carries `animate={{opacity: narrow ? (visible?1:0) : 1}}`.
-    Desktop: outer = original raw scrub fade, inner = constant 1 -> unchanged.
-    ⚠️ ARCHITECTURE RULE (from the round-2/3 iOS regression): NEVER bind a
-    motion style to a render-time `narrow ? mvA : mvB` MotionValue instance
-    swap — narrow flips false->true one render after mount (async matchMedia
-    init) and a stale binding froze one world's narration on a real iPhone
-    while its sibling ran (two narrations superimposed). Single chain per
-    element, flag inside the callback, always. */
-const MOBILE_TEXT_VISIBLE = 0.5;
+/** MOBILE NARRATION RESPONSE CURVE (2026-07-24 round 5 — the ghost fix that
+    finally addresses the FAIL MODE, not just the symptom).
+
+    ⚠️ FAIL MODE, STATED PLAINLY: every text layer's opacity is a PURE FUNCTION
+    OF t, evaluated through the same MotionValue chain on every breakpoint. So
+    if rAF stalls at any point — mid-band, mid-swipe, on a bfcache restore, in
+    Low Power Mode — the user sees the narration for the CURRENT t and nothing
+    else. There is no timer, no tween, and no React state that can hold a text
+    layer visible after its t has passed. Nothing can freeze half-drawn.
+
+    WHAT THIS REPLACES (round 4, reverted here): opacity was DECOUPLED from
+    scroll on narrow — the <p> was pinned to 1 and a React boolean drove a
+    250ms framer tween on an inner <span>. That tween is rAF-driven, so a
+    stalled rAF froze the span at its last value with NO scroll-linked gate
+    underneath to correct it: fail-OPEN. Measured in rendered pixels: at
+    t=3.5 the Q2 card line and the "Keep going" cue both sat visible while
+    their scroll math said 0. On a real iPhone the same stall on REVERSE left
+    each narration you reversed past stuck on screen, accumulating.
+
+    WHY A CURVE AT ALL: the original ghost complaint is real — on touch, one
+    swipe is one spring flight that can PARK anywhere, and the desktop fade
+    spends 0.2L of travel at partial opacity, so a parked reader could sit on
+    a half-drawn line. The answer is NOT to leave the scroll chain, but to
+    make the mobile RESPONSE steeper: same band math, same keyframes, same
+    anchor points — only the output is shaped, so the partial-opacity window a
+    spring can park inside shrinks from 0.2L to 0.08L (~22 finger-px at
+    TOUCH_GAIN 3.25) while the transition still reads as a fade, not a cut.
+    Expressed as a transform of the raw fade (itself a pure function of t) —
+    never as a bypass. smoothstep keeps it C1-continuous, so there is no
+    visible corner where the ramp meets the clamp.
+
+    ⚠️ ARCHITECTURE RULE (from the round-2/3 iOS regression, still standing):
+    NEVER bind a motion style to a render-time `narrow ? mvA : mvB`
+    MotionValue instance swap — narrow flips false->true one render after
+    mount (async matchMedia init) and a stale binding froze one world's
+    narration on a real iPhone while its sibling ran. Single chain per
+    element, flag read INSIDE the transform callback, always. Note the first
+    paint uses narrow=false for one frame, i.e. the DESKTOP curve: that is
+    still a correct function of t (fail-safe, and every raw is 0 at t=0), not
+    a flash. The separate useNarrowViewport first-paint issue is NOT fixed in
+    this round — see CLAUDE.md. */
+const NARROW_CURVE_EDGE = 0.3;
+const sharpenNarrow = (v: number) => {
+  if (v <= NARROW_CURVE_EDGE) return 0;
+  if (v >= 1 - NARROW_CURVE_EDGE) return 1;
+  const u = (v - NARROW_CURVE_EDGE) / (1 - 2 * NARROW_CURVE_EDGE);
+  return u * u * (3 - 2 * u); // smoothstep — no corner at the clamp edges
+};
 
 /* ======================== PHASE-2 SEGMENT LAYOUT =========================
    Travel begins at t=1 (questions release). Each section's SCROLL LENGTH is
@@ -592,44 +615,18 @@ export default function Journey({
   );
   const skipPointerEvents = useTransform(skipFadeMobile, (v) => (v < 0.5 ? "none" : "auto"));
 
-  // BOOLEAN-TWEEN GHOST FIX (2026-07-23 round 4; see MOBILE_TEXT_VISIBLE at
-  // the top for the full rationale). Outer chains pass the raw scrub fade on
-  // desktop and a constant 1 on narrow (flag INSIDE the callback — never an
-  // instance swap); the inner elements carry the mobile boolean tween.
-  // Questions are unaffected: t is locked at 1 there, where phase1Opacity = 1
-  // (boolean: visible).
-  const phase1OpacityOuter = useTransform(phase1Opacity, (v) =>
-    narrowViewport ? 1 : v
+  // SCROLL-CHAIN OPACITY (2026-07-24 round 5; see the fail-mode note at
+  // sharpenNarrow). Both layers are a pure function of t on every breakpoint:
+  // desktop gets the raw scrub fade, narrow gets the same fade through the
+  // steeper response curve. One chain per element, narrow read INSIDE the
+  // callback — no bypass, no boolean gate, no tween, nothing rAF can freeze.
+  // Questions are unaffected: t is locked at 1 there, where phase1Opacity = 1.
+  const phase1OpacityShaped = useTransform(phase1Opacity, (v) =>
+    narrowViewport ? sharpenNarrow(v) : v
   );
-  const keepGoingFadeOuter = useTransform(keepGoingFade, (v) =>
-    narrowViewport ? 1 : v
+  const keepGoingFadeShaped = useTransform(keepGoingFade, (v) =>
+    narrowViewport ? sharpenNarrow(v) : v
   );
-  // Visibility booleans: track the raw scrub fades, setState ONLY on a flip
-  // across the 0.5 midpoint (ref-guarded; two or three flips per journey).
-  const [cardVisible, setCardVisible] = useState(true);
-  const cardVisRef = useRef(true);
-  const [keepGoingVisible, setKeepGoingVisible] = useState(true);
-  const keepGoingVisRef = useRef(true);
-  useEffect(() => {
-    const un1 = phase1Opacity.on("change", (v) => {
-      const vis = v >= MOBILE_TEXT_VISIBLE;
-      if (vis !== cardVisRef.current) {
-        cardVisRef.current = vis;
-        setCardVisible(vis);
-      }
-    });
-    const un2 = keepGoingFade.on("change", (v) => {
-      const vis = v >= MOBILE_TEXT_VISIBLE;
-      if (vis !== keepGoingVisRef.current) {
-        keepGoingVisRef.current = vis;
-        setKeepGoingVisible(vis);
-      }
-    });
-    return () => {
-      un1();
-      un2();
-    };
-  }, [phase1Opacity, keepGoingFade]);
 
   const pose = POSE_BY_PHASE[phase];
   const jolting = gagStage === "jolt";
@@ -669,7 +666,7 @@ export default function Journey({
         {/* PHASE 1: robot host + card on plain oatmeal */}
         <motion.div
           style={{
-            opacity: phase1OpacityOuter,
+            opacity: phase1OpacityShaped,
             y: phase1Y,
             pointerEvents: phase === "handoff" || phase === "done" ? "none" : "auto",
           }}
@@ -677,15 +674,10 @@ export default function Journey({
         >
           {/* The whole composition scales down (never up) on short viewports,
               robot and card together so the perch stays flush. The small y
-              nudge optically centers it against the skip button's top weight.
-              The animate opacity is the MOBILE boolean tween (constant 1 on
-              desktop); scale/y live in style, no property conflict. */}
+              nudge optically centers it against the skip button's top weight. */}
           <motion.div
             ref={compRef}
             style={{ scale: fit, y: -10 }}
-            initial={false}
-            animate={{ opacity: narrowViewport ? (cardVisible ? 1 : 0) : 1 }}
-            transition={{ duration: reduce ? 0 : 0.25, ease: "easeOut" }}
             className="flex w-full max-w-xl flex-col items-center"
           >
             {/* The robot host: perched on the card's top edge, scooting to a
@@ -878,18 +870,11 @@ export default function Journey({
               the cold-open cue's weight (full ink, 14px bold, SVG chevron);
               every sm: override below restores the original desktop quiet
               treatment byte-for-byte. */}
-          {/* Outer: the desktop scrub-linked fade (passes 1 on narrow).
-              Inner: the mobile boolean tween (constant 1 on desktop). Two
-              nested elements because style-MV and animate cannot share one
-              element's opacity. */}
-          <motion.div style={{ opacity: keepGoingFadeOuter }}>
-            <motion.div
-              initial={false}
-              animate={{ opacity: narrowViewport ? (keepGoingVisible ? 1 : 0) : 1 }}
-              transition={{ duration: reduce ? 0 : 0.25, ease: "easeOut" }}
-              className="flex flex-col items-center gap-2.5 text-ink sm:gap-2 sm:text-ink/55"
-            >
-              <span className="text-sm font-bold uppercase tracking-[0.28em] sm:text-xs sm:font-medium sm:tracking-[0.22em]">Keep going</span>
+          <motion.div
+            style={{ opacity: keepGoingFadeShaped }}
+            className="flex flex-col items-center gap-2.5 text-ink sm:gap-2 sm:text-ink/55"
+          >
+            <span className="text-sm font-bold uppercase tracking-[0.28em] sm:text-xs sm:font-medium sm:tracking-[0.22em]">Keep going</span>
             <motion.svg
               animate={reduce ? undefined : { y: [0, 7, 0] }}
               transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
@@ -911,7 +896,6 @@ export default function Journey({
             >
               &darr;
             </motion.span>
-            </motion.div>
           </motion.div>
         </motion.div>
       )}
@@ -1004,27 +988,17 @@ function WorldLayer({
   // Narrow portrait screens see only a slim slice of the landscape scene;
   // reframe that slice on the character's face.
   const narrow = useNarrowViewport();
-  const reduce = useReducedMotion();
 
-  // BOOLEAN-TWEEN GHOST FIX (2026-07-23 round 4; rationale at
-  // MOBILE_TEXT_VISIBLE). Outer <p> keeps the scroll-linked chain (raw on
-  // desktop, constant 1 on narrow — flag INSIDE the callback, never an
-  // instance swap); the inner span tweens to the visibility boolean on
-  // mobile. Parked spring => the line renders fully 0 or fully 1, never a
-  // frozen partial fade.
-  const lineOpacityOuter = useTransform(lineOpacityRaw, (v) => (narrow ? 1 : v));
-  const [lineVisible, setLineVisible] = useState(false);
-  const lineVisRef = useRef(false);
-  useEffect(() => {
-    const unsub = lineOpacityRaw.on("change", (v) => {
-      const vis = v >= MOBILE_TEXT_VISIBLE;
-      if (vis !== lineVisRef.current) {
-        lineVisRef.current = vis;
-        setLineVisible(vis);
-      }
-    });
-    return unsub;
-  }, [lineOpacityRaw]);
+  // NARRATION OPACITY = PURE FUNCTION OF t, BOTH BREAKPOINTS (2026-07-24
+  // round 5). Desktop gets the raw scrub fade unchanged; narrow gets the SAME
+  // fade (same band math, same keyframes) through the steeper response curve.
+  // One chain, narrow read INSIDE the callback — no bypass, no boolean gate,
+  // no rAF tween. FAIL MODE: if rAF stalls at any point, the line renders the
+  // value for the CURRENT t and nothing else; it cannot be left on screen
+  // after its band has passed. See sharpenNarrow at the top of this file.
+  const lineOpacity = useTransform(lineOpacityRaw, (v) =>
+    narrow ? sharpenNarrow(v) : v
+  );
 
   return (
     <div className="absolute inset-0">
@@ -1052,17 +1026,10 @@ function WorldLayer({
             phone width) forces the same left-aligned two-line treatment as
             desktop for ALL three lines. sm:max-w-md = desktop byte-identical. */}
         <motion.p
-          style={{ opacity: lineOpacityOuter, y: lineY }}
+          style={{ opacity: lineOpacity, y: lineY }}
           className="max-w-[9.5em] font-display text-[clamp(1.8rem,3.6vw,3rem)] font-medium leading-[1.12] text-balance text-ink sm:max-w-md"
         >
-          <motion.span
-            initial={false}
-            animate={{ opacity: narrow ? (lineVisible ? 1 : 0) : 1 }}
-            transition={{ duration: reduce ? 0 : 0.25, ease: "easeOut" }}
-            className="block"
-          >
-            {line}
-          </motion.span>
+          {line}
         </motion.p>
       </div>
     </div>
