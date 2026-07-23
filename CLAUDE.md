@@ -1487,14 +1487,24 @@ ui-ux-pro-max (44px touch floor, cue visibility).
    via sm: overrides (144x44, padding 10px 20px, font 12px, min-h 44, before hidden — verified).
 - Regression suite after: mobile skip click pre-arrival still finishes the intro; desktop hero
   scrub frame 122 @ scrollY 3000 drawn; console 0 errors; `tsc -b && vite build` clean.
-- ⚠️ PART B — MOBILE SCROLL FEEL: DIAGNOSED, NOT CHANGED (awaiting user approval). The journey is
-  touch-driven 1:1 (`drive(lastTouch - y)`, SENS=900px/unit, native momentum killed by
-  preventDefault, none synthesized). Total = ~9.84 units ≈ 8,900px of literal finger travel ≈
-  18-25 swipes (a swipe ≈ 350-600px, flick momentum DISCARDED) => the reported strain. Options:
-  (A, recommended) mobile TOUCH_GAIN ~2.5 multiplier on touch deltas only — one line, low risk;
-  (B) synthesize touchend momentum decay — native feel, medium-high risk (new physics in frozen
-  journey: release gating, question hard-lock, decay cancellation); (C) shorter mobile LEN table —
-  highest blast radius (SEG feeds every transform). Do NOT change SENS itself (shared with wheel).
+- PART B — MOBILE TOUCH GAIN SHIPPED (2026-07-23, Option A approved + implemented). The diagnosis:
+  the journey was touch-driven 1:1 (`drive(lastTouch - y)`, SENS=900px/unit tuned for wheels,
+  native momentum killed by preventDefault, none synthesized) => ~9.84 units ≈ 8,900px of literal
+  finger travel ≈ 18-25 swipes. FIX: `TOUCH_GAIN = 2.5` (Journey.tsx ~L77, right under SENS,
+  LIVE-TUNABLE via HMR — change ONLY this number, never SENS which desktop wheel shares).
+  Applied in onTouchMove as `drive((lastTouch - y) * (narrowMq.matches ? TOUCH_GAIN : 1))` — a
+  LIVE matchMedia (max-width: 639px), so rotation mid-intro picks the right gain and touch on
+  >=640px viewports (iPad landscape) stays 1:1. NEW COST: ~3,560 finger-px ≈ 9 swipes measured
+  end-to-end (1 swipe completes the cold open; 8 x 450px swipes cross all worlds/tunnels/arrival).
+  VERIFIED at 375 AND 430 (gain exactly 2.5x: 100 finger-px -> 0.2778 units), plus the full
+  mobile contract under gained swipes: Q1 hard-lock holds (target frozen during questions),
+  reverse clamps at the target-1 floor (questions never replay), mid-journey reverse symmetric
+  (6.0 -> 3.5 over two reverse swipes), release gate fires and the journey unmounts into the
+  hero (introSeen set). DESKTOP PROVEN UNTOUCHED at 1280: one 120px wheel tick -> exactly 0.1333
+  (=120/SENS) and a desktop-width touch -> ungained 0.1111 (=100/SENS). Part A fixes re-verified
+  after the change (ghost snap 0, world lines 2, skip opacity 0 at arrival). Option B (touchend
+  momentum synthesis) considered and DEFERRED — new physics near the release gate / question
+  hard-lock / reverse boundaries; revisit only if 2.5 still feels dead on a real flick.
 
 ## PENDING (polish phase)
 1. Colour scheme: RESOLVED — KEEP original oatmeal #EDE6D9 + sage #7C9A92. Explored alternatives

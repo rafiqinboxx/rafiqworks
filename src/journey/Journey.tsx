@@ -61,6 +61,21 @@ const PERCH_BY_PHASE: Record<Phase, number> = {
 
 const SENS = 900; // px of wheel/swipe per unit of travel
 
+/** MOBILE TOUCH GAIN (2026-07-23, Part B of the mobile round) — LIVE-TUNABLE.
+    Touch deltas are multiplied by this on NARROW (<640px) viewports only.
+    WHY: the journey maps finger movement 1:1 into the same SENS=900 divisor
+    that was tuned for wheel input, and preventDefault kills native flick
+    momentum with nothing synthesized in its place — so the full journey cost
+    ~8,900px of literal finger dragging (~18-25 swipes; the real-device strain
+    complaint). At 2.5 the journey costs ~3,560 finger-px ≈ 7-10 swipes.
+    Wheel, keyboard, and any touch at >=640px are UNAFFECTED (gain 1). Raising
+    this makes swipes travel further (fewer swipes, faster-feeling); lowering
+    it is more cinematic but more work. Change ONLY this number — never SENS,
+    which desktop wheel pacing shares. (Option B — synthesizing touchend
+    momentum — was considered and DEFERRED: new physics near the release gate /
+    question hard-lock / reverse boundaries, not worth the risk yet.) */
+const TOUCH_GAIN = 2.5;
+
 /* ======================== PHASE-2 SEGMENT LAYOUT =========================
    Travel begins at t=1 (questions release). Each section's SCROLL LENGTH is
    set here in travel units (1 unit = SENS px of wheel); boundaries are
@@ -389,6 +404,10 @@ export default function Journey({
       drive(e.deltaY);
     };
     let lastTouch: number | null = null;
+    // Live media query (not a captured boolean) so a rotation/resize mid-intro
+    // picks the right gain on the very next touch event. Touch on a >=640px
+    // viewport (e.g. iPad landscape) stays 1:1, same as before.
+    const narrowMq = window.matchMedia("(max-width: 639px)");
     const onTouchStart = (e: TouchEvent) => {
       lastTouch = e.touches[0].clientY;
     };
@@ -396,7 +415,8 @@ export default function Journey({
       if (lastTouch == null || doneRef.current) return;
       e.preventDefault();
       const y = e.touches[0].clientY;
-      drive(lastTouch - y);
+      // MOBILE ONLY: amplify the finger delta (see TOUCH_GAIN at the top).
+      drive((lastTouch - y) * (narrowMq.matches ? TOUCH_GAIN : 1));
       lastTouch = y;
     };
     const onKey = (e: KeyboardEvent) => {
