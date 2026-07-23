@@ -9,6 +9,8 @@ import {
 } from "framer-motion";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { COLD_OPEN_LINES, Q1, Q2, WORLDS, type Q2Key } from "./copy";
+// GHOST PROBE — ⚠️ TEMPORARY DIAGNOSTIC, remove with src/journey/ghostProbe.ts
+import { startGhostProbe } from "./ghostProbe";
 import HeroStage from "../components/HeroStage";
 
 type Phase = "cold" | "q1" | "gag" | "q2" | "handoff" | "done";
@@ -280,6 +282,12 @@ export default function Journey({
   const target = useMotionValue(0);
   const spring = useSpring(target, { stiffness: 120, damping: 30, mass: 0.5 });
   const t = reduce ? target : spring;
+
+  // GHOST PROBE — ⚠️ TEMPORARY DIAGNOSTIC, remove with src/journey/ghostProbe.ts
+  useEffect(
+    () => startGhostProbe(target, t, { spark: SEG.spark, surge: SEG.surge, build: SEG.build }),
+    [target, t]
+  );
 
   // ---- phase state (ref mirror so input listeners read the latest) --------
   const [phase, setPhase] = useState<Phase>("cold");
