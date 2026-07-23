@@ -67,14 +67,19 @@ const SENS = 900; // px of wheel/swipe per unit of travel
     that was tuned for wheel input, and preventDefault kills native flick
     momentum with nothing synthesized in its place — so the full journey cost
     ~8,900px of literal finger dragging (~18-25 swipes; the real-device strain
-    complaint). At 2.5 the journey costs ~3,560 finger-px ≈ 7-10 swipes.
+    complaint). At 2.5 the journey cost ~3,560 finger-px ≈ 9 swipes — still
+    reported as "slightly draggy" on the real device, so 2.5 -> 3.25
+    (2026-07-23 round 2): full journey ≈ 2,725 finger-px ≈ 6-7 natural swipes.
     Wheel, keyboard, and any touch at >=640px are UNAFFECTED (gain 1). Raising
     this makes swipes travel further (fewer swipes, faster-feeling); lowering
     it is more cinematic but more work. Change ONLY this number — never SENS,
-    which desktop wheel pacing shares. (Option B — synthesizing touchend
-    momentum — was considered and DEFERRED: new physics near the release gate /
-    question hard-lock / reverse boundaries, not worth the risk yet.) */
-const TOUCH_GAIN = 2.5;
+    which desktop wheel pacing shares. NOTE ON "SMOOTHNESS": gain buys fewer
+    stop-start cycles, but the residual stop-dead-on-lift feel is the missing
+    touchend momentum (preventDefault kills the native flick). The lever for
+    that is Option B — synthesizing touchend momentum — still DEFERRED by
+    decision: new physics near the release gate / question hard-lock / reverse
+    boundaries. Revisit only if 3.25 still feels dead on a real flick. */
+const TOUCH_GAIN = 3.25;
 
 /* ======================== PHASE-2 SEGMENT LAYOUT =========================
    Travel begins at t=1 (questions release). Each section's SCROLL LENGTH is
@@ -726,24 +731,35 @@ export default function Journey({
       </motion.div>
 
       {/* Scroll cue at the cold open (mobile only; desktop uses the in-flow
-          cue below the card). PROMINENCE BUMP (2026-07-23, real-device
-          feedback: ink/55 read as nearly invisible on a phone in daylight):
-          ink/55 -> ink/85, label 12px medium -> 13px semibold with the site's
-          standard 0.24em eyebrow tracking, arrow lg -> xl. Still quiet text on
-          the page — deliberately NOT a pill, so it never reads as a tappable
-          control next to the real Skip button. sm:hidden = desktop untouched. */}
+          cue below the card). PROMINENCE BUMP 2 (2026-07-23 round 2 — the
+          first bump, ink/55 -> ink/85 + 13px semibold + a text glyph arrow,
+          was STILL too faint on the real device; a phone user given no
+          visible slider needs an unmistakable "this scrolls" signal): label
+          is now full ink, 14px BOLD at the site's widest eyebrow tracking,
+          and the arrow is a drawn SVG chevron (28px, 2.5px stroke) — a text
+          glyph can never render heavier than its font, an SVG stroke can.
+          Still plain text on the page — deliberately NOT a pill, so it never
+          reads as a tappable control next to the real Skip button.
+          sm:hidden = desktop untouched. */}
       <motion.div
         style={{ opacity: scrollCueOpacity }}
-        className="pointer-events-none absolute inset-x-0 bottom-8 flex flex-col items-center gap-2 text-ink/85 sm:hidden"
+        className="pointer-events-none absolute inset-x-0 bottom-8 flex flex-col items-center gap-2.5 text-ink sm:hidden"
       >
-        <span className="text-[13px] font-semibold uppercase tracking-[0.24em]">Scroll</span>
-        <motion.span
-          animate={reduce ? undefined : { y: [0, 6, 0] }}
+        <span className="text-sm font-bold uppercase tracking-[0.28em]">Scroll</span>
+        <motion.svg
+          animate={reduce ? undefined : { y: [0, 7, 0] }}
           transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
-          className="text-xl"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={2.5}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="h-7 w-7"
+          aria-hidden="true"
         >
-          &darr;
-        </motion.span>
+          <path d="m6 9 6 6 6-6" />
+        </motion.svg>
       </motion.div>
 
       {/* Keep-going cue once the questions release into the worlds */}
@@ -754,12 +770,32 @@ export default function Journey({
           transition={{ duration: reduce ? 0 : 0.5, delay: reduce ? 0 : 0.4 }}
           className="pointer-events-none absolute inset-x-0 bottom-8 flex justify-center"
         >
-          <motion.div style={{ opacity: keepGoingFade }} className="flex flex-col items-center gap-2 text-ink/55">
-            <span className="text-xs font-medium uppercase tracking-[0.22em]">Keep going</span>
+          {/* MOBILE PROMINENCE (2026-07-23 round 2): during the worlds/tunnels
+              — most of the intro — the bottom indicator is THIS cue, and it
+              was the thin one (12px medium ink/55). On mobile it now matches
+              the cold-open cue's weight (full ink, 14px bold, SVG chevron);
+              every sm: override below restores the original desktop quiet
+              treatment byte-for-byte. */}
+          <motion.div style={{ opacity: keepGoingFade }} className="flex flex-col items-center gap-2.5 text-ink sm:gap-2 sm:text-ink/55">
+            <span className="text-sm font-bold uppercase tracking-[0.28em] sm:text-xs sm:font-medium sm:tracking-[0.22em]">Keep going</span>
+            <motion.svg
+              animate={reduce ? undefined : { y: [0, 7, 0] }}
+              transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2.5}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="h-7 w-7 sm:hidden"
+              aria-hidden="true"
+            >
+              <path d="m6 9 6 6 6-6" />
+            </motion.svg>
             <motion.span
               animate={reduce ? undefined : { y: [0, 6, 0] }}
               transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
-              className="text-lg"
+              className="hidden text-lg sm:inline-block"
             >
               &darr;
             </motion.span>
