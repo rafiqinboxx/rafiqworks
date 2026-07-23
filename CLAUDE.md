@@ -1445,6 +1445,17 @@ anywhere; the other three appeared only in dead `ASSETS` keys and in the one-off
   (`character-hero.webp?v=2`, naturalWidth 1122, no canvas); console 0 errors; `tsc -b && vite
   build` clean.
 
+## PUSHED TO GITHUB (2026-07-23) — private repo, deploy target Hostinger
+- Remote: `origin` = `https://github.com/rafiqinboxx/rafiqworks.git` (PRIVATE). Branch `main`
+  tracks `origin/main`. Plain push of existing history — nothing rewritten/squashed.
+- Pre-push cleanup: `tsconfig.node.tsbuildinfo` (build cache) and `.claude/settings.local.json`
+  (machine-specific permission grants) UNTRACKED via `git rm --cached` and added to `.gitignore`;
+  both remain on disk. `assets-src/` (hero-frame rebuild inputs) and the root source masters are
+  DELIBERATELY tracked and pushed — they are the only way to regenerate the flow frames.
+- HOSTINGER DEPLOY SETTINGS: Node.js Web App from this repo; build command `npm run build`
+  (= `tsc -b && vite build`), output dir `dist` (~15M). Verified reproducible from tracked files
+  only (clean-room `npm ci` + build in a scratch clone, byte-identical bundle hashes, Node 20).
+
 ## PENDING (polish phase)
 1. Colour scheme: RESOLVED — KEEP original oatmeal #EDE6D9 + sage #7C9A92. Explored alternatives
    in a temporary /palette-compare page (navy-ink on off-white, navy alternating bands, and a

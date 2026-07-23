@@ -4,6 +4,7 @@ node_modules/
 # build output
 dist/
 tsconfig.tsbuildinfo
+tsconfig.node.tsbuildinfo
 
 # logs
 *.log
@@ -20,3 +21,5 @@ npm-debug.log*
 
 # globally-installed design skills (frontend-design, ui-ux-pro-max, etc.) — tooling, not portfolio code
 .claude/skills/
+# machine-specific Claude Code permission grants — local tooling state, not project config
+.claude/settings.local.json
