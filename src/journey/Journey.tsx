@@ -81,21 +81,23 @@ const SENS = 900; // px of wheel/swipe per unit of travel
     boundaries. Revisit only if 3.25 still feels dead on a real flick. */
 const TOUCH_GAIN = 3.25;
 
-/** MOBILE GHOST-TEXT SNAP (2026-07-23 round 2) — shared by ALL THREE parkable
-    text layers (world narration, the Q2 handoff card line via phase1Opacity,
-    and the "Keep going" cue via keepGoingFade). WHY: on touch, one swipe = one
-    spring flight that can PARK at any t; any text sitting on a fade slope then
-    renders at partial opacity indefinitely (the real-device "ghost text"
-    complaint — reverse browsing is park-and-look, so reverse exposes it most).
-    The first fix (0.12, narration only) patched one of three layers and only
-    the bottom sliver of its range: measured parked ghosts at 0.46 (Q2 line,
-    t=1.15), 0.82 ("Keep going", t=1.35), 0.48 (narration, t=5.9). Below 0.3 a
-    line is no longer readable as text, only as smudge — so snap it to fully
-    invisible; the 0 -> 0.3 jump while MOVING is masked by spring motion (same
-    argument as the 0.12 snap, correct scope this time). Applied on NARROW
-    only; desktop keeps the raw fade math everywhere. */
+/** MOBILE GHOST-TEXT SNAP THRESHOLD (2026-07-23) — shared by ALL THREE
+    parkable text layers (world narration, the Q2 handoff card line via
+    phase1Opacity, and the "Keep going" cue via keepGoingFade). WHY: on touch,
+    one swipe = one spring flight that can PARK at any t; any text sitting on a
+    fade slope then renders at partial opacity indefinitely (the real-device
+    "ghost text" complaint — reverse browsing is park-and-look, so reverse
+    exposes it most). Below 0.3 a line is no longer readable as text, only as
+    smudge — snap it to fully invisible; the 0 -> 0.3 jump while MOVING is
+    masked by spring motion. Applied on NARROW only, always as a SINGLE
+    MotionValue chain with the narrow flag read inside the transform callback —
+    NEVER as a render-time `narrow ? mvA : mvB` instance swap (the round-2
+    band-rewrite + instance-swap variant put two worlds' narrations on a real
+    iPhone simultaneously and was reverted; original fade bands restored).
+    Desktop passes raw values through everywhere. NOTE: parks in the 0.3-1.0
+    part of a slope still render partial text — the proper fix for that is
+    diagnosed in CLAUDE.md (round-3 Part B) and awaits a decision. */
 const GHOST_SNAP = 0.3;
-const snapGhost = (v: number) => (v < GHOST_SNAP ? 0 : v);
 
 /* ======================== PHASE-2 SEGMENT LAYOUT =========================
    Travel begins at t=1 (questions release). Each section's SCROLL LENGTH is
@@ -533,19 +535,6 @@ export default function Journey({
   const phase1Y = useTransform(t, [1, 1.28], [0, -48]);
   const scrollCueOpacity = useTransform(t, [0, 0.12], [1, 0]);
   const keepGoingFade = useTransform(t, [1.3, 1.55], [1, 0]);
-  // NARROW variants (see GHOST_SNAP at the top): a threshold alone cannot fix
-  // a park at e.g. t=1.15, where the desktop band still reads 0.46 — so on
-  // mobile the fade BANDS also complete much earlier ([1,1.12] card exit,
-  // [1.15,1.3] cue exit), and snapGhost kills the sub-0.3 tail of the steeper
-  // slope. Net: parked anywhere past ~1.08 / ~1.26 renders EXACTLY 0; at the
-  // t=1 reverse floor the card is fully back (designed reversibility). The
-  // faster exits are imperceptible in motion at TOUCH_GAIN 3.25 — one swipe
-  // (~1.6 units) crosses both old and new bands in a single flight.
-  // Questions are unaffected: t is locked at 1 there, where phase1Opacity = 1.
-  const phase1OpacityNarrowRaw = useTransform(t, [1, 1.12], [1, 0]);
-  const phase1OpacitySnapped = useTransform(phase1OpacityNarrowRaw, snapGhost);
-  const keepGoingFadeNarrowRaw = useTransform(t, [1.15, 1.3], [1, 0]);
-  const keepGoingFadeSnapped = useTransform(keepGoingFadeNarrowRaw, snapGhost);
 
   // MOBILE ONLY (2026-07-23): fade the Skip button out as the hero ARRIVAL
   // composes. On mobile the arrival is the V1 hero whose HEADLINE sits at the
@@ -562,6 +551,25 @@ export default function Journey({
     [1, 0]
   );
   const skipPointerEvents = useTransform(skipFadeMobile, (v) => (v < 0.5 ? "none" : "auto"));
+
+  // GHOST SNAP on narrow (see GHOST_SNAP at the top) — REVERTED BANDS
+  // (2026-07-23 round 3): the round-2 narrow-only band rewrite ([1,1.12] card,
+  // [1.15,1.3] cue, compressed narration) shipped alongside a render-time
+  // MotionValue-instance swap (`narrow ? snappedMV : rawMV`) and the real
+  // iPhone then showed TWO worlds' narrations superimposed — worse than the
+  // original single faint ghost. The bands are restored to the ORIGINAL
+  // choreography; only the snap threshold survives, applied as a SINGLE
+  // MotionValue chain with the narrow flag read inside the transform callback
+  // (the proven pre-round-2 architecture: no instance swapping anywhere, so a
+  // stale binding can never freeze one layer while its sibling runs live).
+  // Desktop passes raw values through (narrowViewport is false there).
+  // Questions are unaffected: t is locked at 1 there, where phase1Opacity = 1.
+  const phase1OpacitySnapped = useTransform(phase1Opacity, (v) =>
+    narrowViewport && v < GHOST_SNAP ? 0 : v
+  );
+  const keepGoingFadeSnapped = useTransform(keepGoingFade, (v) =>
+    narrowViewport && v < GHOST_SNAP ? 0 : v
+  );
 
   const pose = POSE_BY_PHASE[phase];
   const jolting = gagStage === "jolt";
@@ -601,7 +609,7 @@ export default function Journey({
         {/* PHASE 1: robot host + card on plain oatmeal */}
         <motion.div
           style={{
-            opacity: narrowViewport ? phase1OpacitySnapped : phase1Opacity,
+            opacity: phase1OpacitySnapped,
             y: phase1Y,
             pointerEvents: phase === "handoff" || phase === "done" ? "none" : "auto",
           }}
@@ -805,7 +813,7 @@ export default function Journey({
               the cold-open cue's weight (full ink, 14px bold, SVG chevron);
               every sm: override below restores the original desktop quiet
               treatment byte-for-byte. */}
-          <motion.div style={{ opacity: narrowViewport ? keepGoingFadeSnapped : keepGoingFade }} className="flex flex-col items-center gap-2.5 text-ink sm:gap-2 sm:text-ink/55">
+          <motion.div style={{ opacity: keepGoingFadeSnapped }} className="flex flex-col items-center gap-2.5 text-ink sm:gap-2 sm:text-ink/55">
             <span className="text-sm font-bold uppercase tracking-[0.28em] sm:text-xs sm:font-medium sm:tracking-[0.22em]">Keep going</span>
             <motion.svg
               animate={reduce ? undefined : { y: [0, 7, 0] }}
@@ -910,39 +918,28 @@ function WorldLayer({
     recedeInto ? [inW[0], outW[0], outW[1]] : [inW[0], b],
     recedeInto ? [1.08, 1, 0.955] : [1.08, 1]
   );
-  // Desktop narration fade — untouched original math.
   const lineOpacityRaw = useTransform(
     t,
     [a + 0.22 * L, a + 0.42 * L, a + 0.72 * L, a + 0.92 * L],
     [0, 1, 1, 0]
   );
-  // MOBILE GHOST-TEXT FIX 2 (2026-07-23 round 2; supersedes the 0.12 snap —
-  // that patched only the bottom sliver of the parkable range, and a parked
-  // spring can sit ANYWHERE on the fade slope, e.g. measured 15% narration
-  // over a 36% world + growing tunnel at t=6.44, and 48% mid-entrance at
-  // t=5.9). Narrow only, three changes:
-  //  1. STEEPER, LATER fade-in [0.35L, 0.47L] (desktop [0.22L, 0.42L]): the
-  //     line enters only once its world is fully resolved, and the partial-
-  //     opacity entrance band a spring can park inside shrinks ~40%.
-  //  2. STEEPER, EARLIER fade-out [0.72L, 0.82L] — fully gone BEFORE the
-  //     world's own recede begins (outW starts at 0.88L for a standard world,
-  //     at b for the recede-into world) — so the line can never be parked
-  //     over a receding/gone world or a growing tunnel.
-  //  3. snapGhost (0.3): any parked value below 0.3 renders fully invisible.
-  const lineOpacityNarrowRaw = useTransform(
-    t,
-    [a + 0.35 * L, a + 0.47 * L, a + 0.72 * L, a + 0.82 * L],
-    [0, 1, 1, 0]
-  );
-  const lineOpacityNarrow = useTransform(lineOpacityNarrowRaw, snapGhost);
-  const lineYDesktop = useTransform(t, [a + 0.22 * L, a + 0.42 * L], [24, 0]);
-  const lineYNarrow = useTransform(t, [a + 0.35 * L, a + 0.47 * L], [24, 0]);
+  const lineY = useTransform(t, [a + 0.22 * L, a + 0.42 * L], [24, 0]);
 
   // Narrow portrait screens see only a slim slice of the landscape scene;
   // reframe that slice on the character's face.
   const narrow = useNarrowViewport();
-  const lineOpacity = narrow ? lineOpacityNarrow : lineOpacityRaw;
-  const lineY = narrow ? lineYNarrow : lineYDesktop;
+
+  // MOBILE GHOST-TEXT SNAP (2026-07-23 round 3 — original band choreography
+  // RESTORED; the round-2 compressed bands + MotionValue-instance swap put two
+  // worlds' narrations on a real iPhone simultaneously and were reverted).
+  // Kept: the GHOST_SNAP (0.3) floor — a parked spring can leave the line at
+  // a faint sub-readable opacity on the fade slopes (framer restDelta, or a
+  // reader parking a swipe inside the window); below 0.3 the line renders
+  // fully invisible on narrow. Single MV chain, narrow read in the callback —
+  // no instance swapping. Desktop returns the raw value unchanged.
+  const lineOpacity = useTransform(lineOpacityRaw, (v) =>
+    narrow && v < GHOST_SNAP ? 0 : v
+  );
 
   return (
     <div className="absolute inset-0">

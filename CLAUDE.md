@@ -1583,6 +1583,82 @@ mechanism record — each fix verified against the exact parked states from the 
   and text-opacity probes must scope to the z-[60] overlay or they match the main site's
   hidden Summit/HeroStage cues behind it.
 
+## MOBILE ROUND 3 (2026-07-23) — round-2 ghost-band rewrite REVERTED (regression on device);
+## 4 new diagnoses AWAITING APPROVAL
+Real-iPhone test of 4d062b4: #4 plate OK, #5 pill OK, cues OK, gain OK — but ghost text got
+WORSE: TWO worlds' narrations superimposed, travelling with reverse-scroll (screenshot).
+PART A SHIPPED — REVERT of the round-2 fade-band rewrite, keeping the GHOST_SNAP threshold:
+- RESTORED to original choreography: narration bands [0.22L,0.42L,0.72L,0.92L] + lineY
+  [0.22L,0.42L]; card exit [1,1.28] (phase1Opacity); "Keep going" exit [1.3,1.55]
+  (keepGoingFade). KEPT: GHOST_SNAP=0.3 on all three layers — but now ALWAYS as a SINGLE
+  MotionValue chain with the narrow flag read inside the transform callback (the proven
+  pre-round-2 architecture). The round-2 `narrow ? snappedMV : rawMV` RENDER-TIME INSTANCE
+  SWAPS are gone everywhere. ⚠️ ARCHITECTURE RULE going forward: never bind a motion style to
+  a ternary of two MotionValues that switches on the narrow flag — narrow flips false->true
+  one render after mount (async matchMedia init), and on the real iPhone the rebind left one
+  world's narration bound stale/live while its sibling ran, i.e. two narrations at once. The
+  pane could NOT reproduce it (144-175 rAF frames sampled across reverse flights on both
+  input paths, 0 frames with two narrations >0.02 — opacity here is a pure function of one t),
+  which is itself the evidence: the simultaneity requires the device-side stale-binding
+  failure mode, and the revert removes that mechanism by construction.
+- VERIFIED after revert (375 + 430): 0 simultaneous-narration frames on reverse; snap active
+  (parked raw 0.10 @ t=3.85 and 0.15 @ t=6.44 render 0); the ORIGINAL single-ghost class
+  returns as expected (parked 0.60 @ t=3.75, 0.62 @ t=5.9 — mid-slope parks above the
+  threshold still show partial text; the real fix is Part B item 2 below). #4 plate (opacity 1
+  at settle park, world covered), #5 pill (128x34.5, box invariant under font swap),
+  TOUCH_GAIN 3.25 (40 finger-px -> 0.1444 units), cues, all intact. Desktop: wheel tick
+  0.1333, raw fade values everywhere. `tsc -b && vite build` clean; fresh-load console clean
+  (the 4 Journey error entries in the pane's cumulative log are the mid-edit HMR TDZ crash —
+  fixed before commit; always mark a console boundary before judging).
+- TDZ GOTCHA (hit during this round): `useTransform(mv, v => narrowViewport && ...)` computes
+  its initial value IMMEDIATELY — the transform must be declared AFTER `narrowViewport`.
+PART B/C — DIAGNOSED, NO CHANGES, AWAITING APPROVAL:
+1. DESKTOP PACING (user: "feels faster/smoother"): objectively UNCHANGED. Wheel tick 0.1333
+   (=120/SENS) measured identical pre/post; targeted diff audit of 063c1df..HEAD shows ZERO
+   functional changes to SENS / LEN / SEG / spring / COMPOSE_START / HERO_RELEASE (comment
+   lines only); journey length still 9.84 units ≈ 74 wheel ticks. The Part A revert therefore
+   undoes nothing pacing-related. Perceived speed = the freeze/flash fixes (R19 handoff, FOUT
+   pill) + stronger cues reading as flow. To deliberately speed desktop up: add a
+   `WHEEL_GAIN` constant next to TOUCH_GAIN (multiply e.deltaY for wheel input only) — NEVER
+   touch SENS (shared by touch pacing via the same divisor).
+2. GHOST TEXT ROOT CAUSE (band-tweaking has now failed twice — stop): scroll-driven opacity +
+   a spring that PARKS at arbitrary t structurally guarantees frozen partial fades. Options:
+   (a) higher snap threshold (0.5+): trivial, but any threshold leaves a parkable partial band
+   and makes fades choppier — incomplete, low risk. (b) touchend settle-nudge (if lift parks
+   target inside a fade band, nudge to the nearest band edge): deterministic, no continuous
+   physics, but moves the WORLD too (whole t nudges — visible drift after lift), must respect
+   the q-locks/floor/release gate — medium risk. (c) mutually-exclusive narration mounting:
+   fixes only simultaneity (already fixed by revert), not partial fades — wrong tool.
+   (d) RECOMMENDED — decouple narration opacity from scroll on narrow: visibility = boolean of
+   t (inside band or not), opacity = short TIMED tween (~250ms, framer animate) toward that
+   boolean. A parked spring then always renders text fully visible or fully absent — partial
+   states exist only during the brief tween, never at rest. Desktop keeps scrub-linked fades;
+   reduced-motion uses instant swap. Risk: low-medium (changes mobile fade FEEL; no timer
+   drives t itself, so the scroll-driven architecture stands). Apply the same treatment to the
+   card line + "Keep going" cue.
+3. FIRST-CARD DEAD BEAT (mobile): drive()'s cold branch flips to q1 only at `next >= 0.999`,
+   but the cold text is fully faded by t=0.4 (coldOpacity [0,0.4]) — t∈(0.4,1) is a BLANK
+   CARD dead zone. At gain 3.25 the visible cold text spans only the first ~111 finger-px of
+   the ~277px cold segment; a hesitant first swipe (~110-270px) strands the reader in the
+   blank zone until swipe 2 crosses 0.999 ("scroll 1 blanks, scroll 2 brings Q1"). Q1's
+   CardContent then enters with its own 0.5s timed animation (fine once mounted). PROPOSED
+   FIX (mobile only): in the cold branch, flip at `next >= 0.4` when narrowMq.matches —
+   exactly where the cold text finishes fading, so the FIRST swipe of any realistic length
+   lands Q1 directly; target still set to 1 at the flip (spring/cold math unchanged); desktop
+   keeps 0.999. Risk: low, one conditional.
+4. ROBOT FLASH ON DESKTOP LOAD: the viewport-fit scale — `const [fit, setFit] = useState(1)`
+   measured in a plain useEffect (Journey.tsx ~L325-340) and applied as `style={{scale: fit}}`
+   (~L623). useEffect runs AFTER first paint, so short viewports paint the robot+card at
+   scale 1 then snap down (reproduced at 1280x620: fit≈0.75, robot 300px -> 225.5px; at
+   1280x800 fit=1 so no flash — the user's window is shorter than the composition + 96px
+   headroom). ⚠️ METHOD FINDING: buffered layout-shift audits CANNOT catch this class —
+   `scale` is a CSS transform and transforms are exempt from layout-shift tracking (measured:
+   0 LS entries while the 25% shrink reproduced). First-paint transform state needs an rAF/
+   layout-effect check instead. PROPOSED FIX: switch the fit measure (and the sibling
+   shiftBudget measure, same pattern, robot x-position) from useEffect to useLayoutEffect —
+   runs after DOM layout but BEFORE paint, so the first painted frame is already scaled.
+   Risk: low (one extra synchronous render pass at mount).
+
 ## PENDING (polish phase)
 1. Colour scheme: RESOLVED — KEEP original oatmeal #EDE6D9 + sage #7C9A92. Explored alternatives
    in a temporary /palette-compare page (navy-ink on off-white, navy alternating bands, and a
