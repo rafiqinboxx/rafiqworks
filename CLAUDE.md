@@ -1528,42 +1528,60 @@ verification had passed while the device still failed. Part B (shipped, mobile-o
    attribute every post-first-paint geometry change to its element. This round's 1280 load:
    ZERO layout-shift entries (skip 143.7x44 from frame one, mobile cue display:none, gain 1).
    `tsc -b && vite build` clean; console clean.
-PART A — DIAGNOSED, NO CHANGES, AWAITING APPROVAL (mechanisms proven in-session):
-- #3 GHOST TEXT ON REVERSE (still present): the prior <0.12 snap patched only ONE of THREE
-  text layers, and only the bottom sliver of its range. On touch, one swipe = one spring
-  flight that can PARK at any t; parked positions render (a) world narration at 12-99% on its
-  0.2L fade slopes (e.g. t=6.44: line at ~15% over a 36% world + growing tunnel), (b) the Q2
-  handoff card line "Fair. Plenty to see. Keep scrolling." at t∈(1,1.28) via phase1Opacity —
-  NO snap at all, measured 0.46 at t=1.15, and (c) the "Keep going" cue re-lighting at
-  t∈(1.3,1.55) via keepGoingFade — NO snap, measured 0.41-0.82 over tunnel-A/fragments.
-  Reverse exposes it because reverse browsing is park-and-look and re-lights bands already
-  left. Proposed fix (mobile-only): shared snap-below-threshold (~0.3) on ALL THREE opacity
-  transforms + end the narration fade-out band BEFORE the world recede starts on narrow.
-  Risk: low; a 0->0.3 opacity jump is masked by spring motion (same reasoning as the 0.12
-  snap, just correct scope this time).
-- #4 WORLD 3 BEHIND HERO AT MOBILE HANDOFF (screenshot bug): same code path as desktop
-  (HeroArrival -> HeroStage), but on narrow HeroStage renders the V1 static hero — a
-  TRANSPARENT CUTOUT with no backing plate — while R19's COMPOSE_START=0.02 deliberately
-  overlaps the arrival with World-3's recede (world fades out over settle 0..0.45). Desktop
-  hides the overlap behind the OPAQUE palette-matched v2 canvas plate; mobile has no plate, so
-  the office scene shows through/around the figure, and a parked spring (one swipe = one
-  flight) FREEZES the double exposure — reproduced pixel-for-pixel vs the user's screenshot at
-  settle 0.19 (world-build.webp opacity 0.581 under a fully-composed cutout). Proposed fix
-  (mobile-only, pick one): (a) narrow-only opaque oatmeal plate behind the arriving portrait,
-  fading in with the compose so World 3 is covered early (surgical, timing untouched), or
-  (b) sequential timing on narrow (world fully out, then compose) — requires a narrow RELEASE
-  point too, longer mobile lock. Recommend (a). Risk: low/additive; desktop untouched.
-- #5 DESKTOP SKIP FLASH (regression report): NOT the narrow guard (desktop steady-state is
-  correct 144x44; sm: cascade verified winning in the built CSS). It is a FOUT: Google Fonts
-  loads with display=swap, the label first paints in system-ui (measured 82.1px vs Hanken's
-  76.7px at 12px), so the pill paints ~150px wide and SHRINKS ~6px when Hanken arrives —
-  buffered layout-shift caught it at t=162ms in dev (cached font); on a cold network the swap
-  window is the reported ~1s. Height never changes (min-h-44). PRE-EXISTING (same font/label/
-  12px before a4ccd11), newly noticed — not caused by the mobile round. Proposed fixes:
-  (a) fixed-width pill (w-[9rem] justify-center) — trivial, scoped; (b) size-adjust-matched
-  local fallback @font-face — kills every FOUT shift site-wide, medium effort; (c) self-host +
-  preload the used weights — biggest fix, touches the font pipeline. Risk: (a) none, (b)
-  metrics tuning, (c) asset pipeline change.
+PART A — ALL THREE RESOLVED (2026-07-23, approved and shipped; diagnoses below kept for the
+mechanism record — each fix verified against the exact parked states from the diagnosis):
+- #3 GHOST TEXT ON REVERSE — FIXED (Journey.tsx, narrow only). Diagnosis: the prior <0.12 snap
+  patched only ONE of THREE text layers, and only the bottom sliver of its range. On touch,
+  one swipe = one spring flight that can PARK at any t; parked positions rendered (a) world
+  narration at 12-99% on its fade slopes, (b) the Q2 handoff card line via phase1Opacity (no
+  snap, 0.46 at t=1.15), (c) the "Keep going" cue via keepGoingFade (no snap, 0.82 at t=1.35).
+  FIX (a threshold alone was NOT enough — 0.46/0.82 sit above any sane threshold, caught in
+  verification): shared `GHOST_SNAP=0.3` + `snapGhost()` (top of Journey.tsx) on all three,
+  AND the narrow fade BANDS complete much earlier so the cited parks fall to raw 0:
+  card exit [1,1.12] (desktop [1,1.28]); cue exit [1.15,1.3] (desktop [1.3,1.55]); narration
+  in [0.35L,0.47L] / out [0.72L,0.82L] (desktop [0.22L,0.42L]/[0.72L,0.92L]) — the out band
+  now ends BEFORE any world recede begins (0.88L standard, b for the recede-into world), and
+  lineY tracks the narrow in-band. VERIFIED at 375: t=1.15 Q2 line 0, t=1.35 cue 0, t=5.9
+  narration 0, t=6.44 narration 0, while designed states hold (narration full mid-world at
+  t=6.1; card returns at the t=1 reverse floor; cue reads 0.8 in its show window at t=1.18).
+  Desktop at the same parks renders the ORIGINAL raw values (0.47 / 0.809 / 0.587). The faster
+  exits are imperceptible in motion: one swipe at gain 3.25 ≈ 1.6 units crosses old and new
+  bands alike in a single spring flight.
+- #4 WORLD 3 BEHIND HERO AT MOBILE HANDOFF — FIXED (option a, HeroArrival in Journey.tsx).
+  Diagnosis: same code path as desktop, but on narrow HeroStage renders the V1 static hero —
+  a TRANSPARENT CUTOUT with no backing plate — while R19's COMPOSE_START=0.02 deliberately
+  overlaps the arrival with World-3's recede; desktop hides the overlap behind the OPAQUE
+  palette-matched v2 canvas plate, mobile had nothing, and a parked spring FROZE the double
+  exposure (reproduced pixel-for-pixel vs the device screenshot at settle 0.19, world-build
+  at opacity 0.581 under the cutout). FIX: narrow-gated `<motion.div>` plate (`bg-oatmeal
+  paper-veil`, so covered state = the arrival's resting background) rendered inside the
+  arrival container UNDER HeroStage, opacity = composeProgress over [0,0.15] — World 3 fully
+  covered by compose 0.15, before the portrait is substantially in (portOpacity completes at
+  0.5). Phone sequence is now: world washes to plain background -> character resolves -> text.
+  Compose/RELEASE timing untouched (option b rejected); reverse symmetric (plate fades back
+  out into World 3); desktop renders NO plate (verified 0 plate divs at 1280). VERIFIED: same
+  parked state (t=9.43) now shows the character on plain oatmeal, plate opacity 1, screenshot
+  in session.
+- #5 DESKTOP SKIP FLASH — FIXED (option a). Diagnosis: NOT the narrow guard — a FOUT. Google
+  Fonts display=swap paints the label in system-ui (~6px wider than Hanken), the auto-width
+  pill shrank ~6px at the swap (~1s on a cold network; caught by a buffered layout-shift
+  trace; pre-existing, newly noticed). FIX: fixed-width pill — `w-32` (mobile, = measured
+  127.98px steady) / `sm:w-[9rem]` (desktop, = measured 143.73px steady) + `justify-center
+  whitespace-nowrap`; the fallback's extra ~3px/side spills into the px padding, never past
+  the pill edge. VERIFIED: steady size unchanged both breakpoints (128x34.5 / 144x44); box
+  bit-identical under a forced font-family swap (the deterministic FOUT simulation) on both;
+  1280 fresh load = ZERO buffered layout-shift entries.
+- ROUND-2 REGRESSION SUITE (all passed): full mobile journey at 375 via gained synthetic
+  swipes — cold swipe -> q1 hard-lock at exactly 1, Q1/Q2 answered, forward 1.625 units/swipe
+  (gain 3.25 intact), reverse symmetric (5.87 -> 2.63 over two swipes, floor holds), release
+  -> journey unmounts, introSeen=1, hero visible, overflow restored. Gain 3.25 + prominent
+  cues re-verified at 375 AND 430. Desktop: wheel tick exactly 0.1333 (SENS untouched), cues
+  original (in-flow 13px/600; Keep going 12px/500/ink-55 glyph), zero layout shifts at first
+  paint, console clean, `tsc -b && vite build` clean. TESTING GOTCHA for future rounds: after
+  `location.reload()` in the pane, WAIT and re-check `__journeyDebug.phase()==='cold'` before
+  driving — a script racing the reload drives the OLD document and produces phantom results;
+  and text-opacity probes must scope to the z-[60] overlay or they match the main site's
+  hidden Summit/HeroStage cues behind it.
 
 ## PENDING (polish phase)
 1. Colour scheme: RESOLVED — KEEP original oatmeal #EDE6D9 + sage #7C9A92. Explored alternatives

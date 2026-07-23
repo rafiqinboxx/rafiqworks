@@ -81,6 +81,22 @@ const SENS = 900; // px of wheel/swipe per unit of travel
     boundaries. Revisit only if 3.25 still feels dead on a real flick. */
 const TOUCH_GAIN = 3.25;
 
+/** MOBILE GHOST-TEXT SNAP (2026-07-23 round 2) — shared by ALL THREE parkable
+    text layers (world narration, the Q2 handoff card line via phase1Opacity,
+    and the "Keep going" cue via keepGoingFade). WHY: on touch, one swipe = one
+    spring flight that can PARK at any t; any text sitting on a fade slope then
+    renders at partial opacity indefinitely (the real-device "ghost text"
+    complaint — reverse browsing is park-and-look, so reverse exposes it most).
+    The first fix (0.12, narration only) patched one of three layers and only
+    the bottom sliver of its range: measured parked ghosts at 0.46 (Q2 line,
+    t=1.15), 0.82 ("Keep going", t=1.35), 0.48 (narration, t=5.9). Below 0.3 a
+    line is no longer readable as text, only as smudge — so snap it to fully
+    invisible; the 0 -> 0.3 jump while MOVING is masked by spring motion (same
+    argument as the 0.12 snap, correct scope this time). Applied on NARROW
+    only; desktop keeps the raw fade math everywhere. */
+const GHOST_SNAP = 0.3;
+const snapGhost = (v: number) => (v < GHOST_SNAP ? 0 : v);
+
 /* ======================== PHASE-2 SEGMENT LAYOUT =========================
    Travel begins at t=1 (questions release). Each section's SCROLL LENGTH is
    set here in travel units (1 unit = SENS px of wheel); boundaries are
@@ -517,6 +533,19 @@ export default function Journey({
   const phase1Y = useTransform(t, [1, 1.28], [0, -48]);
   const scrollCueOpacity = useTransform(t, [0, 0.12], [1, 0]);
   const keepGoingFade = useTransform(t, [1.3, 1.55], [1, 0]);
+  // NARROW variants (see GHOST_SNAP at the top): a threshold alone cannot fix
+  // a park at e.g. t=1.15, where the desktop band still reads 0.46 — so on
+  // mobile the fade BANDS also complete much earlier ([1,1.12] card exit,
+  // [1.15,1.3] cue exit), and snapGhost kills the sub-0.3 tail of the steeper
+  // slope. Net: parked anywhere past ~1.08 / ~1.26 renders EXACTLY 0; at the
+  // t=1 reverse floor the card is fully back (designed reversibility). The
+  // faster exits are imperceptible in motion at TOUCH_GAIN 3.25 — one swipe
+  // (~1.6 units) crosses both old and new bands in a single flight.
+  // Questions are unaffected: t is locked at 1 there, where phase1Opacity = 1.
+  const phase1OpacityNarrowRaw = useTransform(t, [1, 1.12], [1, 0]);
+  const phase1OpacitySnapped = useTransform(phase1OpacityNarrowRaw, snapGhost);
+  const keepGoingFadeNarrowRaw = useTransform(t, [1.15, 1.3], [1, 0]);
+  const keepGoingFadeSnapped = useTransform(keepGoingFadeNarrowRaw, snapGhost);
 
   // MOBILE ONLY (2026-07-23): fade the Skip button out as the hero ARRIVAL
   // composes. On mobile the arrival is the V1 hero whose HEADLINE sits at the
@@ -572,7 +601,7 @@ export default function Journey({
         {/* PHASE 1: robot host + card on plain oatmeal */}
         <motion.div
           style={{
-            opacity: phase1Opacity,
+            opacity: narrowViewport ? phase1OpacitySnapped : phase1Opacity,
             y: phase1Y,
             pointerEvents: phase === "handoff" || phase === "done" ? "none" : "auto",
           }}
@@ -776,7 +805,7 @@ export default function Journey({
               the cold-open cue's weight (full ink, 14px bold, SVG chevron);
               every sm: override below restores the original desktop quiet
               treatment byte-for-byte. */}
-          <motion.div style={{ opacity: keepGoingFade }} className="flex flex-col items-center gap-2.5 text-ink sm:gap-2 sm:text-ink/55">
+          <motion.div style={{ opacity: narrowViewport ? keepGoingFadeSnapped : keepGoingFade }} className="flex flex-col items-center gap-2.5 text-ink sm:gap-2 sm:text-ink/55">
             <span className="text-sm font-bold uppercase tracking-[0.28em] sm:text-xs sm:font-medium sm:tracking-[0.22em]">Keep going</span>
             <motion.svg
               animate={reduce ? undefined : { y: [0, 7, 0] }}
@@ -813,14 +842,25 @@ export default function Journey({
              (before: is part of the button's hit-testing box).
           2. FADES OUT during the hero arrival via skipFadeMobile (see the
              transform above) so it can never overlap the mobile hero headline;
-             pointer-events off once faded. Desktop gets NO style override. */}
+             pointer-events off once faded. Desktop gets NO style override.
+          FOUT FIX (2026-07-23 round 2): the pill is now FIXED-WIDTH
+          (w-32 = the measured 128px mobile steady width; sm:w-[9rem] = the
+          measured 143.7px desktop steady width) with centered, nowrap content.
+          WHY: Google Fonts loads with display=swap, so the label first paints
+          in system-ui (~6px wider than Hanken at these sizes) and the auto-
+          width pill visibly shrank ~6px at the swap (~1s on a cold network —
+          the reported desktop flash, caught by a buffered layout-shift trace).
+          With a fixed box the swap only re-centers the text inside; the
+          fallback's extra ~3px per side spills harmlessly into the px padding,
+          never past the pill edge. Steady-state size is unchanged on both
+          breakpoints (128 / 144 vs auto 127.98 / 143.73). */}
       <motion.button
         onClick={() => {
           onSkip?.();
           finish();
         }}
         style={narrowViewport ? { opacity: skipFadeMobile, pointerEvents: skipPointerEvents } : undefined}
-        className="group absolute right-5 top-5 z-[70] inline-flex items-center rounded-full border border-oatmeal/30 bg-ink px-4 py-2 text-[11px] font-medium uppercase tracking-[0.16em] text-oatmeal transition-colors duration-300 before:absolute before:-inset-x-2 before:-inset-y-2 before:content-[''] hover:bg-brown sm:right-8 sm:top-8 sm:min-h-[44px] sm:px-5 sm:py-2.5 sm:text-xs sm:before:hidden"
+        className="group absolute right-5 top-5 z-[70] inline-flex w-32 items-center justify-center whitespace-nowrap rounded-full border border-oatmeal/30 bg-ink px-4 py-2 text-[11px] font-medium uppercase tracking-[0.16em] text-oatmeal transition-colors duration-300 before:absolute before:-inset-x-2 before:-inset-y-2 before:content-[''] hover:bg-brown sm:right-8 sm:top-8 sm:min-h-[44px] sm:w-[9rem] sm:px-5 sm:py-2.5 sm:text-xs sm:before:hidden"
       >
         Skip intro
         <span className="ml-2 inline-block transition-transform duration-300 group-hover:translate-x-0.5">
@@ -870,27 +910,39 @@ function WorldLayer({
     recedeInto ? [inW[0], outW[0], outW[1]] : [inW[0], b],
     recedeInto ? [1.08, 1, 0.955] : [1.08, 1]
   );
+  // Desktop narration fade — untouched original math.
   const lineOpacityRaw = useTransform(
     t,
     [a + 0.22 * L, a + 0.42 * L, a + 0.72 * L, a + 0.92 * L],
     [0, 1, 1, 0]
   );
-  const lineY = useTransform(t, [a + 0.22 * L, a + 0.42 * L], [24, 0]);
+  // MOBILE GHOST-TEXT FIX 2 (2026-07-23 round 2; supersedes the 0.12 snap —
+  // that patched only the bottom sliver of the parkable range, and a parked
+  // spring can sit ANYWHERE on the fade slope, e.g. measured 15% narration
+  // over a 36% world + growing tunnel at t=6.44, and 48% mid-entrance at
+  // t=5.9). Narrow only, three changes:
+  //  1. STEEPER, LATER fade-in [0.35L, 0.47L] (desktop [0.22L, 0.42L]): the
+  //     line enters only once its world is fully resolved, and the partial-
+  //     opacity entrance band a spring can park inside shrinks ~40%.
+  //  2. STEEPER, EARLIER fade-out [0.72L, 0.82L] — fully gone BEFORE the
+  //     world's own recede begins (outW starts at 0.88L for a standard world,
+  //     at b for the recede-into world) — so the line can never be parked
+  //     over a receding/gone world or a growing tunnel.
+  //  3. snapGhost (0.3): any parked value below 0.3 renders fully invisible.
+  const lineOpacityNarrowRaw = useTransform(
+    t,
+    [a + 0.35 * L, a + 0.47 * L, a + 0.72 * L, a + 0.82 * L],
+    [0, 1, 1, 0]
+  );
+  const lineOpacityNarrow = useTransform(lineOpacityNarrowRaw, snapGhost);
+  const lineYDesktop = useTransform(t, [a + 0.22 * L, a + 0.42 * L], [24, 0]);
+  const lineYNarrow = useTransform(t, [a + 0.35 * L, a + 0.47 * L], [24, 0]);
 
   // Narrow portrait screens see only a slim slice of the landscape scene;
   // reframe that slice on the character's face.
   const narrow = useNarrowViewport();
-
-  // MOBILE GHOST-TEXT FIX (2026-07-23, real-device bug): on touch, one swipe =
-  // one spring flight — there are no follow-up wheel ticks to nudge the spring
-  // home, so it can REST (framer restDelta ~0.01 travel units) or simply be
-  // parked by the reader a hair inside the narration's fade window. On the
-  // 0.2L fade slope that residue renders the line at a faint few-percent
-  // opacity that then just sits there over the next tunnel. Snap anything
-  // below 12% to fully invisible on mobile; entering text jumps 0 -> 0.12
-  // mid-spring-flight, which is imperceptible. Desktop path returns the raw
-  // value unchanged.
-  const lineOpacity = useTransform(lineOpacityRaw, (v) => (narrow && v < 0.12 ? 0 : v));
+  const lineOpacity = narrow ? lineOpacityNarrow : lineOpacityRaw;
+  const lineY = narrow ? lineYNarrow : lineYDesktop;
 
   return (
     <div className="absolute inset-0">
@@ -1368,6 +1420,24 @@ function HeroArrival({ t, window: win }: { t: MotionValue<number>; window: [numb
   );
   const depthZero = useMotionValue(0);
 
+  // MOBILE ARRIVAL PLATE (2026-07-23 round 2, the World-3 bleed-through fix).
+  // On narrow the arriving hero is the V1 static portrait — a TRANSPARENT
+  // CUTOUT with no backing plate — while R19's compose window deliberately
+  // overlaps World-3's recede. Desktop hides that overlap behind the OPAQUE
+  // palette-matched v2 canvas plate; mobile had nothing, so the office scene
+  // showed through/around the figure, and a parked spring froze the double
+  // exposure (the real-device screenshot). FIX: an opaque oatmeal plate (with
+  // the same paper-veil grade as the arrival's resting background, so the
+  // covered state is identical to the post-recede state) fades in across the
+  // FIRST 15% of the compose — World 3 is fully covered by composeProgress
+  // 0.15, well before the portrait is substantially in (portOpacity completes
+  // at 0.5). Sequence on a phone is now: world washes out to plain background,
+  // THEN the character resolves, then text. Compose/RELEASE timing untouched;
+  // reverse stays symmetric (reversing fades the plate back out into World 3).
+  // Desktop renders NO plate (narrow-gated), so it is byte-identical.
+  const narrow = useNarrowViewport();
+  const plateOpacity = useTransform(composeProgress, [0, 0.15], [0, 1]);
+
   return (
     // ISOLATION: this hero layer is mounted (invisible) throughout the whole
     // journey, so it must never run motion or intercept clicks during the
@@ -1380,6 +1450,12 @@ function HeroArrival({ t, window: win }: { t: MotionValue<number>; window: [numb
     //                            the actual arrival. Ambient breath lives only
     //                            on the in-view main-site Summit.
     <div className="pointer-events-none absolute inset-0 flex items-center overflow-hidden paper-veil">
+      {narrow && (
+        <motion.div
+          style={{ opacity: plateOpacity }}
+          className="absolute inset-0 bg-oatmeal paper-veil"
+        />
+      )}
       <HeroStage composeProgress={composeProgress} depth={depthZero} breath={false} reduce={reduce} />
     </div>
   );
