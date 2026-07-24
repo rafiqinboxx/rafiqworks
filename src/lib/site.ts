@@ -15,11 +15,12 @@ const V = "?v=2";
 // would have pointed at 404s): `thinking` -> character-thinking.png,
 // `botFarewell` -> bot-farewell.png, and `photo` -> photo.png (whose file had
 // already been gone since the 2026-07-20 cleanup — a dangling key).
-// ⚠️ `character` and `hero` ALSO have 0 consumers here, but their FILES ARE LIVE
-// and must never be deleted: character.png is the favicon (referenced from
-// index.html, not from src/) and character-hero.webp is the mobile V1 hero
-// (referenced by the HERO_SRC literal in HeroStage.tsx). A "0 consumers = orphan"
-// scan will falsely flag both.
+// ⚠️ `character` and `hero` ALSO have 0 consumers here, but do not treat "0
+// consumers = orphan": character-hero.webp is the mobile V1 hero (referenced by
+// the HERO_SRC literal in HeroStage.tsx). character.png is NO LONGER the favicon
+// (2026-07-24 the favicon became the R monogram mark in public/ — favicon.ico /
+// favicon.svg / the PNG set, wired in index.html); the file is retained per
+// instruction, not deleted.
 export const ASSETS = {
   character: "/assets/character.png" + V,
   hero: "/assets/character-hero.webp" + V,
