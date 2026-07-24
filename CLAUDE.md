@@ -1809,6 +1809,47 @@ no React state can hold a layer visible after its band has passed.
   useEffect in Journey.tsx). DELETE all three once these three items are confirmed on the real
   iPhone. The temporary `data-ghost-vis` attribute from the diagnostic round is already gone.
 
+## MOBILE ROUND 7 (2026-07-24) — GHOST IS A COMPOSITOR ARTIFACT, NOT A DOM NODE
+## (diagnosis; no fix yet — awaiting device confirmation via the extended probe)
+Device (Chrome iOS / CriOS 150, bundle index-UYpuh1aG.js = d216e83, narrowMq true) shows TWO
+overlapping world narrations on REVERSE while the probe reports every narration <p> at eff=0,
+d=ok, rafStalled FALSE. So the visible text is NOT the elements the probe measures.
+- CODE: exactly ONE renderer of world narration copy — WorldLayer's `<motion.p>` at
+  Journey.tsx:1044, 3 instances (Journey.tsx:658-660). NO AnimatePresence (only mention is a
+  comment in main.tsx), NO portal, NO duplication, NO other component prints WORLDS[].line. The
+  other `{line}` (Journey.tsx:732-744) is COLD_OPEN_LINES (welcome card, different strings).
+- RUNTIME DOM (measured in-pane at t=2.778, query-by-text across ALL tags, leaf nodes):
+  exactly ONE node per narration string (nodeCount 1 each), all three `<p>` at opacity 0,
+  transform translateY(24px), willChange auto, visibility visible, ALL STACKED at the identical
+  rect [24,398,274,65] (each WorldLayer is absolute inset-0, so the 3 narration <p> overlap
+  pixel-for-pixel). No second DOM node exists.
+- CONCLUSION: the DOM is correct (all 0). The device pixels disagree with the DOM => a WebKit/
+  Chrome-iOS COMPOSITOR STALE-LAYER artifact. Each narration <p> is a transformed (translateY)
+  + opacity-animated element stacked on its siblings, next to a `will-change-transform`
+  <motion.img>; iOS retains the last-painted tiles of one/more of these layers when opacity
+  drops to 0, so old text persists as a ghost. Explains EVERY symptom: probe/DOM read 0
+  (correct); rafStalled false (not a JS/spring freeze); "opacity inconsistent, fades on forward,
+  returns on reverse/after crossing a world" (tiles refresh only when the compositor is forced
+  to repaint that region); device/Chrome-iOS only — the pane (Chromium desktop) composites
+  differently and has NEVER reproduced it (this is why 5 narration-chain rounds all passed the
+  pane). The d216e83 "regression" attribution is a red herring: the narration chain is
+  byte-identical f946740->d216e83 and measures 0; the compositor ghost is orthogonal and
+  non-deterministic.
+- PROBE EXTENDED (6437424, still diagnostic, still must be removed later): scanNarrationText()
+  in ghostProbe.ts queries EVERY leaf element by text content (not the known <p> selector),
+  reporting op/eff/translateY/willChange/visibility/rect/DOM-path per node. Overlay gained a
+  `txt=<count> txtVis=<rendered> anom=<n>` line; dump gained `textScan{maxScanCount,
+  maxScanVisible,anomalyFrames}` + `latestScan` + `textAnomalies`. DECISION RULE for the device
+  COPY: if the ghost is visible while `txtVis=0` and `txt=3`, the text is NO DOM node =
+  compositor confirmed; if `txtVis>0` or `txt>3`, there IS a DOM second-source (path in
+  textAnomalies). Verified in-pane: txt=3 txtVis=0 anom=0, latestScan = the 3 stacked <p> at 0.
+- LIKELY FIX DIRECTION (NOT applied, for the next round once device confirms compositor): force
+  the narration layer to drop its backing store at opacity 0 — e.g. set `visibility:hidden` (or
+  `content-visibility`) when opacity rounds to 0, or remove the promoting transform when parked,
+  or toggle a repaint. Mobile-only, must not touch the f946740 opacity chain / band math.
+- Build clean (bundle index-Q8ofcgR5.js after this commit); console clean; probe pushed for the
+  device pass.
+
 ## PENDING (polish phase)
 1. Colour scheme: RESOLVED — KEEP original oatmeal #EDE6D9 + sage #7C9A92. Explored alternatives
    in a temporary /palette-compare page (navy-ink on off-white, navy alternating bands, and a
