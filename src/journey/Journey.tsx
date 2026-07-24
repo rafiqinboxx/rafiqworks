@@ -839,7 +839,12 @@ export default function Journey({
         style={{ opacity: scrollCueOpacity }}
         className="pointer-events-none absolute inset-x-0 bottom-8 flex flex-col items-center gap-2.5 text-ink sm:hidden"
       >
-        <span className="text-sm font-bold uppercase tracking-[0.28em]">Scroll</span>
+        {/* "Scroll down" on mobile, not "Scroll" (2026-07-24 round 6): a phone
+            swipe is bidirectional and the chevron alone did not disambiguate,
+            so first-load users hesitated. The desktop in-flow cue above keeps
+            the shorter "Scroll" (a mouse wheel has an unambiguous default
+            direction). Fits one line at 375px. */}
+        <span className="text-sm font-bold uppercase tracking-[0.28em]">Scroll down</span>
         <motion.svg
           animate={reduce ? undefined : { y: [0, 7, 0] }}
           transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
@@ -856,20 +861,27 @@ export default function Journey({
         </motion.svg>
       </motion.div>
 
-      {/* Keep-going cue once the questions release into the worlds */}
-      {phase === "handoff" && (
+      {/* Keep-going cue once the questions release into the worlds.
+          DESKTOP-ONLY (2026-07-24 round 6): `!narrowViewport` — the cue is
+          NOT RENDERED on mobile at all (removed from the tree, not faded).
+          WHY: on desktop this is the quiet bottom indicator that says "the
+          questions are done, keep scrolling into the site." On a phone it
+          leaked in right under the Q2 handoff card ("...Keep scrolling.") the
+          moment handoff began — two "keep scrolling" prompts stacked, and the
+          swipe gesture is already established by this point, so it is pure
+          redundancy. NOTE it was NOT fail-open: after f946740 its opacity is
+          the pure-function sharpen chain (keepGoingFadeShaped), so it tracked
+          t correctly — it simply had no business rendering on mobile. Gating
+          on the narrow flag (single flag, read here in JSX — no MotionValue
+          instance swap) is the clean removal. Desktop keeps every sm: class
+          it had, byte-identical. */}
+      {phase === "handoff" && !narrowViewport && (
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: reduce ? 0 : 0.5, delay: reduce ? 0 : 0.4 }}
           className="pointer-events-none absolute inset-x-0 bottom-8 flex justify-center"
         >
-          {/* MOBILE PROMINENCE (2026-07-23 round 2): during the worlds/tunnels
-              — most of the intro — the bottom indicator is THIS cue, and it
-              was the thin one (12px medium ink/55). On mobile it now matches
-              the cold-open cue's weight (full ink, 14px bold, SVG chevron);
-              every sm: override below restores the original desktop quiet
-              treatment byte-for-byte. */}
           <motion.div
             style={{ opacity: keepGoingFadeShaped }}
             className="flex flex-col items-center gap-2.5 text-ink sm:gap-2 sm:text-ink/55"
@@ -1045,7 +1057,20 @@ function WorldLayer({
 
 /** True below the sm breakpoint (shared by tunnels + world framing). */
 function useNarrowViewport() {
-  const [narrow, setNarrow] = useState(false);
+  // SYNCHRONOUS FIRST-PAINT READ (2026-07-24 round 6). Previously this started
+  // `false` and corrected in a useEffect AFTER the first paint — so on a phone
+  // the very first rendered frame ran the DESKTOP branch of every narrow-gated
+  // transform for one frame (a sub-second ghost-text flash on cold load before
+  // the welcome card, introduced when the narration chain became a pure
+  // function of t in f946740: the desktop curve briefly showed a line the
+  // mobile curve would have snapped to 0). The lazy initializer reads
+  // matchMedia during the first render, so `narrow` is already correct on
+  // paint one — mobile AND desktop. The effect stays only to track live
+  // rotation/resize across the 639px boundary. (SSR guard: window may be
+  // undefined; this app is client-only, but the guard keeps it safe.)
+  const [narrow, setNarrow] = useState(
+    () => typeof window !== "undefined" && window.matchMedia("(max-width: 639px)").matches
+  );
   useEffect(() => {
     const mq = window.matchMedia("(max-width: 639px)");
     const apply = () => setNarrow(mq.matches);

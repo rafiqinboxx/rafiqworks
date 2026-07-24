@@ -1759,6 +1759,56 @@ no React state can hold a layer visible after its band has passed.
   lines in Journey.tsx). It is the verification instrument for the device pass. DELETE BOTH
   once the fix is confirmed on a real iPhone.
 
+## MOBILE ROUND 6 (2026-07-24) — first-paint narrow flag, intro KEEP-GOING cue removed on
+## mobile, "SCROLL DOWN" copy. Device-confirmed inputs from f946740: reverse ghost FIXED,
+## first-card dead beat FIXED; these three were the remainder.
+1. `useNarrowViewport` FIRST-PAINT (Journey.tsx ~L1047). Was `useState(false)` + a useEffect
+   that corrected AFTER first paint, so on a phone the first rendered frame ran the DESKTOP
+   branch of every narrow-gated transform for one frame. FIX: lazy initializer reads matchMedia
+   SYNCHRONOUSLY during the first render — `useState(() => typeof window !== "undefined" &&
+   window.matchMedia("(max-width: 639px)").matches)` — so `narrow` is correct on paint one,
+   mobile AND desktop. The effect stays only for live rotation/resize. Same pattern as the Skip
+   pill FOUT fix. VERIFIED: new initializer returns TRUE at 375 / FALSE at 1280 on render 1
+   (old was hardcoded false); a from-ms=0 rendered capture at 375 shows only the welcome card
+   visible (narration eff=0, cold card eff=1) with ZERO narration-flash frames, and the probe's
+   own first frame (ms≈15, mount) shows narration all 0. HONEST LIMIT: the pane can't hook
+   React's literal first commit, and narration opacity is 0 at cold-t on BOTH curve branches
+   (bands start at t≈3.17), so I could not independently reproduce a *text* flash in-pane — the
+   fix is the correct, requested belt-and-suspenders (no narrow-gated element can render a
+   desktop-branch frame on mobile now); device is the final confirmation.
+2. INTRO "KEEP GOING" CUE — now DESKTOP-ONLY (Journey.tsx ~L860). This is the cue BELOW the
+   intro card (the `{phase === "handoff" && ...}` block rendering the word "Keep going" + a
+   chevron), NOT the hero cue. What governed its visibility: mounted while React `phase ===
+   "handoff"`; opacity = `keepGoingFadeShaped` = the f946740 sharpen chain (pure function of t,
+   `keepGoingFade` over [1.3,1.55]) — so it was NOT fail-open, it was just RENDERING on mobile,
+   leaking in right under the Q2 handoff card ("...Keep scrolling.") the instant handoff began =
+   two "keep scrolling" prompts stacked. It signals "questions done, keep scrolling into the
+   site" — a desktop affordance; on mobile the swipe gesture is established by then. FIX: gate
+   the block on `phase === "handoff" && !narrowViewport` — NOT RENDERED on mobile (removed from
+   the tree, not opacity 0). Single narrow flag read in JSX, no MotionValue instance swap.
+   VERIFIED: at 375 AND 430 in the handoff state (both handoff keys), `document` has 0 spans
+   reading "Keep going" (proven absence, not opacity); screenshot of the EXACT user-device state
+   ("Good. He's solved plenty. Keep scrolling." card) now shows no cue below it. Desktop
+   UNCHANGED: cue present, eff=1, original quiet treatment 12px/500/ink-55.
+3. INTRO CUE COPY — mobile cold-open cue "Scroll" -> "Scroll down" (Journey.tsx ~L842, the
+   `sm:hidden` bottom cue). A phone swipe is bidirectional and the chevron alone didn't
+   disambiguate; first-load users hesitated. Fits one line at 375/430 (verified). The DESKTOP
+   in-flow cue (`sm:flex`, ~L804) keeps the shorter "Scroll" (a wheel has an unambiguous default
+   direction) — verified unchanged, count 1. OTHER directional strings on mobile: the "Keep
+   going" cue (removed on mobile, item 2); the hero cues ("KEEP SCROLLING" in PinnedHero, "KEEP
+   GOING" in HeroStage) are the HERO, not the intro, out of scope and unchanged.
+- NON-REGRESSION (f946740, the whole reason band-tweaking is banned): reverse from world 2 into
+  world 1's band and full reverse from world 3 -> ghostFrames 0 across 10,856 sampled frames;
+  reverse into world 1 renders ONLY "First, he connected with people." (single narration, no
+  accumulation). Desktop first paint: 0 layout-shift entries, wheel tick 0.1333, mobile cue
+  display:none. `tsc -b && vite build` clean (374.61 kB); fresh-load console clean.
+- UNTOUCHED (diff-audited vs HEAD f946740): SENS, spring, COMPOSE_START, HERO_RELEASE, release
+  gate, band math (0.22/0.42/0.72/0.92 L), TOUCH_GAIN, sharpenNarrow/NARROW_CURVE_EDGE and the
+  narration opacity chain — this round's diff is Journey.tsx only, +35/-10, none matching those.
+- ⚠️ THE GHOST PROBE IS STILL IN THE TREE (`src/journey/ghostProbe.ts` + the marked import and
+  useEffect in Journey.tsx). DELETE all three once these three items are confirmed on the real
+  iPhone. The temporary `data-ghost-vis` attribute from the diagnostic round is already gone.
+
 ## PENDING (polish phase)
 1. Colour scheme: RESOLVED — KEEP original oatmeal #EDE6D9 + sage #7C9A92. Explored alternatives
    in a temporary /palette-compare page (navy-ink on off-white, navy alternating bands, and a
