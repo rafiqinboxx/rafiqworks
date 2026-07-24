@@ -1878,8 +1878,41 @@ throughout, never in-pane). One-attempt fix, ship regardless.
   incl. opacity 0 (= CSS default, no-op), 0 first-paint layout shifts, wheel tick 0.1333, world
   narration renders normally (screenshot). `tsc -b && vite build` clean (bundle index-xNc6IY3x.js);
   console clean.
-- ⚠️ PROBE STILL LIVE (ghostProbe.ts + import + useEffect in Journey.tsx): remove after the
-  device confirms (fix works OR we ship as-is). Clean single-commit removal still ready.
+- PROBE REMOVED (2026-07-24, final): `src/journey/ghostProbe.ts` deleted; the import and the
+  `useEffect(startGhostProbe...)` in Journey.tsx removed. Verified: zero `ghostProbe`/`__ghost`/
+  `data-ghost` references remain in src/; no diagnostic overlay on mobile or desktop; live site
+  clean; `tsc -b && vite build` clean.
+
+## RESIDUAL GHOST — FINAL VERDICT (2026-07-24): device-specific iOS compositor artifact
+- WHAT IT IS: a reverse-scroll ghost where a past world's narration lingers on screen after its
+  band has passed. Root-caused (round 7) as a WebKit/iOS GPU compositor STALE-LAYER artifact,
+  NOT an application code bug: the narration <p> is a transformed (translateY) + opacity-animated
+  element stacked pixel-for-pixel on its two identical siblings; iOS retains the last-painted
+  tiles of the promoted layer when opacity reaches 0.
+- EVIDENCE IT IS DEVICE-LEVEL, NOT CODE: reproduced on ONE test iPhone in BOTH Safari AND Chrome
+  iOS (CriOS); CLEAN on two other phones (a friend's device + the second test device); survives
+  a full device restart; the DOM measured correct throughout (the probe read every narration
+  node at opacity 0 / effective 0, exactly 3 nodes, rafStalled FALSE, at the very moments the
+  screen showed overlapping text — i.e. the visible pixels never corresponded to any DOM node);
+  never reproduced in the automated pane (Chromium desktop composites differently). This is also
+  why five prior narration-chain rounds all passed in-pane while the device disagreed — they were
+  fixing a DOM/opacity bug that was already correct.
+- MITIGATION IN PLACE (round 8, shipped): WorldLayer narration <motion.p> carries
+  `visibility: lineVisibility` where `lineVisibility = useTransform(lineOpacity, o => narrow &&
+  o < 0.01 ? "hidden" : "visible")` — on a phone the element flips to visibility:hidden the
+  instant its rendered opacity hits ~0, which is the standard remedy to force WebKit to drop the
+  stale layer's backing store. Reads the already-computed lineOpacity; does not touch the
+  f946740 opacity chain / band math / sharpenNarrow / SENS / spring / release gate. Desktop is a
+  no-op (visibility stays "visible" = CSS default; provably unchanged: 0 first-paint layout
+  shifts, wheel tick 0.1333).
+- DID IT RESOLVE ON THE AFFECTED DEVICE: NOT CONFIRMED. The mitigation targets the exact
+  mechanism and verified correct in-pane (ghost-zone => visibility:hidden at 375/430), but the
+  pane cannot render the artifact, so only the affected iPhone can confirm. Per decision, this
+  was the single one-attempt fix and the issue is SHIPPED AS-IS regardless of outcome — no
+  further rounds. If it still shows on that one device, it is an accepted device-specific
+  cosmetic artifact (two of three test devices are already clean). If a future round is ever
+  sanctioned, the next-stronger lever is to also drop the promoting transform/`will-change` on
+  the narration <p> (and/or its sibling img) when hidden, not more opacity-chain changes.
 
 ## PENDING (polish phase)
 1. Colour scheme: RESOLVED — KEEP original oatmeal #EDE6D9 + sage #7C9A92. Explored alternatives
