@@ -1012,6 +1012,25 @@ function WorldLayer({
     narrow ? sharpenNarrow(v) : v
   );
 
+  // COMPOSITOR REPAINT (2026-07-24 round 8, the ghost-text fix). On iOS the
+  // narration <p> is a transformed (translateY) + opacity-animated element
+  // stacked on its identical siblings — WebKit promotes it to a GPU layer and
+  // RETAINS its last-painted tiles when opacity reaches 0, so old text lingers
+  // as a ghost the DOM says is gone (confirmed: probe reads opacity 0 while the
+  // device shows the text; reproduces in Safari AND Chrome iOS, clean on other
+  // phones = a device compositor artifact, not a code bug). Forcing
+  // visibility:hidden the instant the rendered opacity hits ~0 makes the
+  // compositor drop the layer's backing store instead of keeping stale tiles.
+  // This READS the already-computed lineOpacity — it adds NO fade logic and
+  // does not touch the f946740 chain / band math / sharpenNarrow. Single chain,
+  // narrow read INSIDE the callback (no MotionValue instance swap). DESKTOP:
+  // narrow=false -> always "visible" = the CSS default = a no-op (proven
+  // unchanged). Hiding below 0.01 is imperceptible (that opacity is already
+  // invisible), so a legitimate fade never pops. */
+  const lineVisibility = useTransform(lineOpacity, (o) =>
+    narrow && o < 0.01 ? "hidden" : "visible"
+  );
+
   return (
     <div className="absolute inset-0">
       <motion.img
@@ -1038,7 +1057,7 @@ function WorldLayer({
             phone width) forces the same left-aligned two-line treatment as
             desktop for ALL three lines. sm:max-w-md = desktop byte-identical. */}
         <motion.p
-          style={{ opacity: lineOpacity, y: lineY }}
+          style={{ opacity: lineOpacity, y: lineY, visibility: lineVisibility }}
           className="max-w-[9.5em] font-display text-[clamp(1.8rem,3.6vw,3rem)] font-medium leading-[1.12] text-balance text-ink sm:max-w-md"
         >
           {line}

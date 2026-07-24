@@ -1850,6 +1850,37 @@ d=ok, rafStalled FALSE. So the visible text is NOT the elements the probe measur
 - Build clean (bundle index-Q8ofcgR5.js after this commit); console clean; probe pushed for the
   device pass.
 
+## MOBILE ROUND 8 (2026-07-24) — COMPOSITOR-GHOST FIX: visibility:hidden at opacity 0
+Round 7 proved the reverse-ghost is a device compositor stale-layer artifact (reproduces in
+Safari AND Chrome iOS on one iPhone, clean on another, survives restart, DOM measures 0
+throughout, never in-pane). One-attempt fix, ship regardless.
+- FIX (Journey.tsx WorldLayer): a new derived `lineVisibility = useTransform(lineOpacity, o =>
+  narrow && o < 0.01 ? "hidden" : "visible")`, applied as `style={{..., visibility:
+  lineVisibility}}` on the narration <motion.p>. When the rendered opacity reaches ~0 on narrow,
+  the element goes visibility:hidden, forcing WebKit to stop painting it and drop the promoted
+  layer's backing store (the stale tiles = the ghost). READS the already-computed lineOpacity —
+  adds NO fade logic, does NOT touch the f946740 chain / band math / sharpenNarrow / SENS /
+  spring / release gate (diff-audited vs origin/main: only a comment line matches those).
+  Single chain, narrow read INSIDE the callback (no MotionValue instance swap). Hiding below
+  0.01 is imperceptible, so a legitimate fade never pops.
+- WILL IT WORK — HONEST: this targets the exact mechanism and is the standard iOS opacity-ghost
+  remedy; visibility:hidden normally forces the backing-store drop. LIMIT: it's a
+  compositor-level artifact, so success depends on WebKit actually de-compositing on
+  visibility:hidden — if the sibling `will-change-transform`/the <p>'s own translate keeps the
+  layer promoted, the tile may persist and a stronger step (drop the transform/ will-change when
+  hidden) would be needed. This was the least-invasive variant per instruction; if it doesn't
+  clear on device, we SHIP AS-IS and remove the probe (no further rounds — user directive).
+- VERIFIED IN-PANE (the pane can't show the artifact, but proves the DOM/visibility contract):
+  375 + 430 — narration fades correctly forward and reverse; in-band opacity>0 => visibility
+  visible (t=3.25 world1 opacity 0.156 visible; t=5.9 world2 opacity 0.957 visible), ghost-zone
+  opacity 0 => visibility hidden (t=2.778 and t=5.374, the exact device-ghost states: all three
+  hidden). DESKTOP 1280 provably unchanged: visibility="visible" for all narrations at every t
+  incl. opacity 0 (= CSS default, no-op), 0 first-paint layout shifts, wheel tick 0.1333, world
+  narration renders normally (screenshot). `tsc -b && vite build` clean (bundle index-xNc6IY3x.js);
+  console clean.
+- ⚠️ PROBE STILL LIVE (ghostProbe.ts + import + useEffect in Journey.tsx): remove after the
+  device confirms (fix works OR we ship as-is). Clean single-commit removal still ready.
+
 ## PENDING (polish phase)
 1. Colour scheme: RESOLVED — KEEP original oatmeal #EDE6D9 + sage #7C9A92. Explored alternatives
    in a temporary /palette-compare page (navy-ink on off-white, navy alternating bands, and a
