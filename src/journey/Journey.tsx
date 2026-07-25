@@ -624,7 +624,19 @@ export default function Journey({
   const jolting = gagStage === "jolt";
 
   return (
-    <div className="fixed inset-0 z-[60] overflow-hidden bg-oatmeal">
+    // IN-APP BROWSER COVERAGE (X/Twitter on iOS). `fixed inset-0` sizes this
+    // box to exactly the fixed-position containing block the engine reports.
+    // X's in-app WKWebView paints a region TALLER than that box, so a strip
+    // opened along the bottom and exposed the hero, which sits permanently in
+    // normal flow beneath us (App renders MainScroll and Journey as siblings).
+    // The fix extends what this element PAINTS without touching its box: a
+    // solid, blur-free shadow floods oatmeal outward on every side. Deliberately
+    // NOT a min-height floor in lvh/dvh — growing the box also grows every
+    // `absolute inset-0` child, which measurably re-centers the card (+48px at
+    // 800px tall) and drops the `bottom-8` scroll cues below the fold. A shadow
+    // changes no geometry, adds no node, and never contributes to scrollable
+    // overflow, so the intro composition and the hero handoff are untouched.
+    <div className="fixed inset-0 z-[60] overflow-hidden bg-oatmeal shadow-[0_0_0_100vmax] shadow-oatmeal">
       {/* Eject-gag jolt wraps the whole stage: edges pull in, warm dim, snap back */}
       <motion.div
         animate={
