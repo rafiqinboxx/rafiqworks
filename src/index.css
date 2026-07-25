@@ -62,6 +62,22 @@
   }
 }
 
+/* Height floor for the intro's short-viewport backdrop (see Journey.tsx).
+   X/Twitter's iOS in-app browser paints a region TALLER than the box it hands
+   a position:fixed element, which left a strip at the bottom showing the hero
+   underneath the intro. This childless plate is sized past ANY viewport
+   definition the engine can report: the largest viewport unit plus a generous
+   overshoot. Two declarations, not @supports — a browser that cannot parse
+   `lvh` drops the second and keeps the vh fallback, which is no worse than the
+   pre-fix behaviour. Deliberately NOT inside @layer utilities: custom classes
+   there are subject to Tailwind's purge, and this must always ship.
+   Childless by contract — never add content here, or it would need the
+   geometry review the intro root's own children required. */
+.intro-backdrop {
+  height: calc(100vh + 25vh);
+  height: calc(100lvh + 25vh);
+}
+
 /* Custom thin scrollbar in-palette (desktop) */
 @media (pointer: fine) {
   * {

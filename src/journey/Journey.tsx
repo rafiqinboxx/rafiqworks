@@ -624,19 +624,35 @@ export default function Journey({
   const jolting = gagStage === "jolt";
 
   return (
-    // IN-APP BROWSER COVERAGE (X/Twitter on iOS). `fixed inset-0` sizes this
-    // box to exactly the fixed-position containing block the engine reports.
-    // X's in-app WKWebView paints a region TALLER than that box, so a strip
-    // opened along the bottom and exposed the hero, which sits permanently in
-    // normal flow beneath us (App renders MainScroll and Journey as siblings).
-    // The fix extends what this element PAINTS without touching its box: a
-    // solid, blur-free shadow floods oatmeal outward on every side. Deliberately
-    // NOT a min-height floor in lvh/dvh — growing the box also grows every
-    // `absolute inset-0` child, which measurably re-centers the card (+48px at
-    // 800px tall) and drops the `bottom-8` scroll cues below the fold. A shadow
-    // changes no geometry, adds no node, and never contributes to scrollable
-    // overflow, so the intro composition and the hero handoff are untouched.
-    <div className="fixed inset-0 z-[60] overflow-hidden bg-oatmeal shadow-[0_0_0_100vmax] shadow-oatmeal">
+    <>
+      {/* SHORT-VIEWPORT BACKDROP (X/Twitter's iOS in-app browser).
+          The intro root below is `fixed inset-0`, so its box is exactly the
+          fixed-position containing block the engine reports. X's in-app
+          WKWebView PAINTS a region taller than that box, so a strip opened
+          along the bottom and exposed the hero, which sits permanently in
+          normal flow beneath us (App renders MainScroll and Journey as
+          siblings). Two approaches were tried and failed/rejected:
+          - box-shadow flooding oatmeal outward (5ee368c): X clips painting at
+            the containing block, so the ink overflow was clipped too. That
+            rules out the whole family (shadow, outline, ::before overflow) —
+            anything painting OUTSIDE the element's own box is clipped.
+          - a min-height floor in lvh on the root itself: growing that box also
+            grows every `absolute inset-0` child, measurably re-centering the
+            card (+48px at 800px tall) and dropping the `bottom-8` scroll cues
+            below the fold.
+          So the coverage lives on its own element with NO CHILDREN: growing its
+          box shifts nothing, and the extra height is real box, not ink overflow,
+          so it is not subject to the clip that killed the shadow. Sits at z-[55]
+          — above the hero (no z-index) and below the intro root (z-[60]) — so it
+          only ever fills a gap and never occludes the intro. Height comes from
+          `.intro-backdrop` in index.css (100lvh + a 25vh overshoot, with a vh
+          fallback). Rendered inside this same return, so it mounts and unmounts
+          in exact lockstep with the intro and can never outlive the handoff. */}
+      <div
+        aria-hidden
+        className="intro-backdrop pointer-events-none fixed inset-x-0 top-0 z-[55] bg-oatmeal"
+      />
+    <div className="fixed inset-0 z-[60] overflow-hidden bg-oatmeal">
       {/* Eject-gag jolt wraps the whole stage: edges pull in, warm dim, snap back */}
       <motion.div
         animate={
@@ -952,6 +968,7 @@ export default function Journey({
         </span>
       </motion.button>
     </div>
+    </>
   );
 }
 
