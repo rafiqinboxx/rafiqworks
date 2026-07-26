@@ -22,8 +22,11 @@ import { useRef } from "react";
    the centered Thesis aphorism.
 
    Two deliberate typographic beats:
-     1. NAME "Hi, I'm Rafiq." is larger than a small kicker so it registers as
-        the greeting; the statement still dominates the column.
+     1. NAME "Hi, I'm Syed Rafiq Ahmed." is larger than a small kicker so it
+        registers as the greeting; the statement still dominates the column.
+        The full name (not just "Rafiq") is deliberate: this is the only place
+        the site says it in visible copy, and it is the on-page signal for the
+        one search query that matters — someone looking him up by name.
      2. The horizontal DIVIDING rule above the closing is a bold, intentional
         structural element (border-t-2 border-sage), not a faint hairline.
 
@@ -85,7 +88,7 @@ export default function WhoIAm() {
             style={{ opacity: kickerO, y: kickerY }}
             className="font-semibold uppercase tracking-[0.2em] text-teal-deep text-[clamp(1.1rem,1.8vw,1.5rem)] will-change-transform lg:col-start-1 lg:row-start-1 lg:pr-16"
           >
-            Hi, I&apos;m Rafiq.
+            Hi, I&apos;m Syed Rafiq Ahmed.
           </motion.p>
 
           {/* Statement — the largest element; opens the voice column. */}
