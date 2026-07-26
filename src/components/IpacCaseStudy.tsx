@@ -4,7 +4,7 @@ import Reveal from "./Reveal";
 
 /* ==========================================================================
    Case-study page for Selected Work card 03 — the I-PAC Campaigns. A standalone,
-   shareable page rendered at /work/ipac (wired in App.tsx).
+   shareable page rendered at /work/ipac-campaigns (wired in App.tsx).
 
    Matches cards 01 (DiagnosticCaseStudy) and 02 (BlueprintCaseStudy): long-form
    prose in a centred max-w-3xl column; framed artifact images (oatmeal-deep mat,

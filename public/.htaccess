@@ -18,9 +18,15 @@
 #
 # KEEP IN SYNC WITH THE APP
 #   - the four real routes = CASE_STUDY_PATHS (src/components/CaseStudyStub.tsx)
-#   - the two legacy aliases = LEGACY_ROUTE_REDIRECTS (src/App.tsx), which the
-#     app redirects client-side to their real case studies
+#   - the five aliases = LEGACY_ROUTE_REDIRECTS (src/App.tsx), which the app
+#     redirects client-side to their real case studies. Two are overlay-era
+#     (/work/diagnostic, /work/campaigns); three are the short slugs the case
+#     studies briefly shipped under before being renamed to descriptive paths
+#     (/work/blueprint, /work/ipac, /work/clarity)
 #   - /about, which src/App.tsx redirects client-side to "/"
+# An alias must be listed here as well as in the app: without the rewrite the
+# server 404s before the bundle ever loads and the client-side redirect never
+# gets a chance to run.
 # Adding a route to the app means adding it here too, or it will 404 in
 # production while working perfectly in local dev.
 #
@@ -41,7 +47,7 @@
   RewriteRule ^ - [L]
 
   # 2. The only paths handed to the SPA. "/" already resolves via DirectoryIndex.
-  RewriteRule ^work/(ai-diagnostic|blueprint|ipac|clarity|diagnostic|campaigns)$ /index.html [L]
+  RewriteRule ^work/(ai-diagnostic|healthcare-ai-blueprint|ipac-campaigns|clarity-circuit|blueprint|ipac|clarity|diagnostic|campaigns)$ /index.html [L]
   RewriteRule ^about$ /index.html [L]
 
   # 3. Everything else falls through with no rule and 404s from the server.

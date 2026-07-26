@@ -10,9 +10,9 @@ import { Link, useLocation } from "react-router-dom";
 
 const TITLES: Record<string, string> = {
   "/work/ai-diagnostic": "AI Usage Diagnostic",
-  "/work/ipac": "I-PAC Campaigns",
-  "/work/blueprint": "Healthcare AI Blueprint",
-  "/work/clarity": "Clarity Circuit",
+  "/work/ipac-campaigns": "I-PAC Campaigns",
+  "/work/healthcare-ai-blueprint": "Healthcare AI Blueprint",
+  "/work/clarity-circuit": "Clarity Circuit",
 };
 
 export const CASE_STUDY_PATHS = Object.keys(TITLES);

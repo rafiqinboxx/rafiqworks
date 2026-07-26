@@ -4,7 +4,7 @@ import Reveal from "./Reveal";
 
 /* ==========================================================================
    Case-study page for Selected Work card 04 — Clarity Circuit. A standalone,
-   shareable page rendered at /work/clarity (wired in App.tsx).
+   shareable page rendered at /work/clarity-circuit (wired in App.tsx).
 
    Matches cards 01-03 (Diagnostic, Blueprint, I-PAC) exactly: long-form prose in
    a centred max-w-3xl column; framed artifact images (oatmeal-deep mat, soft

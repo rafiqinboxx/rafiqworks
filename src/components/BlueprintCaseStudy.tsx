@@ -5,7 +5,7 @@ import BlueprintGate from "./BlueprintGate";
 
 /* ==========================================================================
    Case-study page for Selected Work card 02 — the Healthcare AI Blueprint. A
-   standalone, shareable page rendered at /work/blueprint (wired in App.tsx).
+   standalone, shareable page rendered at /work/healthcare-ai-blueprint (wired in App.tsx).
 
    Matches card 01 (DiagnosticCaseStudy) exactly: long-form prose in a centred
    max-w-3xl column; framed artifact images (oatmeal-deep mat, soft border +

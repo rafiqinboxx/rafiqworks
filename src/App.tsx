@@ -42,12 +42,22 @@ function rememberIntroSeen() {
     The old in-page overlays (Diagnostic / Campaigns) duplicated the standalone
     case studies, and /work/blueprint's overlay was already unreachable (the
     CASE_STUDY_PATHS early return below caught that path first), so its case was
-    pure dead code and is simply gone: /work/blueprint keeps serving the real
-    BlueprintCaseStudy exactly as before. Old links stay alive and land on the
-    real page with the URL corrected. */
+    pure dead code and is simply gone. /work/blueprint is now itself an alias in
+    the map below, redirecting to the descriptive slug rather than rendering the
+    page directly. Old links stay alive and land on the real page with the URL
+    corrected. */
 const LEGACY_ROUTE_REDIRECTS: Record<string, string> = {
+  // The original overlay-era aliases.
   "/work/diagnostic": "/work/ai-diagnostic",
-  "/work/campaigns": "/work/ipac",
+  "/work/campaigns": "/work/ipac-campaigns",
+  // The short slugs the case studies shipped under before they were renamed to
+  // descriptive paths. They only ever resolved for about an hour in production
+  // (the server-side SPA fallback landed in 9543e15 and the rename followed), so
+  // there is no index or link equity behind them, but they cost one map entry
+  // each and keep any link copied during that window alive.
+  "/work/blueprint": "/work/healthcare-ai-blueprint",
+  "/work/ipac": "/work/ipac-campaigns",
+  "/work/clarity": "/work/clarity-circuit",
 };
 
 function MainScroll({ heroSettled }: { heroSettled: boolean }) {
@@ -159,9 +169,9 @@ export default function App() {
   // main scroll behind it. Card 01 has its real page built; the rest are stubs.
   if (CASE_STUDY_PATHS.includes(location.pathname)) {
     if (location.pathname === "/work/ai-diagnostic") return <DiagnosticCaseStudy />;
-    if (location.pathname === "/work/blueprint") return <BlueprintCaseStudy />;
-    if (location.pathname === "/work/ipac") return <IpacCaseStudy />;
-    if (location.pathname === "/work/clarity") return <ClarityCaseStudy />;
+    if (location.pathname === "/work/healthcare-ai-blueprint") return <BlueprintCaseStudy />;
+    if (location.pathname === "/work/ipac-campaigns") return <IpacCaseStudy />;
+    if (location.pathname === "/work/clarity-circuit") return <ClarityCaseStudy />;
     return <CaseStudyStub />;
   }
 

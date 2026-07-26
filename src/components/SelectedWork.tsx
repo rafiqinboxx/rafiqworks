@@ -83,7 +83,7 @@ const WORKS: Work[] = [
   },
   {
     id: "blueprint",
-    route: "/work/blueprint",
+    route: "/work/healthcare-ai-blueprint",
     headline: "AI in Healthcare needed a clear plan. I built the blueprint for that.",
     support:
       "The tools, risks, costs, and controls in one reference, instead of a team piecing it together from vendor pages.",
@@ -93,7 +93,7 @@ const WORKS: Work[] = [
   },
   {
     id: "ipac",
-    route: "/work/ipac",
+    route: "/work/ipac-campaigns",
     headline: "Three states. 7+ crore people. I learned what scale feels like.",
     support:
       "I led digital and content strategy across campaigns: social media, volunteer networks, app adoption, and digital funnels.",
@@ -103,7 +103,7 @@ const WORKS: Work[] = [
   },
   {
     id: "clarity",
-    route: "/work/clarity",
+    route: "/work/clarity-circuit",
     headline: "I founded Clarity Circuit to make complex topics easier to understand.",
     support:
       "I turned a clear user problem into a live education platform, owning the product, the content system, and how it got discovered.",

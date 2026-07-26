@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 
 /* ==========================================================================
    Blueprint email gate (Task A) — the soft capture in front of the Card 02
-   PDF download (/work/blueprint, BlueprintCaseStudy.tsx).
+   PDF download (/work/healthcare-ai-blueprint, BlueprintCaseStudy.tsx).
 
    Flow: button -> inline form (Name + Email) -> POST to Web3Forms -> success
    copy + the PDF download fires automatically. No route change, no overlay,
