@@ -1,0 +1,48 @@
+# SCOPED SPA FALLBACK — rafiqworks.in
+#
+# WHY THIS EXISTS
+# The site is a client-side-rendered SPA served as flat static files from dist/.
+# Only paths that exist as real files resolved, so client-side navigation from
+# the homepage worked while DIRECT navigation, hard refresh and crawler requests
+# to /work/* returned a hard 404. That broke every shareable case-study link and
+# meant Googlebot collected a 404 from each of the four internal links on the
+# homepage.
+#
+# WHY IT IS SCOPED AND NOT A BLANKET CATCH-ALL
+# The obvious fix ("rewrite everything to index.html") would also convert every
+# unknown path — including the legacy WordPress URLs still in Google's index —
+# from a clean hard 404 into a 200 serving the SPA shell, which App.tsx then
+# client-side redirects to "/". Google reads that as a SOFT 404 across the whole
+# legacy surface: strictly worse than doing nothing. So only the routes the app
+# actually implements are rewritten; everything else still 404s from the server.
+#
+# KEEP IN SYNC WITH THE APP
+#   - the four real routes = CASE_STUDY_PATHS (src/components/CaseStudyStub.tsx)
+#   - the two legacy aliases = LEGACY_ROUTE_REDIRECTS (src/App.tsx), which the
+#     app redirects client-side to their real case studies
+#   - /about, which src/App.tsx redirects client-side to "/"
+# Adding a route to the app means adding it here too, or it will 404 in
+# production while working perfectly in local dev.
+#
+# Trailing-slash variants (/work/ipac/) are deliberately NOT matched: the app
+# does not implement them, so they would land on the catch-all and redirect to
+# the homepage, which is exactly the soft-404 pattern this file avoids. They get
+# a clean 404 instead.
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # 1. Anything that exists on disk is served as-is and is never rewritten.
+  #    This protects every static asset: the hashed JS/CSS bundles, the 198 hero
+  #    frames, images, blueprint.pdf, og-image.png, every favicon, site.webmanifest,
+  #    and robots.txt / sitemap.xml if they are added later.
+  RewriteCond %{REQUEST_FILENAME} -f [OR]
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^ - [L]
+
+  # 2. The only paths handed to the SPA. "/" already resolves via DirectoryIndex.
+  RewriteRule ^work/(ai-diagnostic|blueprint|ipac|clarity|diagnostic|campaigns)$ /index.html [L]
+  RewriteRule ^about$ /index.html [L]
+
+  # 3. Everything else falls through with no rule and 404s from the server.
+</IfModule>
