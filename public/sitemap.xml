@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Canonical URLs only: the apex host, no trailing slashes, no legacy aliases.
+  The five short/overlay-era aliases (/work/blueprint, /work/ipac, /work/clarity,
+  /work/diagnostic, /work/campaigns) client-side redirect and must never be
+  advertised here as canonical.
+  Keep in sync with CASE_STUDY_PATHS (src/components/CaseStudyStub.tsx) and the
+  rewrite list in public/.htaccess.
+-->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://rafiqworks.in/</loc>
+    <lastmod>2026-07-27</lastmod>
+  </url>
+  <url>
+    <loc>https://rafiqworks.in/work/ai-diagnostic</loc>
+    <lastmod>2026-07-27</lastmod>
+  </url>
+  <url>
+    <loc>https://rafiqworks.in/work/healthcare-ai-blueprint</loc>
+    <lastmod>2026-07-27</lastmod>
+  </url>
+  <url>
+    <loc>https://rafiqworks.in/work/ipac-campaigns</loc>
+    <lastmod>2026-07-27</lastmod>
+  </url>
+  <url>
+    <loc>https://rafiqworks.in/work/clarity-circuit</loc>
+    <lastmod>2026-07-27</lastmod>
+  </url>
+</urlset>
