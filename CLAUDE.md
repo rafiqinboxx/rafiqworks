@@ -2346,10 +2346,19 @@ the on-page signal was near zero and LinkedIn outranks the site indefinitely.
   indexed; Google-selected canonical is the apex `https://rafiqworks.in/`; user-declared canonical
   None. All four case-study routes confirmed live and crawlable under Google's live test; indexing
   requested for all four.
-- OLD WORDPRESS SUBDOMAIN still live and indexable at rafiqworks-in-617326.hostingersite.com,
-  titled "Rafiq Works | Digital Marketing Consultant In Chennai" — a positioning conflict with the
-  current senior AI/program-management framing. Its robots.txt says `Googlebot: Disallow: /` while
-  the page itself serves `robots: follow, index` — contradictory. Cleanest fix is to take it down.
+- OLD WORDPRESS SUBDOMAIN at rafiqworks-in-617326.hostingersite.com — DELETED, now returns 403.
+  ⚠️ BUT THE RECORD WAS WRONG, AND THE CORRECTION MATTERS (confirmed 2026-07-27 via Search
+  Console): the original WordPress site lived on the **APEX DOMAIN**, not only on that subdomain.
+  Google still holds legacy WordPress URLs on rafiqworks.in ITSELF. Two confirmed:
+      https://rafiqworks.in/social-media-expert-in-action/
+      https://rafiqworks.in/creative-strategy-for-digital-growth-in-west-bengal/
+  They carry the old "Digital Marketing Consultant In Chennai" positioning, which conflicts with
+  the current senior AI/program-management framing. THIS IS THE SURFACE THE NO-CATCH-ALL RULE
+  PROTECTS, and it is why that rule must hold: a blanket rewrite would turn every one of these
+  into a 200 serving the SPA shell — a soft 404 across the whole legacy footprint, on the apex,
+  strictly worse than doing nothing. Deleting the subdomain did NOT retire this risk.
+  VERIFIED 2026-07-27: both URLs terminate at a hard 404 (one 301 slash hop, then 404, no 200 at
+  any point in either chain).
 - PER-ROUTE METADATA: every route still serves the SAME title/description, and og:url is hardcoded
   to the homepage on all four case studies. There is NO head-management mechanism in the app (no
   react-helmet, no document.title writes). Note social scrapers (LinkedIn/WhatsApp/Slack) do not run
@@ -2538,3 +2547,74 @@ robots.txt 200 text/plain 67b. sitemap.xml 200 application/xml 1033b. www -> ape
 preserved. No redirect loops on any chain.
 DEPLOY LAG SEEN AGAIN, as documented in the previous round: the first check after push returned
 the OLD 200 and the next returned 404. Re-test before concluding a rule is broken.
+
+## ============================================================================
+## CUSTOM 404 PAGE (2026-07-27) — commit `2de4648`.
+## TWO files: public/404.html (new) + public/.htaccess (ErrorDocument).
+## Nothing in src/. Status codes UNCHANGED — this round changed the BODY only.
+## ============================================================================
+
+### (a) WHAT EXISTS NOW, AND WHY IT IS STANDALONE
+`public/404.html` is a complete, self-contained HTML document. Unknown paths previously returned
+the host's stock error page ("This Page Does Not Exist") — unstyled, off-brand, and with no route
+back to the site. Now they return the same hard 404 with a page that belongs to the site.
+⚠️ IT HAS ZERO APP DEPENDENCIES BY DESIGN. No React bundle, no `/assets/` JS or CSS, no app code,
+no build step: every style is INLINE in a `<style>` block. The reasoning is not purity, it is
+function — this page has to work on exactly the occasions the app does not (a failed deploy, a
+broken bundle, a path the router never sees). Wiring it to the React app would mean the error page
+fails in the same conditions that produce errors.
+KEEP IT THAT WAY. Do not "DRY it up" by importing a shared stylesheet or component.
+Verified live: 0 `<script>` tags, no `#root`, 0 requests to `/assets/`.
+The head mirrors index.html for the favicon set, viewport, theme-color and the Google Fonts
+preconnect + stylesheet. Fonts carry real fallback stacks (`Spectral, Georgia, serif` /
+`Hanken Grotesk, system-ui, sans-serif`) so the page still reads correctly if Google Fonts fails.
+Design uses the standard tokens only: oatmeal `#EDE6D9` background, ink `#3A2E26` text, teal-deep
+`#516A64` link, centred, generous whitespace, no borders/cards/shadows/icons.
+
+### (b) ⚠️ PROHIBITION — ErrorDocument MUST USE THE LOCAL PATH FORM
+    ErrorDocument 404 /404.html              <- CORRECT, served in place, status stays 404
+    ErrorDocument 404 https://rafiqworks.in/404.html   <- ⚠️ NEVER. Breaks everything.
+The full-URL form makes the server issue a **302 redirect** to that URL, which then answers **200**.
+That destroys the hard 404 and converts every dead path — including the legacy WordPress surface
+below — into a soft 404. It would silently undo the entire scoped-fallback design while looking
+fine in a browser. The directive sits OUTSIDE the mod_rewrite block (it is a core directive) so it
+has no interaction with the host canonicalisation, trailing-slash, `-f`/`-d` or named-path rules.
+VERIFIED: no 302 appears anywhere in any chain tested this round.
+
+### (c) noindex, sitemap.xml and robots.txt — THE THREE-WAY CONSTRAINT
+`/404.html` is a REAL FILE, so requesting it directly returns **200** (confirmed). That 200 must
+not be indexed, so the page carries `<meta name="robots" content="noindex">`.
+⚠️ IT MUST STAY OUT OF `sitemap.xml` — a noindex page in a sitemap is a direct contradiction.
+⚠️ AND IT MUST **NOT** BE ADDED TO A robots.txt `Disallow` — this is the counter-intuitive one. A
+disallowed page cannot be crawled, so Google would never READ the noindex tag, and the URL could
+end up indexed anyway on external signals. Disallow and noindex are mutually defeating here.
+noindex alone is the correct and complete answer. Do not "tighten" this.
+
+### (d) LOCKED COPY — do not rewrite casually
+    Heading (Spectral):          This page doesn't exist.
+    Line below (Hanken Grotesk): The rest of the site does.
+    Link to "/" (Hanken, uppercase, tracking 0.14em, teal-deep): BACK TO THE START →
+The two lines are a deliberate pair: state the fact, then redirect attention to what remains. No
+apology copy, no humour, no superlatives, no em-dashes — consistent with the site's voice. The
+link treatment matches the existing "VIEW CASE STUDY" CTA (14px, weight 500, uppercase,
+`letter-spacing: 0.14em`, arrow nudges on hover). The heading uses a typographic apostrophe
+(`&rsquo;`) per the site's convention, not a straight quote.
+
+### (e) ⚠️ THE LEGACY WORDPRESS SURFACE IS ON THE APEX — record corrected
+See the corrected entry in the outstanding-items list above. Summary: the old WordPress site lived
+on **rafiqworks.in itself**, not only on the deleted `hostingersite.com` subdomain, and Google
+still holds those URLs. This is precisely why the no-blanket-catch-all rule exists and must hold.
+
+### VERIFIED LIVE (curl + real browser, 2026-07-27)
+`/about` and `/does-not-exist`: 404, redirects=0, body contains "The rest of the site does".
+Both confirmed legacy WordPress URLs: one 301 slash hop then 404, custom body, **no 200 and no 302
+anywhere in either chain**. `/404.html` direct: 200 with the noindex meta present. All 4 canonical
+routes 200; all 5 aliases 200; homepage 200 redirects=0; robots.txt 200 (67b); sitemap.xml 200
+with exactly 5 `<loc>` and no "404" string; www -> apex 301 with path preserved; no loops.
+RENDERED at 1280 / 430 / 375 against the live site: no horizontal overflow at any width
+(scrollWidth === innerWidth), Spectral genuinely loaded (`document.fonts.check` true, not the
+Georgia fallback), heading and link fully within the viewport, and clicking the link navigates to
+`/` and boots the app. 375px heading is 28px on one line at x=24.
+NOTE: the pane's screenshot compositor rendered the 1280 capture left-of-centre while the DOM
+measured perfectly centred (h1 centre === innerWidth/2). Consistent with the standing rule for
+this pane — TRUST DOM MEASUREMENTS OVER SCREENSHOTS. The 430 and 375 captures composited correctly.
