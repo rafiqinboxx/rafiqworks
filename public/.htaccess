@@ -45,6 +45,22 @@
 # redirect to the homepage, which is exactly the soft-404 pattern this file
 # avoids. This replaces the earlier behaviour of letting them hard-404.
 
+# CUSTOM 404 BODY. Rule 5 below decides WHICH paths 404; this decides what the
+# reader sees when they do. It changes the BODY only, never the status code.
+# /404.html is a standalone static file with zero app dependencies — no React
+# bundle, no /assets/ JS or CSS — because it has to work on exactly the
+# occasions the app does not.
+#
+# ⚠️ PROHIBITION — LOCAL PATH FORM ONLY. Never write this as a full URL
+# (ErrorDocument 404 https://rafiqworks.in/404.html). The full-URL form makes
+# the server issue a 302 REDIRECT to that URL, which then answers 200, so the
+# hard 404 this whole file exists to preserve is destroyed and every dead path
+# becomes a soft 404. The local path is served in place, keeping the 404 status.
+# This directive is intentionally OUTSIDE the mod_rewrite block: it is a core
+# directive and has no interaction with the host, trailing-slash, -f/-d or
+# named-path rules below.
+ErrorDocument 404 /404.html
+
 <IfModule mod_rewrite.c>
   RewriteEngine On
 
