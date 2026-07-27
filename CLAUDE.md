@@ -1120,7 +1120,8 @@ Closes the audit below (that block is now HISTORICAL — the approved deletions 
   they are the original FLAT (un-keyed) sources, and the `public/assets/` versions are the
   background-removed RGBA cutouts. Deleting them would discard the only pre-keying originals.
   They do not ship (only `public/` is copied to `dist/`), so they cost repo weight only.
-- ⚠️ FAVICON — `public/assets/character.png` is served as the favicon (`index.html:5`) and root
+- ⚠️ FAVICON — SUPERSEDED 2026-07-24 (character.png is NO LONGER the favicon; see the FAVICON
+  round at the end of this file). TRUE AT THE TIME: `public/assets/character.png` was the favicon (`index.html:5`) and root
   `Character.png` is its flat source. NEVER delete either. `ASSETS.character` has 0 consumers,
   so any "0 consumers = orphan" scan will falsely flag it.
 - VERIFIED end to end after deletion: intro/journey mounts with all bots + all 3 world images
@@ -1147,7 +1148,8 @@ originals. Byte-identical (safe) vs differing (originals) is itemised in the ses
 - ZERO root files are referenced by any code or script — every script reads from
   `public/assets/` (verified incl. `gen-hero-frames-real.cjs`, which reads
   `public/assets/character-hero.png`).
-- PROTECTED regardless of hash: root `Character.png` (favicon SOURCE) and root `Blueprint.pdf`
+- PROTECTED regardless of hash: root `Character.png` (favicon SOURCE **at the time** — SUPERSEDED
+  2026-07-24, nothing in the favicon path uses it now) and root `Blueprint.pdf`
   (matches the live gated PDF). Never in a delete list.
 - STATUS: awaiting approval. Do not record deletions here until they actually happen.
 
@@ -1177,7 +1179,7 @@ originals. Byte-identical (safe) vs differing (originals) is itemised in the ses
    live in `public/assets/`. They do NOT ship (only `public/` is copied into `dist/`), so they
    cost repo weight only. They are what makes the folder look cluttered in Finder. Cleaning them
    is a separate decision. DO NOT confuse root `Character.png` with `public/assets/character.png`
-   — the latter is the FAVICON and must never be deleted (see below).
+   — the latter WAS the FAVICON (SUPERSEDED 2026-07-24: it no longer is).
 4. `/about` NOW REDIRECTS to `/` (App.tsx, just above the case-study early return):
    `if (location.pathname === "/about") return <Navigate to="/" replace />;` with `Navigate`
    added to the react-router-dom import. Before this it FELL THROUGH and served the homepage
@@ -1194,7 +1196,7 @@ originals. Byte-identical (safe) vs differing (originals) is itemised in the ses
 6. NO FOOTER — BY DESIGN. The Contact section ("Let's talk about the hard part." + the mailto)
    is the closer. The only `<footer>` in the codebase died with `Sections.tsx` in 1c; a footer
    was explicitly decided against, so do not "restore" one.
-- ⚠️ `character.png` IS THE FAVICON (`index.html:5`) — never delete. Its `ASSETS.character` key
+- ⚠️ `character.png` WAS THE FAVICON (`index.html:5`) — SUPERSEDED 2026-07-24, it no longer is. Its `ASSETS.character` key
   has 0 consumers, so any "0 consumers = orphan" scan will falsely flag it.
 - VERIFIED this round: 6 files gone from disk with git agreeing (no staged/unstaged mismatch);
   favicon + `character-hero.png` + `hero-frames-1080-flow/` (198 frames) all intact; `/about`
@@ -1220,7 +1222,7 @@ section and sat outside the scroll experience, breaking the brand flow. The in-s
 - ASSETS DELETED (4): `photo.png` (1.9M) + `cv.pdf` (40K) — both were live ONLY on `/about`;
   `character-about-clean.png` (1.1M) — `ASSETS.about` had 0 consumers; `character-guide.png`
   (1.3M) — its only consumer was the dead `Sections.tsx`.
-- ⚠️ `character.png` IS THE FAVICON — `index.html:5`
+- ⚠️ `character.png` WAS THE FAVICON — `index.html:5` (SUPERSEDED 2026-07-24)
   (`<link rel="icon" type="image/png" href="/assets/character.png" />`). It renders on EVERY page
   and ships in `dist/`. DO NOT DELETE IT in any future cleanup round. Its `ASSETS.character` key
   has 0 consumers, so a "0 consumers = orphan" scan WILL falsely flag it — the favicon reference
@@ -1357,7 +1359,7 @@ length, overflow). FINDINGS ARE RECORDED IN THE SESSION REPORT, awaiting decisio
   retired), `LINKS.blueprintPdf` (0), `ASSETS.photo` -> `/assets/photo.png` which NO LONGER EXISTS on
   disk (dev serves it as an SPA-fallback HTML 200; production would 404 if anything ever used it).
   `ASSETS.character/hero/thinking/worldSpark/worldSurge/worldBuild/botFarewell` also have 0 consumers
-  BUT their FILES are live (character.png is the favicon via index.html; worlds/hero are referenced by
+  BUT their FILES are live (character.png was the favicon via index.html — SUPERSEDED 2026-07-24; worlds/hero are referenced by
   literal string paths) — do NOT treat "0 consumers" as "delete the file".
 - ⚠️ Unreferenced asset FILES: `bot-farewell.png` (1.4M) + `character-thinking.png` (1.6M) reachable
   only through dead keys, plus `bot-farewell-original.png` (1.1M) and `bot-surprised.png` (1.1M) with
@@ -1381,7 +1383,7 @@ length, overflow). FINDINGS ARE RECORDED IN THE SESSION REPORT, awaiting decisio
    the four case-study components, index.html). FILES: 39.3MB -> 2.5MB (-93.5%). MEASURED FIRST
    LOAD: total media 36.44MB -> 9.4MB; NON-FRAME media 28.25MB -> 1.22MB (-95.7%). The frame set
    is untouched at 8.18MB/196 requests and is now ~87% of remaining media weight (expected, it is
-   load-bearing). NOT converted, deliberately: `character.png` (the favicon, path must not change)
+   load-bearing). NOT converted, deliberately: `character.png` (then the favicon, path must not change — SUPERSEDED 2026-07-24)
    and the four dead assets (`bot-farewell`, `bot-farewell-original`, `bot-surprised`,
    `character-thinking` — 5.2MB still shipping, pending the delete decision).
    QUALITY GATE (do this before trusting any future conversion): a naive RGB PSNR on an
@@ -1429,12 +1431,12 @@ anywhere; the other three appeared only in dead `ASSETS` keys and in the one-off
   (whose file vanished in the 2026-07-20 cleanup). `LINKS` untouched.
 - ⚠️ KEPT DELIBERATELY, and the reason is written into site.ts so no future scan re-flags them:
   `ASSETS.character` and `ASSETS.hero` also have 0 consumers, but their FILES ARE LIVE —
-  `character.png` is the favicon (referenced from `index.html`, never from `src/`) and
+  `character.png` was the favicon (referenced from `index.html`, never from `src/`) — SUPERSEDED 2026-07-24 — and
   `character-hero.webp` is the mobile V1 hero (referenced by the `HERO_SRC` literal in
   HeroStage.tsx). "0 consumers" is NOT evidence a file is unused.
 - ⚠️ `scripts/key-bot-farewell.cjs` is now UNRUNNABLE (its SRC + BACKUP files are gone). Left on
   disk as history, same status as `matte-about.py` / `clean-about-alpha.py`. Do not try to run it.
-- `public/assets` 20368K -> 15072K. `character.png` (favicon) is now the ONLY PNG left in
+- `public/assets` 20368K -> 15072K. `character.png` (then the favicon) is the ONLY PNG left in
   `public/assets/`; everything else is WebP or JPG.
 - FINAL dist: **15M** (was 63M before this pre-deploy round: 63M -> 20M via WebP + unshipping the
   close-frames, then 20M -> 15M here). JS 368.13 kB / 118.24 kB gzip, CSS 33.27 kB / 7.20 kB gzip.
@@ -1998,7 +2000,7 @@ Rendered standalone via an `App.tsx` early-return for the card's `/work/*` path 
 `/work/blueprint`, `/work/ipac`, `/work/clarity` still render the placeholder `CaseStudyStub` (`src/components/CaseStudyStub.tsx`; its `TITLES` map defines `CASE_STUDY_PATHS`). Build each as its own page per the pattern above and add an `App.tsx` branch like card 01. Per the locked Selected Work structure, I-PAC (`/work/ipac`) is the one that eventually goes three levels deep (overview + per-state pages, from the source PDFs); the others are single case-study pages. Run the confidentiality check before publishing anything from the Healthcare AI Blueprint.
 
 ### Other load-bearing notes for a fresh session
-- Card → route mapping lives in `SelectedWork.tsx` `WORKS[].route` (`/work/ai-diagnostic`, `/work/blueprint`, `/work/ipac`, `/work/clarity`) — do not change these routes.
+- Card → route mapping lives in `SelectedWork.tsx` `WORKS[].route`. ⚠️ RENAMED 2026-07-26 to `/work/ai-diagnostic`, `/work/healthcare-ai-blueprint`, `/work/ipac-campaigns`, `/work/clarity-circuit` (old short slugs survive as aliases). Changing them again means updating `CASE_STUDY_PATHS`, `LEGACY_ROUTE_REDIRECTS` AND `public/.htaccess` together — see the ROUTING round at the end of this file.
 - The stale `overlayFor` switch in `App.tsx` still lists old `/work/diagnostic` etc. overlay routes; those are NOT the card routes and are unrelated to the case-study pages — leave them alone.
 - Preview screenshots of the MAIN scroll are blocked by the frozen intro overlay at `/`; case-study pages render standalone (no journey), so they screenshot fine at their `/work/*` URL.
 
@@ -2084,8 +2086,8 @@ Two design skills are installed globally (`~/.claude/skills/`): **frontend-desig
 1. WHO I AM composition — RESOLVED/DONE (2026-07-06). Finalized as the single corner layout; the left-aligned "set page" and all name/who experiments + toggles are removed. See the 2026-07-06 session log below. Do NOT reopen.
 2. Selected Work MOBILE card decluttering — the mobile case-study cards feel busy; a decluttering pass is planned, NOT yet done.
 3. Full-site VISUAL PASS with the design skills (frontend-design + ui-ux-pro-max) — planned for LATER, once the section work settles.
-4. Blueprint EMAIL-GATE before the PDF download — planned, NOT built (currently a plain direct download).
-5. DEPLOYMENT to Hostinger — deferred (not done). The prod build serves `public/assets/*` (incl. the PDF as `application/pdf`) correctly; the Vite DEV server's SPA-fallback serving `.pdf`/`.bin` as text/html is a dev-only quirk.
+4. Blueprint EMAIL-GATE before the PDF download — DONE 2026-07-20 (see the "TASK A" block above). This PENDING line was stale.
+5. DEPLOYMENT to Hostinger — DONE. The site is LIVE at rafiqworks.in (GitHub -> Hostinger auto-deploy on push to main). The dev-only quirk still stands: the Vite DEV server serves `.pdf`/`.bin` as the SPA fallback (text/html); production serves them correctly.
 6. Case-study kickers/back-links still use plain `text-teal` (not `teal-deep`) — minor contrast inconsistency vs the main-site eyebrows, not yet reconciled.
 - Still standing from before: real-copy pass on any remaining placeholder markers; intro pacing (now helped by once-per-session + the clearer skip button); palette decision RESOLVED (keep oatmeal + sage/teal, do not reopen).
 
@@ -2127,3 +2129,216 @@ Items 2-6 in the 2026-07-05 PENDING block still stand (Selected Work mobile card
 - `v1` points at commit `8948be8` (`docs: record two Card 02 orphan-fix copy trims`), the last finished-site commit. Local tag only, not pushed (no remote is configured).
 - ORDERING: the tag deliberately PRECEDES this note. `v1` bookmarks the finished-site commit `8948be8`; this "V1 LOCKED" note was committed on top of it as documentation, so HEAD moves one commit past `v1`. The tag captures the exact finished site; it does not include this note (that is intentional and clean).
 - To restore this exact state later: `git checkout v1` (read-only snapshot). Any future hero / 3D experimentation must NOT put `v1` at risk — experiments happen on a branch or a working copy, never by editing the `v1` state directly. `v1` stays a fixed, provable good state.
+
+## ============================================================================
+## BRAND + SEO + ROUTING ROUNDS (2026-07-24 -> 2026-07-26) — CURRENT STATE
+## Everything above this line is a dated session log. Where it conflicts with
+## this block, THIS BLOCK WINS. The site is LIVE at rafiqworks.in.
+## ============================================================================
+
+### ⚠️ CORRECTIONS APPLIED TO EARLIER SECTIONS (they said the opposite before)
+1. `public/assets/character.png` IS NOT THE FAVICON any more. Earlier sections said it
+   was, in 16 places, several marked "never delete". All were annotated SUPERSEDED. It is
+   now an ORPHAN (1.1MB, 0 consumers, still shipping in dist/). See the favicon round below.
+2. Case-study routes were RENAMED (2026-07-26). The old "do not change these routes" note
+   was corrected. Historical session logs above still cite the old slugs as a record of what
+   was true then — the canonical list is in the slug-rename section below.
+3. PENDING "Blueprint email-gate NOT built" -> it was built on 2026-07-20.
+4. PENDING "DEPLOYMENT to Hostinger — deferred" -> deployed and live.
+
+### 1. FAVICON — R monogram (commits 850645e, e35317f)
+- WHY: the site previously shipped no `/favicon.ico`, so every browser's automatic request
+  for it 404'd, and the only icon was `public/assets/character.png` (the character art),
+  which rendered as an unreadable square in tabs and link previews.
+- THE MARK: an "R" monogram. It is generated from `favicon-reference.png` (repo ROOT), NOT
+  from a rendered Spectral glyph — a typeset Spectral "R" did not match the intended mark,
+  so the supplied reference artwork is the source of truth. Regenerating the set means
+  re-deriving it from that reference, not re-rendering type.
+- ⚠️ `favicon-reference.png` (root) IS UNTRACKED BY GIT. It is the only source for the icon
+  set. Do not rely on a clean clone having it. Same for root `og-image.png` (see below).
+- THE SET, all in `public/` (served from the site root, NOT from /assets):
+    favicon.ico (14.7K)  favicon.svg (42.9K)  favicon-16x16.png  favicon-32x32.png
+    apple-touch-icon.png (180)  android-chrome-192x192.png  android-chrome-512x512.png
+    site.webmanifest
+- WIRED AT `index.html:5-10` (ico / svg / 32 / 16 / apple-touch / manifest). The manifest
+  references only the two android-chrome PNGs; theme+background `#3A2E26`.
+- HONEST NOTE: `favicon.svg` is an SVG WRAPPER AROUND A BASE64 PNG, not true vector art. It
+  will not scale crisply past 512px. That is why it is 42.9K rather than a few hundred bytes.
+- `ASSETS.character` in site.ts still points at the old character.png. It has 0 consumers and
+  the comment there already records that it is no longer the favicon.
+
+### 2. OPEN GRAPH / SOCIAL SHARE (commits d187d69, 48c520c, ab46db3)
+- SOURCE: root `og-image.png`, 1733x907 (UNTRACKED — see the warning above).
+- CROP SPEC: trimmed exactly 5px off the LEFT, then resized to 1200x630 (1.905:1). No stretch.
+  The man stays flush right; the robot stays readable; the open sky on the left is preserved.
+- TEXT ON IMAGE: "Come." / "I'll show you." — TWO lines, break after "Come.".
+  Font = Spectral Medium (weight 500 — matches the hero `font-display`), colour = ink #3A2E26,
+  left margin 92px, size 78px, curly apostrophe. Rendered with PIL; the Spectral TTF is pulled
+  from the Google Fonts CSS API with an old User-Agent (that endpoint serves TTF instead of WOFF2).
+- ⚠️ TEXT POSITION MUST CLEAR THE MOUNTAIN RIDGELINE. Measured from the actual pixels: the pale
+  open sky ends at about y=395. The block is drawn from top y=78, so line 2's descenders bottom
+  out at y=307 — roughly 88px of clear air. An earlier version sat at draw-top 176 and the second
+  line collided with the ridge. If the text is ever re-rendered, verify against RENDERED PIXELS,
+  not coordinates.
+- OUTPUT: `public/og-image.png`, 1200x630, ~830KB (under the ~1MB target).
+- LOCKED COPY (all three are final, not placeholders):
+    on-image line : "Come. I'll show you."
+    og:title      : "Syed Rafiq Ahmed's Portfolio"   (STRAIGHT apostrophe U+0027, 28 chars)
+    og:description: "Doing one thing well kept earning the next, harder problem. Eight years of
+                     that, from sales floors to national campaigns to healthcare AI."
+                     (single line, 138 chars including the terminal period)
+- Tags at `index.html:19-39`: og:type/url/site_name/title/description/image + image:width 1200 +
+  image:height 630, and twitter:card=summary_large_image + title/description/image. Image URLs are
+  ABSOLUTE (https://rafiqworks.in/og-image.png) — social scrapers require that.
+
+### 3. X/TWITTER iOS IN-APP BROWSER — the intro overlay gap (commit 6998432)
+- SYMPTOM (real iPhone, X's in-app browser ONLY — never Safari/Chrome/WhatsApp): a strip at the
+  bottom of the screen showed the HERO underneath the intro. Cause: the intro root is
+  `fixed inset-0`, so its box is exactly the fixed-position containing block the engine reports,
+  and X's WKWebView PAINTS a region TALLER than that box. The hero is a permanently mounted
+  sibling in normal flow (`App.tsx` renders MainScroll and Journey together), so any uncovered
+  strip reveals it.
+- ⚠️ TWO APPROACHES FAILED. DO NOT RETRY EITHER:
+  (a) BOX-SHADOW (5ee368c, shipped then removed): `shadow-[0_0_0_100vmax] shadow-oatmeal` flooded
+      oatmeal outward from the intro root. It FAILED ON DEVICE. X clips painting at the containing
+      block, so the shadow's ink overflow was clipped exactly like everything else. THIS RULES OUT
+      THE WHOLE FAMILY — box-shadow, outline, ::before/::after overflow, anything that paints
+      OUTSIDE an element's own box.
+  (b) lvh MIN-HEIGHT ON THE INTRO ROOT: rejected by measurement, not opinion. Growing that box
+      also grows every `absolute inset-0` CHILD: the card re-centres +48px at an 800px viewport,
+      and the `bottom-8` scroll cues drop 96px below the fold. The intro composition breaks.
+- THE FIX THAT SHIPPED — a CHILDLESS backdrop (Journey.tsx, first child of the returned fragment):
+      <div aria-hidden className="intro-backdrop pointer-events-none fixed inset-x-0 top-0 z-[55] bg-oatmeal" />
+  Because it has NO CHILDREN, growing its box shifts nothing. Its extra height is REAL BORDER-BOX
+  BACKGROUND, not ink overflow, so it is not subject to the clip that killed the shadow.
+  z-[55] sits ABOVE the hero (no z-index) and BELOW the intro root (z-[60]), so it only ever fills
+  a gap and never occludes the intro.
+- HEIGHT lives in `src/index.css` as `.intro-backdrop`:
+      height: calc(100vh + 25vh);    /* fallback */
+      height: calc(100lvh + 25vh);   /* wins wherever lvh parses */
+  TWO DECLARATIONS, deliberately NOT @supports: a browser that cannot parse `lvh` drops the second
+  and keeps the vh fallback, which is no worse than pre-fix. Deliberately OUTSIDE any `@layer` —
+  custom classes inside `@layer utilities` are subject to Tailwind's purge and this must always ship.
+- ⚠️ IT MOUNTS IN THE SAME FRAGMENT AS THE INTRO ROOT so it unmounts in EXACT LOCKSTEP with the
+  intro. Verified after a full journey run: intro unmounted -> backdrop absent from the DOM. It must
+  never outlive the handoff, or it would paint over the hero.
+- CHILDLESS BY CONTRACT: never add content to this div. Content would need the same geometry review
+  the intro root's own children required.
+- Desktop is unaffected (the backdrop simply never has a gap to fill). 0 first-paint layout shifts.
+
+### 4. ROUTING — scoped SPA fallback via .htaccess (commit 9543e15)
+- THE BUG IT FIXED: all four case-study routes returned HARD 404 in production. Client-side
+  navigation from the homepage worked, which is why it went unnoticed for so long; direct
+  navigation, hard refresh, shared links and crawler requests all 404'd.
+- MECHANISM: `public/.htaccess` (Vite copies it into `dist/` — verified, it does copy dotfiles).
+- EVIDENCE HOSTINGER IS LITESPEED SERVING STATIC FILES, NOT A NODE PROCESS (this is why .htaccess
+  is the right lever despite the hPanel "Node.js Web App" label):
+    * ETag format `W/"9c1-...;gz"` — the `;gz` suffix is a LiteSpeed signature
+    * no `x-powered-by` header on any response
+    * static-file `last-modified` / `accept-ranges` semantics
+    * `package.json` has NO `start` script — a real Node app on Hostinger requires one
+- ⚠️⚠️ NEVER INTRODUCE A BLANKET CATCH-ALL REWRITE. "Rewrite everything to index.html" would fix
+  the routes but convert every unknown path — including the legacy WordPress URLs still in Google's
+  index — from a clean HARD 404 into a 200 serving the SPA shell, which `App.tsx` then client-side
+  redirects to "/". Google reads that as a SOFT 404 across the entire legacy surface: strictly worse
+  than doing nothing. The rewrite names its paths explicitly and everything else falls through.
+- SHAPE OF THE FILE:
+    1. `RewriteCond %{REQUEST_FILENAME} -f [OR]` / `-d` then `RewriteRule ^ - [L]` — anything that
+       exists on disk is served as-is and never rewritten. This one guard protects ALL static assets:
+       hashed JS/CSS, the 198 hero frames, images, blueprint.pdf, og-image.png, every favicon,
+       site.webmanifest, and robots.txt / sitemap.xml automatically when they are added.
+    2. one RewriteRule listing the four real slugs + the five aliases -> /index.html
+    3. one RewriteRule for ^about$
+    4. everything else: no rule, hard 404 from the server.
+  "/" resolves via DirectoryIndex and needs no rule. `/.htaccess` itself returns 403 (verified).
+- ⚠️ SYNC CONTRACT — the trap that will bite a future session: adding or renaming a route requires
+  editing BOTH `CASE_STUDY_PATHS` (src/components/CaseStudyStub.tsx, derived from its TITLES map)
+  AND `public/.htaccess`. Miss the .htaccess and the route works PERFECTLY in local dev (Vite serves
+  an SPA fallback for everything) and 404s in production. That asymmetry is exactly how the original
+  bug hid. The contract is written into the .htaccess comment block too.
+- TRAILING-SLASH URLs 404 BY DESIGN (`/work/ipac-campaigns/` -> 404). Matching them would land on the
+  catch-all and redirect to the homepage, which is the soft-404 pattern above. If they should ever
+  resolve, the correct fix is a 301 to the non-slash URL, NOT a rewrite.
+- VERIFIED LIVE: 4 real slugs + 5 aliases 200 with the SPA shell; `/this-does-not-exist`,
+  `/category/something/`, `/2023/05/some-old-wordpress-post/`, `/wp-content/uploads/thing.jpg`,
+  `/services/digital-marketing/`, `/index.php?p=123` all still hard-404; JS/CSS/PDF/og-image/favicon
+  all serve intact with correct content-types.
+- ⚠️ VERIFICATION GOTCHA: Hostinger has BOT PROTECTION that starts serving a "Checking your browser"
+  interstitial (with `noindex,nofollow`, HTTP 200 or 403) once it decides a client is a bot. Rapid
+  curl loops trigger it within a few dozen requests and it will make everything look broken. Verify
+  through a REAL BROWSER using same-origin `fetch()` (it holds the clearance cookie and reports true
+  status codes), not curl.
+
+### 5. CASE-STUDY SLUG RENAME (commit efef6bd)
+Done deliberately in the ~1 hour window after the routes first resolved and before anything could
+index or be shared, so there was no SEO or link equity to preserve.
+    /work/ai-diagnostic   -> UNCHANGED
+    /work/blueprint       -> /work/healthcare-ai-blueprint
+    /work/ipac            -> /work/ipac-campaigns
+    /work/clarity         -> /work/clarity-circuit
+FULL ALIAS MAP (`LEGACY_ROUTE_REDIRECTS`, src/App.tsx — all client-side `<Navigate replace>`):
+    /work/diagnostic   -> /work/ai-diagnostic            (overlay-era)
+    /work/campaigns    -> /work/ipac-campaigns           (overlay-era, retargeted)
+    /work/blueprint    -> /work/healthcare-ai-blueprint  (short-slug era)
+    /work/ipac         -> /work/ipac-campaigns           (short-slug era)
+    /work/clarity      -> /work/clarity-circuit          (short-slug era)
+All nine paths are in the .htaccess rewrite list. Files touched: CaseStudyStub.tsx (TITLES keys),
+App.tsx (alias map + the four route branches), SelectedWork.tsx (WORKS[].route = the homepage card
+links), .htaccess, plus four stale doc-comment lines in the case-study components.
+
+### 6. NAME + METADATA (commits 47eb14c, 069bcac)
+The problem, from the SEO audit: "Syed Rafiq Ahmed" appeared NOWHERE indexable — only in og:title
+and twitter:title. For the one query that matters (someone Googling the name after getting the CV),
+the on-page signal was near zero and LinkedIn outranks the site indefinitely.
+- `<title>`: "Rafiq — Vision & Execution" -> "Syed Rafiq Ahmed's Portfolio" (straight apostrophe).
+- meta description: now byte-identical to og:description (the "Doing one thing well..." line).
+- JSON-LD `Person` schema added at `index.html:46-60` (head): @type Person, name, url, image (the OG image),
+  jobTitle "Project Manager", the same description, and sameAs = [LinkedIn, x.com/Rafiiiq].
+  Validated as JSON before commit and re-verified in the built dist/.
+- ⚠️ THE h1 WAS DELIBERATELY NOT CHANGED. It stays "Vision without execution is hallucination.
+  I do both." — it is the thesis of the site. The name lives in the title/description/JSON-LD and
+  in the Who I Am eyebrow instead. Do not "optimise" the h1.
+- WHO I AM EYEBROW — CHANGE WAS KEPT (commit 069bcac, WhoIAm.tsx:91):
+  "Hi, I'm Rafiq." -> "Hi, I'm Syed Rafiq Ahmed." (CSS uppercases it). Styling/position untouched.
+  It was committed SEPARATELY from the metadata so it could be reverted alone if it read badly.
+  MEASURED: one line at 375px (19px headroom), 430px (74px) and desktop (69px); box height
+  unchanged at every width; zero layout shift. HONEST LIMIT: at 320px it wraps to two lines —
+  graceful, no overflow, but two lines. 320px is below this project's stated 375px test standard.
+
+### 7. KNOWN OUTSTANDING ITEMS (nothing below is done — a fresh session should see these)
+- ⚠️ HOSTINGER BOT-PROTECTION INTERSTITIAL serves `noindex,nofollow`. UNCONFIRMED whether it ever
+  fires for Googlebot. If it does, nothing else in SEO matters. VERIFY via Search Console URL
+  Inspection -> "Test live URL" and check the rendered HTML is the page, not the interstitial.
+  This is the single highest-stakes unknown.
+- robots.txt: ABSENT (404). sitemap.xml: ABSENT. canonical tag: ABSENT on every route.
+  www vs non-www: BOTH return 200 with no redirect and no canonical to break the tie.
+- Google Search Console: NOT SET UP.
+- OLD WORDPRESS SUBDOMAIN still live and indexable at rafiqworks-in-617326.hostingersite.com,
+  titled "Rafiq Works | Digital Marketing Consultant In Chennai" — a positioning conflict with the
+  current senior AI/program-management framing. Its robots.txt says `Googlebot: Disallow: /` while
+  the page itself serves `robots: follow, index` — contradictory. Cleanest fix is to take it down.
+- PER-ROUTE METADATA: every route still serves the SAME title/description, and og:url is hardcoded
+  to the homepage on all four case studies. There is NO head-management mechanism in the app (no
+  react-helmet, no document.title writes). Note social scrapers (LinkedIn/WhatsApp/Slack) do not run
+  JS, so they will show homepage metadata for case-study links until this is prerendered or SSG'd.
+- CASE-STUDY SECTION HEADINGS ARE `<p>`, NOT `<h2>` (the `Beat` component, e.g.
+  DiagnosticCaseStudy.tsx:40). Six per page. To a crawler each case study is one h1 followed by a
+  flat ~5,300-character wall. Markup-only fix, zero visual change.
+- 12 CASE-STUDY ARTIFACT IMAGES HAVE `alt=""` (4 per page, e.g. DiagnosticCaseStudy.tsx:68). These
+  are dashboards, roadmaps and campaign proof — evidential content, not decoration. Accessibility
+  miss as much as SEO.
+- `public/assets/character.png` IS ORPHANED — 1.1MB, 0 consumers, still shipping in dist/. It stopped
+  being the favicon on 2026-07-24. Retained per instruction, not deleted.
+- `WORK` and `OVERLAY_PATHS` in `src/lib/site.ts` are DEAD CONFIG with stale paths (0 consumers each;
+  OVERLAY_PATHS still lists /work/blueprint etc. from the retired overlay system). Left deliberately
+  during the slug rename to keep that commit scoped to routing.
+- TRAILING-SLASH URLs 404 BY DESIGN (see the routing section — this is a decision, not a bug).
+- Two DESKTOP-ONLY h1s exist while the intro is mounted (the journey's HeroArrival and the main hero
+  both render HeroStage). Resolves to one after the intro unmounts. Minor.
+- STRATEGIC READ (from the audit, worth keeping): SEO is a MINOR channel for this site. Recruiters
+  use LinkedIn Recruiter / Naukri / Bayt, not Google. What SEO controls here is the VERIFICATION
+  moment — someone Googles the name after the CV lands. That needs: the site ranks for the name, the
+  link works, and the share preview looks right. Do NOT pursue head terms like "AI adoption consultant
+  India" (owned by job boards), a blog, hreflang, or SSG for ranking's sake. The intro sequence, the
+  scroll narrative and the canvas hero are NOT SEO liabilities: all content is in the DOM behind the
+  intro, the h1 is real text, and mobile-first indexing means Googlebot never loads a single hero frame.
