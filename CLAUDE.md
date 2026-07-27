@@ -2146,6 +2146,21 @@ Items 2-6 in the 2026-07-05 PENDING block still stand (Selected Work mobile card
 3. PENDING "Blueprint email-gate NOT built" -> it was built on 2026-07-20.
 4. PENDING "DEPLOYMENT to Hostinger — deferred" -> deployed and live.
 
+### 0. SOURCE ASSETS LIVE IN `assets-src/` (tracked, never shipped)
+`assets-src/` is the single home for NON-SHIPPING source inputs — the originals that derived,
+shipped assets are generated FROM. It sits OUTSIDE `public/`, so Vite never copies it into
+`dist/` (verified: dist stayed at 16M after adding two files here). Contents:
+    favicon-reference.png      -> source for the whole favicon/icon set (see round 1)
+    og-image-source.png        -> 1733x907 source for the social share image (see round 2)
+    hero-endframe-reference.png-> colour/pose ground truth for the hero frame grade
+    hero-1080p.mp4             -> the AI-generated hero clip the frame sets are extracted from
+    hero-frames-1080-close/    -> 138 graded frames; the INPUT to scripts/build-flow-frames.cjs
+⚠️ RULE: a source asset belongs here, never in `public/`. Putting one in `public/` ships it to
+every visitor for no reason — that is exactly why `hero-frames-1080-close/` was moved out (it was
+costing ~6MB of upload while the browser never requested it). Conversely, do NOT delete anything
+here to save repo weight: these are the only originals, and several derived assets cannot be
+regenerated without them.
+
 ### 1. FAVICON — R monogram (commits 850645e, e35317f)
 - WHY: the site previously shipped no `/favicon.ico`, so every browser's automatic request
   for it 404'd, and the only icon was `public/assets/character.png` (the character art),
@@ -2154,8 +2169,9 @@ Items 2-6 in the 2026-07-05 PENDING block still stand (Selected Work mobile card
   from a rendered Spectral glyph — a typeset Spectral "R" did not match the intended mark,
   so the supplied reference artwork is the source of truth. Regenerating the set means
   re-deriving it from that reference, not re-rendering type.
-- ⚠️ `favicon-reference.png` (root) IS UNTRACKED BY GIT. It is the only source for the icon
-  set. Do not rely on a clean clone having it. Same for root `og-image.png` (see below).
+- SOURCE FILE: `assets-src/favicon-reference.png` (TRACKED since 2026-07-26; it previously sat
+  untracked in the repo root, i.e. one lost folder away from being gone forever). It is the ONLY
+  source for the icon set — regenerating means re-deriving from it, not re-rendering type.
 - THE SET, all in `public/` (served from the site root, NOT from /assets):
     favicon.ico (14.7K)  favicon.svg (42.9K)  favicon-16x16.png  favicon-32x32.png
     apple-touch-icon.png (180)  android-chrome-192x192.png  android-chrome-512x512.png
@@ -2168,7 +2184,11 @@ Items 2-6 in the 2026-07-05 PENDING block still stand (Selected Work mobile card
   the comment there already records that it is no longer the favicon.
 
 ### 2. OPEN GRAPH / SOCIAL SHARE (commits d187d69, 48c520c, ab46db3)
-- SOURCE: root `og-image.png`, 1733x907 (UNTRACKED — see the warning above).
+- SOURCE: `assets-src/og-image-source.png`, 1733x907 (TRACKED since 2026-07-26; previously an
+  untracked root file). ⚠️ DELIBERATELY RENAMED from `og-image.png` so it can never be confused
+  with the SHIPPED render at `public/og-image.png` — that one is the finished 1200x630 cropped
+  image with the text baked in, and it is what `og:image` serves. Do not copy the source into
+  public/: it is uncropped, textless and twice the weight.
 - CROP SPEC: trimmed exactly 5px off the LEFT, then resized to 1200x630 (1.905:1). No stretch.
   The man stays flush right; the robot stays readable; the open sky on the left is preserved.
 - TEXT ON IMAGE: "Come." / "I'll show you." — TWO lines, break after "Come.".
