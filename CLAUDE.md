@@ -1186,6 +1186,13 @@ originals. Byte-identical (safe) vs differing (originals) is itemised in the ses
    under a stale `/about` URL. `replace` (not push) keeps it out of history so Back does not
    bounce between `/about` and `/`. VERIFIED: visiting `/about` lands on `/`, address bar reads
    `/`, history.length does not grow, 0 404s.
+   ⚠️ SUPERSEDED 2026-07-27 AT THE SERVER LAYER. The reasoning here — a dead end is unfriendly
+   on a single-page portfolio, so send the reader home — was considered and correct FOR A USER.
+   It is wrong for a CRAWLER: a 200 serving the SPA shell plus a client-side redirect is a
+   textbook soft 404. `/about` now hard-404s from the server and never reaches this branch. The
+   `Navigate` line itself is STILL IN App.tsx and was deliberately left alone: unknown paths no
+   longer reach the app at all, so it is unreachable and harmless. See the /about CLOSURE round
+   at the end of this file.
 5. OTHER DANGLING PATHS — REPORTED, NOT FIXED (needs a decision): `overlayFor` still maps
    `/work/diagnostic`, `/work/blueprint`, `/work/campaigns` to the legacy overlay components
    (which still exist, so these are NOT broken like /about was). BUT `/work/blueprint` is
@@ -1234,6 +1241,8 @@ section and sat outside the scroll experience, breaking the brand flow. The in-s
   SITE at that URL (no overlay, no missing images, no 404s, no broken page). Nothing links to
   `/about`, so it is only reachable by an old direct link. If a hard 404 is ever preferred, that
   is a separate routing decision.
+  ⚠️ SUPERSEDED 2026-07-27: the hard 404 anticipated in that last sentence is exactly what
+  shipped. `/about` now 404s from the server. See the /about CLOSURE round at the end of this file.
 - VERIFIED: `/about` clean (0 404s, overlay gone, main site renders); Who-I-Am intact; favicon
   intact; blueprint gate intact (button -> "Almost there." form, PDF 200/1,716,479 bytes); hero
   scrub works (scrollY 3000 -> frame 127, drawn, 0 404s); 375px mobile V1 static
@@ -2461,3 +2470,71 @@ through the SPA rather than merely returning a shell.
    the live site serving the new files at 200 is stronger proof they reach `dist/` than a local
    build would be. A future round that touches `src/` MUST find a working Node before claiming a
    clean build.
+
+## ============================================================================
+## /about CLOSURE (2026-07-27) — the last soft-404 exception is gone.
+## Commit `ce0a519`. ONE file changed: public/.htaccess. Nothing in src/.
+## ============================================================================
+
+### (a) THE ORIGINAL DECISION (July 2026) — considered, not an oversight
+When the `/about` overlay was deleted in Session 1c as redundant with the in-scroll Who I Am
+section, a deliberate call was made about what its URL should then do: REDIRECT UNKNOWN URLS TO
+HOME rather than 404. The reasoning was user-facing and sound on its own terms — a dead end is
+unfriendly on a single-page portfolio, and sending a reader who followed a stale link to the
+homepage is kinder than a 404 page. Implemented in Session 1d as
+`if (location.pathname === "/about") return <Navigate to="/" replace />;` (App.tsx), later
+generalised to an app-level catch-all for every unmatched path. Record it as a real decision.
+
+### (b) WHAT SUPERSEDED IT, AND WHAT NOW GOVERNS
+The .htaccess round (commit 9543e15) adopted the OPPOSITE rule at the SERVER layer: only paths
+the app actually implements are rewritten to index.html, and everything else returns a hard 404.
+The reason is that the friendly-redirect behaviour is right for a human and wrong for a crawler —
+a 200 answer carrying the SPA shell, followed by a client-side bounce to "/", is a textbook SOFT
+404, and applied across the legacy WordPress surface still in Google's index that is strictly
+worse than doing nothing.
+⚠️ THE SERVER RULE IS NOW THE GOVERNING ONE. Unknown paths never reach the app at all: the server
+404s them before the bundle loads, so the app-level catch-all is unreachable for them. It is left
+in place deliberately — it is harmless, it still covers in-app client-side navigation, and
+removing it would be a src/ change with no behavioural gain.
+
+### (c) /about WAS THE LAST EXCEPTION — NOW CLOSED
+`/about` kept the old behaviour for one reason only: it was explicitly listed in the rule-4
+named-path whitelist, so it was rewritten to index.html and answered 200 + client-side redirect.
+Every other dead path had already fallen under the server rule. Removing that one line closes it.
+A 301 to "/" was CONSIDERED AND REJECTED: nothing links to `/about`, it was never a marketed URL,
+and it has no indexed equity to preserve, so a redirect would only launder a dead URL into a
+permanent one. A hard 404 tells the truth.
+VERIFIED LIVE: `/about` -> 404 direct, redirects=0, `content-type: text/html`, and the body is the
+HOST's real 404 page — a browser check confirms no React root, no SPA shell, and the address bar
+STAYS on `/about` (no client-side bounce). `/about/` -> one 301 hop to `/about` -> 404.
+`https://www.rafiqworks.in/about` -> 301 to apex -> 404. No loops.
+
+### (d) ⚠️ PROHIBITION — REMOVING A PAGE IS A TWO-FILE CHANGE
+The sync contract is usually stated in the ADD direction (add a route to the app, add it to
+.htaccess, or it 404s in production while working perfectly in local dev). The REMOVE direction is
+easier to miss and is what produced this bug:
+  ANY PAGE REMOVED FROM THE APP MUST BE REMOVED FROM THE .htaccess RULE-4 NAMED-PATH LIST IN THE
+  SAME CHANGE. A path left whitelisted after its page is gone still rewrites to index.html, so the
+  server answers 200 with the SPA shell and the client-side catch-all redirects to "/" — a soft
+  404 that is invisible in local dev and invisible to a human clicking around, and only shows up
+  as a crawler-facing defect. `/about` sat in exactly that state from July 2026 until 2026-07-27.
+The full contract is now: `CASE_STUDY_PATHS` (src/components/CaseStudyStub.tsx) +
+`public/.htaccess` rule 4 + `public/sitemap.xml` (canonical URLs only), in both directions.
+
+### /about IN src/ — REPORTED, NOT CHANGED (scope was .htaccess only)
+`/about` survives in exactly ONE place in `src/`: `src/App.tsx:160`, the branch
+`if (location.pathname === "/about") return <Navigate to="/" replace />;` (with explanatory
+comments at 155-159). It is NOT in `CASE_STUDY_PATHS`, NOT in `LEGACY_ROUTE_REDIRECTS`, NOT in
+`OVERLAY_PATHS` or anywhere else in `src/lib/site.ts`, and NOT in `index.html`. That branch is now
+DEAD CODE for external traffic — the server 404s `/about` before the bundle ever loads — and it
+was deliberately left alone per scope lock. If it is ever cleaned up, note the comment block above
+it explains the July decision and should go with it.
+
+### RE-VERIFIED UNCHANGED THIS ROUND (live curl)
+All 4 canonical case-study routes 200. All 5 legacy aliases (/work/blueprint, /work/ipac,
+/work/clarity, /work/diagnostic, /work/campaigns) 200 — untouched by design, they resolve to real
+equivalent content. Homepage 200 with redirects=0. `/does-not-exist` 404 with redirects=0.
+robots.txt 200 text/plain 67b. sitemap.xml 200 application/xml 1033b. www -> apex 301 with path
+preserved. No redirect loops on any chain.
+DEPLOY LAG SEEN AGAIN, as documented in the previous round: the first check after push returned
+the OLD 200 and the next returned 404. Re-test before concluding a rule is broken.
