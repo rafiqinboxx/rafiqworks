@@ -2276,9 +2276,9 @@ regenerated without them.
   AND `public/.htaccess`. Miss the .htaccess and the route works PERFECTLY in local dev (Vite serves
   an SPA fallback for everything) and 404s in production. That asymmetry is exactly how the original
   bug hid. The contract is written into the .htaccess comment block too.
-- TRAILING-SLASH URLs 404 BY DESIGN (`/work/ipac-campaigns/` -> 404). Matching them would land on the
-  catch-all and redirect to the homepage, which is the soft-404 pattern above. If they should ever
-  resolve, the correct fix is a 301 to the non-slash URL, NOT a rewrite.
+- TRAILING-SLASH URLs 404 BY DESIGN (`/work/ipac-campaigns/` -> 404) — ⚠️ SUPERSEDED 2026-07-27:
+  they now 301 to the slash-less canonical form. The prediction in this line was correct and is
+  exactly what shipped: a 301, NOT a rewrite. See the CANONICALISATION round at the end of this file.
 - VERIFIED LIVE: 4 real slugs + 5 aliases 200 with the SPA shell; `/this-does-not-exist`,
   `/category/something/`, `/2023/05/some-old-wordpress-post/`, `/wp-content/uploads/thing.jpg`,
   `/services/digital-marketing/`, `/index.php?p=123` all still hard-404; JS/CSS/PDF/og-image/favicon
@@ -2326,13 +2326,17 @@ the on-page signal was near zero and LinkedIn outranks the site indefinitely.
   graceful, no overflow, but two lines. 320px is below this project's stated 375px test standard.
 
 ### 7. KNOWN OUTSTANDING ITEMS (nothing below is done — a fresh session should see these)
-- ⚠️ HOSTINGER BOT-PROTECTION INTERSTITIAL serves `noindex,nofollow`. UNCONFIRMED whether it ever
-  fires for Googlebot. If it does, nothing else in SEO matters. VERIFY via Search Console URL
-  Inspection -> "Test live URL" and check the rendered HTML is the page, not the interstitial.
-  This is the single highest-stakes unknown.
-- robots.txt: ABSENT (404). sitemap.xml: ABSENT. canonical tag: ABSENT on every route.
-  www vs non-www: BOTH return 200 with no redirect and no canonical to break the tie.
-- Google Search Console: NOT SET UP.
+- ⚠️ HOSTINGER BOT-PROTECTION INTERSTITIAL — ✅ RESOLVED 2026-07-27, no longer an unknown. A live
+  Googlebot fetch via Search Console URL Inspection confirmed: crawl allowed, fetch successful,
+  indexing allowed, NO interstitial. It does not fire for Googlebot. The interstitial remains a
+  VERIFICATION gotcha for rapid curl loops (see the routing section) but is not an SEO risk.
+- robots.txt / sitemap.xml — ✅ SHIPPED 2026-07-27, both live. www vs non-www — ✅ RESOLVED, www now
+  301s to the apex. canonical tag: still ABSENT on every route, and that is now a DELIBERATE
+  DECISION, not an omission — see the CANONICALISATION round at the end of this file before adding one.
+- Google Search Console — ✅ SET UP 2026-07-27 as a Domain property on rafiqworks.in. Homepage is
+  indexed; Google-selected canonical is the apex `https://rafiqworks.in/`; user-declared canonical
+  None. All four case-study routes confirmed live and crawlable under Google's live test; indexing
+  requested for all four.
 - OLD WORDPRESS SUBDOMAIN still live and indexable at rafiqworks-in-617326.hostingersite.com,
   titled "Rafiq Works | Digital Marketing Consultant In Chennai" — a positioning conflict with the
   current senior AI/program-management framing. Its robots.txt says `Googlebot: Disallow: /` while
@@ -2352,7 +2356,7 @@ the on-page signal was near zero and LinkedIn outranks the site indefinitely.
 - `WORK` and `OVERLAY_PATHS` in `src/lib/site.ts` are DEAD CONFIG with stale paths (0 consumers each;
   OVERLAY_PATHS still lists /work/blueprint etc. from the retired overlay system). Left deliberately
   during the slug rename to keep that commit scoped to routing.
-- TRAILING-SLASH URLs 404 BY DESIGN (see the routing section — this is a decision, not a bug).
+- TRAILING-SLASH URLs 404 BY DESIGN — ⚠️ SUPERSEDED 2026-07-27, they now 301. See below.
 - Two DESKTOP-ONLY h1s exist while the intro is mounted (the journey's HeroArrival and the main hero
   both render HeroStage). Resolves to one after the intro unmounts. Minor.
 - STRATEGIC READ (from the audit, worth keeping): SEO is a MINOR channel for this site. Recruiters
@@ -2362,3 +2366,98 @@ the on-page signal was near zero and LinkedIn outranks the site indefinitely.
   India" (owned by job boards), a blog, hreflang, or SSG for ranking's sake. The intro sequence, the
   scroll narrative and the canvas hero are NOT SEO liabilities: all content is in the DOM behind the
   intro, the h1 is real text, and mobile-first indexing means Googlebot never loads a single hero frame.
+
+## ============================================================================
+## CANONICALISATION ROUND (2026-07-27) — robots.txt, sitemap.xml, www -> apex,
+## trailing-slash 301. Static files only: nothing in src/ was touched.
+## Where this conflicts with anything above, THIS BLOCK WINS.
+## ============================================================================
+Three independently revertable commits: `ce3332a` (robots + sitemap), `1c873ab` (www -> apex),
+`96a5cee` (trailing-slash 301). All pushed to origin/main and verified against the LIVE site.
+
+### (a) THE APEX IS THE CANONICAL HOST — and why
+`https://rafiqworks.in` (no www). Chosen NOT by preference but by evidence: Search Console reports
+Google has ALREADY selected the apex as the Google-selected canonical for the homepage, with the
+user-declared canonical still None. Redirecting www -> apex therefore AGREES with what is already
+indexed instead of fighting it. Reversing this later would ask Google to re-canonicalise an indexed
+property for no gain — do not flip it without a real external reason.
+Before this round both hosts returned 200 with no redirect and no canonical tag, so nothing broke
+the duplicate-content tie. `http` -> `https` was already handled upstream by the host and is NOT
+duplicated in .htaccess (verified: `http://rafiqworks.in/work/ai-diagnostic/` resolves in 2 hops,
+http->https then slash-strip, terminating at 200).
+
+### (b) ⚠️ NO STATIC `<link rel="canonical">` — DO NOT ADD ONE. THIS IS A PROHIBITION.
+This is the single most tempting "obvious missing SEO tag" on the site, and adding it statically
+would be actively destructive. The app is a client-rendered SPA: ONE `index.html` is served for
+`/` AND all four case-study routes AND all five aliases. A canonical tag hardcoded in that file
+therefore points EVERY case study at whatever URL is written there — in practice the homepage —
+which tells Google the four case studies are duplicates of the homepage and de-indexes them.
+The absence of a canonical tag is correct until there is PER-ROUTE head management (react-helmet,
+prerendering, or SSG). That is a separate round with a real mechanism behind it, not a one-line fix.
+Note the sitemap now performs the canonical-declaration job that matters most: it names the five
+canonical URLs explicitly, apex host, no trailing slashes, no aliases.
+
+### (c) TRAILING SLASH — DECISION REVERSED, hard-404 -> 301
+PREVIOUS BEHAVIOUR (documented above as "404 BY DESIGN"): `/work/ipac-campaigns/` -> hard 404.
+Defensible but wasteful — that is a real page under a slightly wrong URL, and a 404 discarded both
+the visitor and the link.
+NOW: 301 to the slash-less canonical form.
+⚠️ WHY A 301 AND NOT A REWRITE — the reasoning that makes this safe, keep it: a REWRITE would hand
+the slashed path to the SPA, which does not implement it, so `App.tsx`'s client-side catch-all
+would redirect to `/` and the server would have answered 200 with the SPA shell. That is precisely
+the SOFT-404 pattern the whole scoped-fallback design exists to avoid. A 301 sends the crawler to
+the real canonical URL instead and never serves a 200 for a path the app cannot render.
+KNOWN AND ACCEPTED CONSEQUENCE: legacy WordPress URLs ending in `/` (most of them do) now take one
+301 hop before their 404 — e.g. `/category/digital-marketing/` -> 301 -> `/category/digital-marketing`
+-> 404. The TERMINAL status is still a hard 404 and never a 200, so the soft-404 prohibition holds.
+This is a deliberate trade, not an oversight: it was accepted to keep the rule general rather than
+enumerating slashed variants of only the known routes.
+MECHANICS: rule 3 sits AFTER the `-f`/`-d` guard, so real directories never reach it and `/assets/`
+keeps its slash. `/` is unmatched because the per-directory path is empty and `(.+?)` needs at least
+one character. Verified: `/` returns 200 with redirects=0.
+
+### (d) ⚠️ THE SYNC CONTRACT NOW HAS A THIRD FILE
+Adding or renaming a route requires editing ALL THREE, or it breaks in production while working
+perfectly in local dev (Vite serves an SPA fallback for everything, which is exactly how the
+original 404 bug hid for so long):
+  1. `CASE_STUDY_PATHS`  — src/components/CaseStudyStub.tsx (derived from its TITLES map)
+  2. `public/.htaccess`  — the rule-4 rewrite list
+  3. `public/sitemap.xml` — NEW. Only CANONICAL URLs belong here. Never list the five aliases
+     (/work/blueprint, /work/ipac, /work/clarity, /work/diagnostic, /work/campaigns): they
+     client-side redirect, and advertising a redirect as canonical is self-contradictory.
+`LEGACY_ROUTE_REDIRECTS` (src/App.tsx) stays in sync with .htaccess for aliases only.
+
+### FILES
+`public/robots.txt` (67 bytes, allow-all + sitemap pointer) and `public/sitemap.xml` (5 URLs,
+`lastmod` 2026-07-27) are REAL FILES under `public/`, so the `-f` guard serves them directly and
+they are never handed to the SPA rewrite. `.htaccess` rule order is now: 1 host canonicalisation ->
+2 `-f`/`-d` guard -> 3 trailing slash -> 4 named SPA paths -> 5 fall through to 404. The host rule
+is deliberately FIRST, ahead of the guard, so www is corrected even for static assets and nothing
+on the wrong host ever reaches the SPA rules.
+
+### VERIFIED LIVE (curl with headers + real browser, 2026-07-27)
+robots.txt 200 `text/plain` 67b, correct body. sitemap.xml 200 `application/xml`, parses as valid
+XML, exactly 5 `<loc>`s. `www/` -> 301 -> apex. `www/work/ipac-campaigns` -> 301 with path preserved.
+`/work/ipac-campaigns/` -> 301 -> slash-less. `www/work/clarity-circuit/` -> 2 hops (host then slash)
+-> 200, no loop. All 4 canonical routes 200; all 5 aliases + `/about` 200. `/does-not-exist` and
+`/wp-content/uploads/thing.jpg` still hard-404 directly; slashed legacy paths 301 then 404.
+Static assets untouched: og-image.png 200 image/png, favicon.ico 200 image/x-icon, blueprint.pdf
+200 application/pdf 1,716,479b. Homepage: desktop 1280 fresh load = 0 layout-shift entries, skip
+pill 144x44, 0 canonical tags, intro backdrop present then absent after handoff, all 7 h2 sections
+after skip, pageH 7946, 1 h1. Mobile 375 AND 430 = V1 static (0 canvases, 0 hero-frame requests),
+pill 128x35, "SCROLL DOWN" cue present, no horizontal overflow. Console 0 errors at every
+breakpoint. Real-browser end-to-end: requesting `/work/ipac-campaigns/` lands on the canonical URL
+AND renders the actual case study (h1 + kicker "03" + 9 images), proving the 301 target resolves
+through the SPA rather than merely returning a shell.
+
+### ⚠️ TWO GOTCHAS WORTH KEEPING
+1. HOSTINGER DEPLOY IS FAST BUT NOT ATOMIC ACROSS COMMITS. Commit 1's files were live ~40s after
+   push, but commit 3 pushed ~1 min later was NOT yet deployed and its rule read as a plain 404 on
+   the first check. That 404 looks exactly like a broken rewrite. Before debugging a rule that
+   "does not work", re-test after a minute — deploy lag is the likelier explanation.
+2. NO NODE RUNTIME EXISTS IN THIS SANDBOX (no `node`/`npm`/`npx` anywhere, empty shell profiles),
+   so `tsc -b && vite build` COULD NOT BE RUN this round. It was not load-bearing here: the round
+   touched only `public/` static files and zero TypeScript, so the build surface is unchanged, and
+   the live site serving the new files at 200 is stronger proof they reach `dist/` than a local
+   build would be. A future round that touches `src/` MUST find a working Node before claiming a
+   clean build.
