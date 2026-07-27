@@ -38,7 +38,18 @@
 <IfModule mod_rewrite.c>
   RewriteEngine On
 
-  # 1. Anything that exists on disk is served as-is and is never rewritten.
+  # 1. CANONICAL HOST: www -> apex, 301, path and query string preserved.
+  #    Both hosts previously returned 200 with no redirect and nothing to break
+  #    the tie. The apex is canonical because Google has already selected it as
+  #    the canonical for the homepage; redirecting to it agrees with what is
+  #    indexed instead of fighting it.
+  #    This sits FIRST, ahead of the -f/-d guard, so it also catches static
+  #    assets on the wrong host and nothing ever reaches the SPA rules there.
+  #    http -> https is handled upstream by the host and is not duplicated here.
+  RewriteCond %{HTTP_HOST} ^www\.rafiqworks\.in$ [NC]
+  RewriteRule ^ https://rafiqworks.in%{REQUEST_URI} [R=301,L]
+
+  # 2. Anything that exists on disk is served as-is and is never rewritten.
   #    This protects every static asset: the hashed JS/CSS bundles, the 198 hero
   #    frames, images, blueprint.pdf, og-image.png, every favicon, site.webmanifest,
   #    and robots.txt / sitemap.xml if they are added later.
@@ -46,9 +57,9 @@
   RewriteCond %{REQUEST_FILENAME} -d
   RewriteRule ^ - [L]
 
-  # 2. The only paths handed to the SPA. "/" already resolves via DirectoryIndex.
+  # 3. The only paths handed to the SPA. "/" already resolves via DirectoryIndex.
   RewriteRule ^work/(ai-diagnostic|healthcare-ai-blueprint|ipac-campaigns|clarity-circuit|blueprint|ipac|clarity|diagnostic|campaigns)$ /index.html [L]
   RewriteRule ^about$ /index.html [L]
 
-  # 3. Everything else falls through with no rule and 404s from the server.
+  # 4. Everything else falls through with no rule and 404s from the server.
 </IfModule>
