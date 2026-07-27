@@ -1,6 +1,24 @@
 # Rafiq Portfolio — Project Memory (Claude Code reads this first, every session)
 
-## ⚠️ THIS FOLDER = 3D HERO EXPERIMENT SANDBOX (throwaway copy)
+## STATUS — READ THIS FIRST (updated 2026-07-27)
+
+This project is LIVE in production at https://rafiqworks.in.
+
+This folder is the real site. It is not a sandbox and not a throwaway
+copy, whatever earlier sections say. Changes made here reach production
+through GitHub and Hostinger auto-deploy. Treat every change accordingly.
+
+READING ORDER. This file is append-only. Nothing is deleted, and outdated
+entries are marked SUPERSEDED rather than removed. Older sections
+therefore contain statements that were true when written and are false
+now. Where any section conflicts with a later one, THE LATER ONE WINS.
+
+The authoritative current state is the block titled "BRAND + SEO +
+ROUTING ROUNDS ... CURRENT STATE" and everything below it. Read that
+block before acting on anything above it.
+
+## [SUPERSEDED] ⚠️ THIS FOLDER = 3D HERO EXPERIMENT SANDBOX (throwaway copy)
+> SUPERSEDED 2026-07-27. See STATUS at the top of this file.
 This folder ("3D Experiment") is a DUPLICATE of the finished v1 site, made ONLY to experiment
 with a scroll-scrubbed video hero (the "Apple product page" frame-sequence technique). The real
 site lives in a separate folder and is NOT affected by anything done here. In THIS copy only,
@@ -2637,11 +2655,22 @@ one is unhelpful. The schema then pinned exactly that narrowest one. A structure
 characterise the person, so it was the one place the narrow label still had force. The new
 value matches the CV summary line and the site's positioning.
 
-### ⚠️ KEEP jobTitle AND og:title CONSISTENT
-They now agree: neither narrows the person to a single track. Do not narrow one without the
-other. If a future round ever re-adds a role label to og:title, this value has to move with
-it, and vice versa — the failure mode is a site whose human-facing copy is deliberately
-role-agnostic while its machine-facing schema quietly is not.
+### ⚠️ THE TITLE/SCHEMA ASYMMETRY IS INTENTIONAL. DO NOT "HARMONISE" IT.
+State the actual arrangement precisely, because "make them consistent" is the wrong instinct
+in both directions:
+  `<title>`, `og:title` and `twitter:title` contain NO job title at all. All three read
+  "Syed Rafiq Ahmed's Portfolio".
+  The Person schema `jobTitle` contains a deliberately BROAD one, "AI Adoption & Program
+  Manager", because schema.org expects that field to be populated and omitting it would
+  simply forfeit the signal.
+THE SHARED PRINCIPLE is not that the two carry the same string. It is that NEITHER pins the
+person to a narrow single role. The human-facing titles achieve that by naming no role; the
+machine-readable field achieves it by naming a broad one. Same goal, two mechanisms, and the
+difference between them is deliberate.
+So do NOT "fix" the mismatch in either direction: do not add a role label to og:title to
+match the schema, and do not blank or narrow `jobTitle` to match the titles. The failure mode
+either way is a site that quietly pins the reader to one track when the roles applied for
+span program management, AI adoption and product across India and the UAE.
 
 ### ⚠️ THE AMPERSAND IS A LITERAL `&`, NOT `&amp;`
 A `<script>` block's content is NOT parsed as HTML, so escaping would put the five literal
