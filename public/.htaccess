@@ -23,12 +23,21 @@
 #     (/work/diagnostic, /work/campaigns); three are the short slugs the case
 #     studies briefly shipped under before being renamed to descriptive paths
 #     (/work/blueprint, /work/ipac, /work/clarity)
-#   - /about, which src/App.tsx redirects client-side to "/"
+# That is the WHOLE list. /about used to be a third entry and was REMOVED on
+# 2026-07-27 — see the note below.
 # An alias must be listed here as well as in the app: without the rewrite the
 # server 404s before the bundle ever loads and the client-side redirect never
 # gets a chance to run.
 # Adding a route to the app means adding it here too, or it will 404 in
 # production while working perfectly in local dev.
+#
+# ⚠️ AND THE CONVERSE, WHICH IS THE EASIER ONE TO MISS: REMOVING a page from the
+# app means removing it from the rule-4 list in the SAME change. A path left
+# listed here after its page is gone still rewrites to index.html, so the server
+# answers 200 with the SPA shell and App.tsx's catch-all redirects to "/" — a
+# textbook SOFT 404, the exact failure this file exists to prevent. That is
+# precisely what /about did: the overlay was deleted in July 2026 but the path
+# stayed whitelisted here, so it kept answering 200 long after the page existed.
 #
 # Trailing-slash variants (/work/ipac/) are 301'd to the slash-less canonical
 # form by rule 3. They are still never REWRITTEN into the SPA: the app does not
@@ -70,8 +79,10 @@
   RewriteRule ^(.+?)/+$ https://rafiqworks.in/$1 [R=301,L]
 
   # 4. The only paths handed to the SPA. "/" already resolves via DirectoryIndex.
+  #    /about is deliberately NOT here. Its page was removed in July 2026; the
+  #    rewrite outlived it and kept serving a 200 shell that redirected to "/".
+  #    It now falls through to rule 5 and hard-404s like any other dead path.
   RewriteRule ^work/(ai-diagnostic|healthcare-ai-blueprint|ipac-campaigns|clarity-circuit|blueprint|ipac|clarity|diagnostic|campaigns)$ /index.html [L]
-  RewriteRule ^about$ /index.html [L]
 
   # 5. Everything else falls through with no rule and 404s from the server.
 </IfModule>
