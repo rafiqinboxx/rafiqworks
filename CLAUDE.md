@@ -2322,8 +2322,10 @@ the on-page signal was near zero and LinkedIn outranks the site indefinitely.
 - `<title>`: "Rafiq — Vision & Execution" -> "Syed Rafiq Ahmed's Portfolio" (straight apostrophe).
 - meta description: now byte-identical to og:description (the "Doing one thing well..." line).
 - JSON-LD `Person` schema added at `index.html:46-60` (head): @type Person, name, url, image (the OG image),
-  jobTitle "Project Manager", the same description, and sameAs = [LinkedIn, x.com/Rafiiiq].
+  jobTitle (see the correction below), the same description, and sameAs = [LinkedIn, x.com/Rafiiiq].
   Validated as JSON before commit and re-verified in the built dist/.
+  ⚠️ jobTitle CORRECTED 2026-07-27: was "Project Manager", now "AI Adoption & Program Manager".
+  See the JOBTITLE round at the end of this file.
 - ⚠️ THE h1 WAS DELIBERATELY NOT CHANGED. It stays "Vision without execution is hallucination.
   I do both." — it is the thesis of the site. The name lives in the title/description/JSON-LD and
   in the Who I Am eyebrow instead. Do not "optimise" the h1.
@@ -2618,3 +2620,41 @@ Georgia fallback), heading and link fully within the viewport, and clicking the 
 NOTE: the pane's screenshot compositor rendered the 1280 capture left-of-centre while the DOM
 measured perfectly centred (h1 centre === innerWidth/2). Consistent with the standing rule for
 this pane — TRUST DOM MEASUREMENTS OVER SCREENSHOTS. The 430 and 375 captures composited correctly.
+
+## ============================================================================
+## SCHEMA JOBTITLE (2026-07-27) — commit `c734059`. ONE value in index.html.
+## ============================================================================
+`"jobTitle": "Project Manager"` -> `"jobTitle": "AI Adoption & Program Manager"` in the
+JSON-LD `Person` block (index.html:53). Nothing else in the block, and no other metadata,
+was touched.
+
+### WHY — the schema was contradicting a decision the site had already made
+The name/metadata round deliberately kept a role label OUT of `og:title` (it is
+"Syed Rafiq Ahmed's Portfolio", not a title), because the roles applied for span program
+management, AI adoption and product across India and the UAE, and pinning the narrowest
+one is unhelpful. The schema then pinned exactly that narrowest one. A structured-data
+`jobTitle` is machine-read and is precisely the field a search engine would use to
+characterise the person, so it was the one place the narrow label still had force. The new
+value matches the CV summary line and the site's positioning.
+
+### ⚠️ KEEP jobTitle AND og:title CONSISTENT
+They now agree: neither narrows the person to a single track. Do not narrow one without the
+other. If a future round ever re-adds a role label to og:title, this value has to move with
+it, and vice versa — the failure mode is a site whose human-facing copy is deliberately
+role-agnostic while its machine-facing schema quietly is not.
+
+### ⚠️ THE AMPERSAND IS A LITERAL `&`, NOT `&amp;`
+A `<script>` block's content is NOT parsed as HTML, so escaping would put the five literal
+characters `&amp;` into the value. VERIFIED on the LIVE response: the JSON-LD extracted from
+the served HTML parses as valid JSON and `jobTitle` reads exactly
+`'AI Adoption & Program Manager'` — literal `&` present, `&amp;` absent.
+
+### VERIFIED LIVE (2026-07-27)
+Live JSON-LD parses; jobTitle correct with a literal ampersand; `sameAs` still both URLs
+(LinkedIn + x.com/Rafiiiq). Unchanged in the served HTML: `<title>`, meta description,
+og:title, og:description, twitter:title, twitter:description, og:url, og:image — the only
+head lines that differ from the local file are Vite's injected bundle tags, as expected.
+Homepage 200 redirects=0; /404.html, robots.txt, sitemap.xml 200; all four canonical
+case-study routes 200. `git diff` was exactly one line (1 insertion, 1 deletion).
+Deploy lag ran ~2 min this time (two stale polls before the new value appeared) — longer
+than previous rounds, same non-issue.
