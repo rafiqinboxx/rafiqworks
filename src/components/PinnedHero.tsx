@@ -58,7 +58,13 @@ import { SCRUB_FRAMES_1080 } from "./HeroScrub";
                    invites onward, so the end doesn't feel like scrolling into
                    a void. Bigger = longer "you're done, continue" beat. */
 const HERO_CHAR_SCROLL_VH = 540;
-const HERO_TEXT_SCROLL_VH = 220;
+/** 220 -> 150 (2026-07-27): the first two lines now reveal as ONE beat, so the
+    segment no longer needs room for three. Shortening it is NOT optional
+    cosmetics — the text phase is FIXED length and the latch releases on scroll
+    exhaustion (scrollYProgress >= 0.999), never on the last reveal landing, so
+    merging beats WITHOUT this cut would just convert the freed beat into dead
+    scroll and improve nothing. */
+const HERO_TEXT_SCROLL_VH = 150;
 const HERO_SETTLE_SCROLL_VH = 120;
 const HERO_PIN_SCROLL_VH = HERO_CHAR_SCROLL_VH + HERO_TEXT_SCROLL_VH + HERO_SETTLE_SCROLL_VH;
 /** Progress boundary where the character scrub ends and the text+settle phase
@@ -112,19 +118,34 @@ const ENTRY_CUE_HOLD_FRAME = 32; // full opacity held through the max-close pose
 const ENTRY_CUE_B_FRAME = 40; // fully faded: laptop lowering underway (lowering starts ~frame 35)
 const _FC = SCRUB_FRAMES_1080.length - 1; // last frame index (frame pos = scrubPhase * _FC)
 
-/** Line-by-line headline reveal + the KEEP GOING cue, as windows over ONE
-    combined text+settle progress (0..1 across [CHAR_END..1]). The three lines
-    resolve inside the TEXT sub-portion (each its own beat, "I do both." last);
-    the KEEP GOING cue fades in during the SETTLE sub-portion, so it appears on
-    the fully-resolved composition as the completion signal. The windows are
-    computed from the vh segments, so changing HERO_TEXT/SETTLE_SCROLL_VH
-    re-spaces them automatically. TUNABLE: the 0.05..0.98 line coefficients. */
+/** Headline reveal + the KEEP GOING cue, as windows over ONE combined
+    text+settle progress (0..1 across [CHAR_END..1]). The lines resolve inside
+    the TEXT sub-portion, "I do both." last; the KEEP GOING cue fades in during
+    the SETTLE sub-portion, so it appears on the fully-resolved composition as
+    the completion signal. The windows are computed from the vh segments, so
+    changing HERO_TEXT/SETTLE_SCROLL_VH re-spaces them automatically. A
+    coefficient is simply its fraction of the TEXT segment: absolute position =
+    HERO_CHAR_SCROLL_VH + coefficient * HERO_TEXT_SCROLL_VH.
+
+    TWO BEATS, NOT THREE (2026-07-27). l1 and l2 carry IDENTICAL windows, so
+    "Vision without execution" and "is hallucination." rise in unison and read
+    as one beat. The mid-sentence split between them was an artifact of the
+    3-line wrap, not a rhetorical pause, and two of three feedback respondents
+    independently flagged time-to-content.
+    ⚠️ THE MARKUP IS UNCHANGED: both clip masks and both motion spans stay, so
+    the locked 3-line wrap still breaks after "execution". This is a TIMING
+    change only — nothing about the rendered text moved.
+    THE PAUSE BEFORE l3 IS DELIBERATE AND PRESERVED: the merged beat completes
+    at 0.40 and "I do both." does not begin until 0.54, a 21vh gap (the old
+    l2 -> l3 gap was 15.4vh, so the turn in the sentence is now MORE separated,
+    not less). Do not close it. */
 const _TEXT_FRAC = HERO_TEXT_SCROLL_VH / (HERO_TEXT_SCROLL_VH + HERO_SETTLE_SCROLL_VH);
 const _seg = (a: number, b: number): [number, number] => [a, b];
+const _MERGED = _seg(0.06 * _TEXT_FRAC, 0.4 * _TEXT_FRAC);
 const HERO_TEXT_WINDOWS = {
-  l1: _seg(0.05 * _TEXT_FRAC, 0.3 * _TEXT_FRAC),
-  l2: _seg(0.38 * _TEXT_FRAC, 0.63 * _TEXT_FRAC),
-  l3: _seg(0.7 * _TEXT_FRAC, 0.98 * _TEXT_FRAC),
+  l1: _MERGED,
+  l2: _MERGED,
+  l3: _seg(0.54 * _TEXT_FRAC, 0.92 * _TEXT_FRAC),
   hint: _seg(_TEXT_FRAC + 0.12 * (1 - _TEXT_FRAC), _TEXT_FRAC + 0.5 * (1 - _TEXT_FRAC)),
 };
 /** The clip's baked background, sampled inside the frames' feathered edges.
@@ -287,9 +308,10 @@ function PinnedHeroDesktop({ settleNow }: { settleNow?: boolean }) {
   //                       R11 frame set is real motion nearly wall to wall,
   //                       so no re-pacing curve is needed.
   //   [CHAR_END .. 1]  -> character holds the end frame; the headline resolves
-  //                       line-by-line, then the composition holds (settle)
-  //                       while KEEP GOING fades in. HERO_TEXT_WINDOWS place
-  //                       the lines vs the cue within this combined range.
+  //                       in TWO beats (the first sentence, then "I do both."),
+  //                       then the composition holds (settle) while KEEP GOING
+  //                       fades in. HERO_TEXT_WINDOWS place the beats vs the
+  //                       cue within this combined range.
   // All clamped transforms of `progress`, so the latch's snap-to-1 drives
   // every one to its exact end state.
   const scrubPhase = useTransform(progress, [0, CHAR_END], [0, 1]);
