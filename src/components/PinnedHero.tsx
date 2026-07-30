@@ -65,7 +65,14 @@ const HERO_CHAR_SCROLL_VH = 540;
     merging beats WITHOUT this cut would just convert the freed beat into dead
     scroll and improve nothing. */
 const HERO_TEXT_SCROLL_VH = 150;
-const HERO_SETTLE_SCROLL_VH = 120;
+/** 120 -> 70 (2026-07-27): the KEEP GOING cue used to finish halfway through
+    the settle segment, leaving 60vh where nothing at all animated — the reader
+    had finished the sentence and was still scrolling. The segment is trimmed
+    and the cue's own end coefficient pushed later (0.5 -> 0.79 below), cutting
+    that tail to ~15vh. NOT to zero: the settle is a deliberate beat of
+    stillness on the resolved composition before release, and without a tail
+    the pin ends on the cue still fading in. */
+const HERO_SETTLE_SCROLL_VH = 70;
 const HERO_PIN_SCROLL_VH = HERO_CHAR_SCROLL_VH + HERO_TEXT_SCROLL_VH + HERO_SETTLE_SCROLL_VH;
 /** Progress boundary where the character scrub ends and the text+settle phase
     begins (derived from the vh segments above). */
@@ -146,7 +153,9 @@ const HERO_TEXT_WINDOWS = {
   l1: _MERGED,
   l2: _MERGED,
   l3: _seg(0.54 * _TEXT_FRAC, 0.92 * _TEXT_FRAC),
-  hint: _seg(_TEXT_FRAC + 0.12 * (1 - _TEXT_FRAC), _TEXT_FRAC + 0.5 * (1 - _TEXT_FRAC)),
+  // 0.5 -> 0.79 end: the cue now resolves near the end of the (shortened)
+  // settle segment, so the leftover tail is ~15vh instead of 60vh.
+  hint: _seg(_TEXT_FRAC + 0.12 * (1 - _TEXT_FRAC), _TEXT_FRAC + 0.79 * (1 - _TEXT_FRAC)),
 };
 /** The clip's baked background, sampled inside the frames' feathered edges.
     The frames carry a baked alpha feather (48px left/right, 16px top), so the
