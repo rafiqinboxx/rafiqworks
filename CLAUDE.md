@@ -37,6 +37,11 @@ the desktop flow. What was edited:
   `HeroV2Provider` (the context wrapper). Pin knob `HERO_PIN_SCROLL_VH = 450`, phase split
   `HERO_PHASE_SPLIT = 0.85` (added room biased to the character phase). This is the old
   `ScrubCompare.tsx` PinnedHeroCore logic, promoted to production and renamed.
+  ⚠️ SUPERSEDED — BOTH CONSTANTS IN THAT LINE ARE NOW WRONG. `HERO_PHASE_SPLIT` NO LONGER
+  EXISTS (deleted in R11; zero occurrences in src/). `HERO_PIN_SCROLL_VH` is no longer an
+  authored knob either — since R11 it is DERIVED, the sum of three vh segments, and its value
+  is 760 (not 450). A brief citing either of these is reading a stale line: verify against
+  source. See the TWO-BEAT HEADLINE round at the end of this file.
 - `src/App.tsx` — `MainScroll` renders `<PinnedHero/>` in place of `<Summit/>`; the whole main
   route is wrapped in `<HeroV2Provider>` so the journey's HeroArrival composes the v2 start
   state (typing frame, no headline) — that is what makes the World-3 dissolve hand off
@@ -2687,3 +2692,91 @@ Homepage 200 redirects=0; /404.html, robots.txt, sitemap.xml 200; all four canon
 case-study routes 200. `git diff` was exactly one line (1 insertion, 1 deletion).
 Deploy lag ran ~2 min this time (two stale polls before the new value appeared) — longer
 than previous rounds, same non-issue.
+
+## ============================================================================
+## TWO-BEAT HEADLINE + DEAD-SCROLL TRIM (2026-07-27) — commits `066a98a`, `6ae986d`.
+## ONE file: src/components/PinnedHero.tsx. Timing constants only. DESKTOP ONLY.
+## ============================================================================
+
+### (a) NEW VALUES + BEFORE/AFTER BEAT TABLE
+    HERO_CHAR_SCROLL_VH   = 540   (UNCHANGED — the scrub was not in scope)
+    HERO_TEXT_SCROLL_VH   = 220 -> 150
+    HERO_SETTLE_SCROLL_VH = 120 -> 70
+    HERO_PIN_SCROLL_VH    = 880 -> 760   (DERIVED sum, never authored)
+    HERO_TEXT_WINDOWS     l1/l2 now share ONE window `_MERGED` [0.06, 0.40]
+                          l3   [0.70,0.98] -> [0.54, 0.92]
+                          hint end coefficient 0.5 -> 0.79
+
+    beat                       BEFORE (of 880vh)      AFTER (of 760vh)
+    l1  "Vision without..."    551.0 -> 606.0         549.0 -> 600.0   } ONE
+    l2  "is hallucination."    623.6 -> 678.6         549.0 -> 600.0   } BEAT
+    l3  "I do both."           694.0 -> 755.6         621.0 -> 678.0
+    hint KEEP GOING            774.4 -> 820.0         698.4 -> 745.3
+    headline complete          755.6vh (85.9%)        678.0vh (89.2%)
+    dead tail after hint       60.0vh                 14.7vh
+    total pin                  880vh                  760vh
+
+⚠️ THE PERCENTAGE METRIC IS A TRAP — READ THE ABSOLUTE COLUMN. The brief targeted "headline
+completes by ~70% of pin". That target is UNREACHABLE while HERO_CHAR_SCROLL_VH stays 540,
+and not because the text phase is too long: the SCRUB ALONE is 540 of the final 760vh = 71.1%
+of the pin. The headline cannot finish at 70% of the pin when the character scrub occupies the
+first 71% of it. The percentage got WORSE (85.9% -> 89.2%) purely because the denominator
+shrank by 120vh. What actually improved is what the reader feels: **the headline now completes
+77.6vh earlier in absolute scroll, and the pin is 120vh shorter end to end.** If a future round
+wants the percentage to move, the only lever is HERO_CHAR_SCROLL_VH, i.e. the scrub.
+
+### (b) WHY
+Two of three feedback respondents independently flagged time-to-content. The text phase sits at
+the point of maximum attention depletion, immediately after the longest sequence on the site,
+and the reader finished the sentence with ~124vh of pin still to scroll. The mid-sentence split
+between "Vision without execution" and "is hallucination." was an artifact of the 3-line wrap,
+not a rhetorical pause, so it cost a beat and bought nothing.
+
+### (c) ⚠️ PROHIBITION — MERGING BEATS WITHOUT SHORTENING THE SEGMENT ACHIEVES NOTHING
+This is the trap that makes the two changes ONE change, and why they shipped in one commit.
+The text phase is FIXED LENGTH: the wrapper height is `${100 + HERO_PIN_SCROLL_VH}svh`
+(PinnedHero.tsx) and the latch fires on `scrollYProgress >= 0.999` — SCROLL EXHAUSTION, never
+on the last reveal landing. Nothing shortens the pin when a beat is removed. So merging l1/l2
+while leaving HERO_TEXT_SCROLL_VH at 220 would have converted the freed beat into ~55vh of
+additional DEAD SCROLL and delivered zero improvement. Never merge beats without cutting vh.
+
+### (d) THE MARKUP WAS DELIBERATELY NOT TOUCHED
+`HeroStage.tsx` is byte-identical. All three clip masks, all three motion spans and the LOCKED
+3-LINE WRAP stay exactly as they were — the words still break after "execution". l1 and l2
+simply carry IDENTICAL windows, so they rise in unison and read as one beat. This is a TIMING
+change; nothing about the rendered text moved. Merging the two spans into one element was
+considered and REJECTED: one `overflow-hidden` wrapper would clip two visual lines (changing
+the mask reveal), and the break point would become whatever `text-balance` decides per
+viewport, breaking the locked wrap.
+THE PAUSE BEFORE "I do both." IS PRESERVED AND IS NOW WIDER: 21vh (600 -> 621) against the old
+15.4vh. That turn in the sentence is deliberate. Do not close the gap.
+
+### (e) MOBILE CONTAINMENT — STRUCTURAL, NOT INCIDENTAL
+`textWindows` is an OPTIONAL prop and PinnedHero is its ONLY caller. Mobile V1 `Summit` and the
+journey's `HeroArrival` pass nothing, so they fall through to HeroStage's own default TW object
+(HeroStage.tsx ~L204), which was NOT touched. A desktop-pin timing change therefore cannot
+reach mobile or the intro arrival by construction.
+
+### VERIFIED LIVE (real browser against production, 2026-07-27)
+Wrapper measures `height: 860svh` at BOTH 1280 and 1440 (= 100 + 760), confirming the derived
+sum deployed. Beat sampling by scrolling the real pin and reading computed opacity:
+  545vh  l1 0    l2 0    l3 0   (text not started)
+  575vh  l1 0.51 l2 0.51 l3 0   <- IDENTICAL mid-rise = the merge, no stagger
+  610vh  l1 1    l2 1    l3 0   <- the preserved pause, screenshot in session
+  680vh  l1 1    l2 1    l3 1   <- headline complete
+  746vh  all 1, hint 1          <- cue resolved, 14vh tail remains
+1440 reproduces 575vh l1=l2=0.51 exactly. RELEASE + LATCH: scrolled to pinEnd+40 -> heroDone=1,
+wrapper collapsed to 100svh, pageH 15220 -> 8380, and scrollY landed at EXACTLY 40 — the
+scroll compensation subtracted precisely the new 760svh, which is the direct proof that nothing
+hardcoded the old 880 (audited before the change: all three consumers reference the derived
+constant symbolically). Who I Am reachable. REFRESH-RESTORE: mounts latched, 100svh, frame 197,
+full text, entry cue 0, no replay. MOBILE UNCHANGED at 375 AND 430: 0 canvases, 0 hero-frame
+requests, 0 svh pin wrappers, `character-hero.webp?v=2` static hero, all three lines at opacity
+1, entry cue absent from the DOM, no horizontal overflow. Console 0 errors at every breakpoint.
+
+### ⚠️ TESTING GOTCHA (cost real time this round, will recur)
+The pane throttles rAF/timers between interactions, so a scroll and an opacity read in the SAME
+tool call return the PREVIOUS sample's values — the readings lag one step and look like a bug
+in the windows. Scroll in one call, read in the NEXT. Also `innerHeight` changed between calls
+(720 -> 900) while the pane settled, which silently corrupted a vh->px mapping computed from a
+cached value; derive the vh unit from the wrapper geometry inside every call, never cache it.
