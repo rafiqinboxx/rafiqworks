@@ -34,11 +34,17 @@ export const Q2 = {
   // feedback that the site felt long.
   // ⚠️ DO NOT add copy telling the visitor to scroll slowly, gently or
   // carefully. That signals the experience is fragile; explicitly rejected.
-  // ⚠️ DO NOT put the word "scrolling" back here. The "Keep going" cue used to
-  // sit directly beneath this card, and two stacked scroll prompts was a bug.
+  // "Keep scrolling." RETURNED 2026-07-27, and the earlier prohibition on the
+  // word here is SUPERSEDED. That prohibition existed because the intro handoff
+  // "Keep going" cue rendered directly beneath this card, so two scroll prompts
+  // stacked. That cue is now REMOVED at every breakpoint, which makes this card
+  // the only affordance on the screen, so it has to carry the prompt itself.
+  // ⚠️ COUPLED: this line and the cue removal are one change. Reverting the cue
+  // removal without also dropping this line recreates the stacked double-prompt;
+  // dropping this line without restoring the cue leaves no affordance at all.
   handoff: {
-    problem: "Good. He's solved plenty. Three worlds. Then him.",
-    looking: "Fair. Plenty to see. Three worlds. Then him.",
+    problem: "Good. He's solved plenty. Three worlds. Then him. Keep scrolling.",
+    looking: "Fair. Plenty to see. Three worlds. Then him. Keep scrolling.",
   } as Record<Q2Key, string>,
 } as const;
 
