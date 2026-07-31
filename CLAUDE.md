@@ -17,6 +17,35 @@ The authoritative current state is the block titled "BRAND + SEO +
 ROUTING ROUNDS ... CURRENT STATE" and everything below it. Read that
 block before acting on anything above it.
 
+## BUILD + VERIFICATION ENVIRONMENT — READ BEFORE SHIPPING ANY src/ CHANGE
+
+These four facts are each recorded inside the round that discovered them, but they are easy to
+miss there, so they are consolidated here. Two of them have already cost real time.
+
+1. THERE IS NO NODE RUNTIME IN THIS SANDBOX. No `node`, `npm` or `npx` anywhere, empty shell
+   profiles. `npm run build` (= `tsc -b && vite build`) CANNOT be run locally. The only way to
+   know whether a change compiles is to push and watch the live deploy. (Detail: line ~2536.)
+
+2. ⚠️ `tsconfig.json` SETS `noUnusedLocals: true` AND `noUnusedParameters: true`, and the build
+   runs `tsc -b` FIRST. A single unused variable therefore FAILS THE BUILD and blocks the deploy.
+   This is why `keepGoingFadeShaped` carries a deliberate `void` reference rather than being left
+   bare when its last consumer was removed. (Detail: line ~2922.)
+
+3. ⚠️ AN UNCHANGED BUNDLE HASH WELL PAST THE NORMAL 40s-2min DEPLOY WINDOW MEANS THE BUILD
+   FAILED. It does NOT mean deploy lag. Check `https://rafiqworks.in/` for the
+   `assets/index-<hash>.js` filename: if it has not changed after ~3 minutes, stop polling and
+   re-read the diff for a compile or syntax error. A JSX comment placed as the first child inside
+   `{cond && ( ... )}` did exactly this and burned ~17 minutes of waiting. (Detail: line ~3022.)
+
+4. A FAILED BUILD IS SAFE. Hostinger simply publishes nothing and the last good bundle keeps
+   serving, so production does not break — the commit is merely undeployable. Fix forward with a
+   follow-up commit; there is no need to revert in a panic. (Detail: line ~3019.)
+
+VERIFICATION follows from 1: rendered proof comes from the live site in a real browser, not from
+a local dev server. Note the in-app browser pane throttles rAF/timers between calls and its
+screenshot compositor intermittently lags or blanks — TRUST DOM MEASUREMENTS OVER SCREENSHOTS,
+and scroll in one call then read in the next.
+
 ## [SUPERSEDED] ⚠️ THIS FOLDER = 3D HERO EXPERIMENT SANDBOX (throwaway copy)
 > SUPERSEDED 2026-07-27. See STATUS at the top of this file.
 This folder ("3D Experiment") is a DUPLICATE of the finished v1 site, made ONLY to experiment
