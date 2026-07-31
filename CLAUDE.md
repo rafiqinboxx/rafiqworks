@@ -2939,3 +2939,70 @@ CardLine's className, which was outside the round's scope lock. Left as-is and r
 than silently violating scope. If it is ever wanted, the minimal fix is adding
 `whitespace-pre-line` to CardLine plus a `\n` in both strings, which affects every card that
 component renders.
+
+## ============================================================================
+## FORCED LINE BREAKS ON THE Q2 HANDOFF CARDS (2026-07-27)
+## Commits `644398e` (mechanism, DID NOT BUILD), `0abe6d8` (syntax fix),
+## `79cae8c` (non-breaking spaces). TWO files: Journey.tsx, copy.ts.
+## ============================================================================
+
+### (a) WHAT CHANGED
+`text-wrap: balance` equalises LINE LENGTHS and ignores sentence boundaries, so it split
+two-word phrases: "Three / worlds" on desktop, "Then / him" on mobile in both branches.
+The copy now authors its own breaks and renders exactly:
+    Good. He's solved plenty.        Fair. Plenty to see.
+    Three worlds. Then him.          Three worlds. Then him.
+    Keep scrolling.                  Keep scrolling.
+
+### (b) THE MECHANISM IS OPT-IN — `preLine` ON CardLine
+`CardLine` gained `preLine?: boolean` (default false). The opt-in branch SWAPS `text-balance`
+for `whitespace-pre-line`; it does not add to it, because balance and authored breaks fight
+each other. The default branch is byte-identical to what shipped before.
+⚠️ FINDING THAT MATTERS FOR FUTURE ROUNDS: `CardLine` has EXACTLY ONE CONSUMER, the Q2 handoff
+card (Journey.tsx ~L822). The other intro cards do NOT use it — the gag line is an inline `<p>`
+(~L800), the Q1/Q2 prompts come from `CardContent`'s own `<p>` (~L1367), the world narration is
+its own (~L1058), and the cold-open lines are one `<p>` per line. So changing CardLine could
+never have regressed another card. The prop keeps that guarantee explicit rather than implicit.
+VERIFIED unchanged after the change: cold open (`white-space: normal`, `text-wrap: wrap`), Q1
+prompt (`balance`, "First, the obvious one." / "Why are you here?"), gag line (`balance`,
+"Nobody lands" / "here by mistake."), Q2 prompt (`balance`).
+
+### (c) ⚠️ TWO KINDS OF LOAD-BEARING WHITESPACE IN copy.ts
+1. `\n` in the handoff strings are HARD LINE BREAKS, honoured only because CardLine gets
+   `preLine`. Do not reflow the strings into one line.
+2. ` ` (non-breaking space) binds "Three worlds." and "Then him.". At 320px the middle
+   line does not fit and must wrap; without the NBSP the browser broke it as
+   "Three worlds. Then / him." — splitting the exact phrase this whole change exists to protect.
+   Binding each phrase leaves the sentence boundary as the only legal wrap point.
+   They are written as ` ` ESCAPES, not literal NBSP characters, so they stay visible when
+   reading or diffing. Do not "clean up" the escapes into plain spaces.
+`whitespace-pre-line` was chosen over `<br>` so the copy layer stays plain strings AND a forced
+line that is too wide still WRAPS instead of overflowing.
+
+### (d) ⚠️ THE BUILD-BREAKING MISTAKE, RECORDED SO IT IS NOT REPEATED
+`644398e` placed a JSX comment INSIDE the parentheses of a `&&` expression:
+    {phase === "handoff" && (
+      {/* comment */}          <-- parses as an OBJECT LITERAL, not a comment
+      <CardLine ... />
+    )}
+In that position the braces are an object literal and the expression has two children where one
+is required: a hard parse error. `tsc -b` failed, so `npm run build` failed, so Hostinger never
+published. The live site kept serving the previous good bundle, so production never broke, but
+the commit was undeployable and the bundle hash sat unchanged for ~17 minutes.
+⚠️ A JSX COMMENT GOES ABOVE THE CONDITIONAL, never as the first child inside `&& ( ... )`.
+⚠️ AND THE DIAGNOSTIC LESSON: an unchanged bundle hash well past the normal 40s-2min deploy
+window means the BUILD FAILED. Do not keep waiting and calling it lag. With no local Node in
+this sandbox the only signal is the deployed hash, so check it, and if it is static, re-read the
+diff for a syntax error rather than polling longer.
+
+### VERIFIED LIVE (real browser, 2026-07-27, bundle index-b8sRXPNW.js)
+Rendered line breaks read back by walking per-character rects, both branches:
+    1280 / 430 / 375  ->  exactly the three target lines, no phrase split.
+    320               ->  wraps (expected, the line does not fit): Branch A renders
+                          "Good. He's solved" / "plenty." / "Three worlds." / "Then him." /
+                          "Keep scrolling." Both protected phrases INTACT.
+`white-space: pre-line` and `text-wrap: wrap` confirmed on the card; `text-wrap: balance` still
+on every other card. No line breaks between "Three"/"worlds" or "Then"/"him" at ANY tested width.
+Card height 340px at 1280, 300px at 430/375/320. Card fits the viewport at every width,
+`card.scrollHeight === card.clientHeight` (no clipping, overflow visible), no horizontal overflow
+anywhere, mobile cue still above the fold. Console 0 errors.
