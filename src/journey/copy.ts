@@ -42,20 +42,18 @@ export const Q2 = {
   // ⚠️ COUPLED: this line and the cue removal are one change. Reverting the cue
   // removal without also dropping this line recreates the stacked double-prompt;
   // dropping this line without restoring the cue leaves no affordance at all.
-  // ⚠️ THE "\n" ARE LOAD-BEARING. CardLine is passed `preLine` for this card
-  // only, which renders it with `whitespace-pre-line`, so these are HARD line
-  // breaks. The grouping is deliberate: the reaction, then what lies ahead,
-  // then the affordance.
-  //     Good. He's solved plenty.
-  //     Three worlds. Then him.
-  //     Keep scrolling.
-  // Without them the browser balanced line LENGTHS and split "Three / worlds"
-  // and "Then / him" across breaks. Do not reflow these into one string.
-  // A forced line that is too wide still WRAPS (pre-line, not nowrap), so very
-  // narrow viewports degrade gracefully instead of overflowing.
+  // ⚠️ THE \u00A0 ESCAPES ARE ALSO LOAD-BEARING (non-breaking spaces inside
+  // "Three worlds." and "Then him."). At 320px the middle line does not fit and
+  // has to wrap; without them the browser broke it as "Three worlds. Then / him.",
+  // splitting the very phrase this change exists to keep together. Binding each
+  // phrase means the only legal wrap point is the sentence boundary, so 320px
+  // degrades to "Three worlds." / "Then him." instead of mid-phrase.
+  // They are written as escapes, not literal NBSP characters, so they stay
+  // visible to anyone reading or diffing this file.
   handoff: {
-    problem: "Good. He's solved plenty.\nThree worlds. Then him.\nKeep scrolling.",
-    looking: "Fair. Plenty to see.\nThree worlds. Then him.\nKeep scrolling.",
+    problem:
+      "Good. He's solved plenty.\nThree\u00A0worlds. Then\u00A0him.\nKeep scrolling.",
+    looking: "Fair. Plenty to see.\nThree\u00A0worlds. Then\u00A0him.\nKeep scrolling.",
   } as Record<Q2Key, string>,
 } as const;
 
