@@ -816,9 +816,9 @@ export default function Journey({
                 </CardContent>
               )}
 
+                {/* preLine: this card authors its own line breaks (see
+                    Q2.handoff in copy.ts). It is the ONLY caller that opts in. */}
                 {phase === "handoff" && (
-                  {/* preLine: this card authors its own line breaks (see
-                      Q2.handoff in copy.ts). It is the ONLY caller that opts in. */}
                   <CardLine reduce={reduce} preLine>
                     {Q2.handoff[handoffKey]}
                   </CardLine>
