@@ -1965,6 +1965,12 @@ throughout, never in-pane). One-attempt fix, ship regardless.
    problems into systems that ship" energy). Quotes in Kind Words are already real.
 4. Intro pacing fix: make the intro feel shorter via a clearer/earlier SKIP affordance and/or
    a shorter intro. EXPLICITLY DECIDED AGAINST adding more illustrations to fix pacing.
+   ⚠️ SUPERSEDED 2026-07-27 — SCROLL SPEED IS CLOSED, NOT PENDING. Resolved as INPUT VARIANCE,
+   not a site defect: how much lands per gesture depends on how hard the visitor pushes the
+   trackpad, and any timing change helps one group while harming the other. The decision is to
+   leave the timing alone PERMANENTLY. This is not parked and not awaiting more data. It was
+   addressed with COPY instead (the Q2 handoff card now names the shape of what is ahead). See
+   the HANDOFF COPY round at the end of this file. Do not reopen it as a tuning task.
 5. OUT OF SCOPE / v2 only: full-3D hero character (the site is intentionally 2.5D, not full 3D).
 - Also revisit: whether Who I Am should be text-only (the face may appear too often in the
   first stretch: hero + Who I am).
@@ -2780,3 +2786,71 @@ tool call return the PREVIOUS sample's values — the readings lag one step and 
 in the windows. Scroll in one call, read in the NEXT. Also `innerHeight` changed between calls
 (720 -> 900) while the pane settled, which silently corrupted a vh->px mapping computed from a
 cached value; derive the vh unit from the wrapper geometry inside every call, never cache it.
+
+## ============================================================================
+## Q2 HANDOFF COPY (2026-07-27) — commit `9af93b2`. TWO string literals in
+## src/journey/copy.ts. No logic, no timing, no layout, no styling.
+## ============================================================================
+
+### (a) OLD -> NEW, BOTH BRANCHES
+    Branch A ("Got a problem to solve.")
+      OLD  Good. He's solved plenty. Keep scrolling.
+      NEW  Good. He's solved plenty. Three worlds. Then him.
+    Branch B ("Just looking around.")
+      OLD  Fair. Plenty to see. Keep scrolling.
+      NEW  Fair. Plenty to see. Three worlds. Then him.
+Both at `src/journey/copy.ts` in `Q2.handoff`. Straight apostrophe (U+0027) in "He's".
+
+### (b) WHY — SCROLL PACE IS INPUT VARIANCE, NOT A DEFECT
+The site is scroll-driven, so how much content lands per gesture depends entirely on how hard
+the visitor pushes the trackpad. Observed directly: a small-increment scroller found the pacing
+good, a long-sweep scroller found it fast. Same build, same timing, opposite verdicts.
+⚠️ THE TIMING IS NOT BEING TUNED FOR THIS, EVER. Any change helps one group and harms the
+other. It also cannot be fixed by instruction, because it is MOTOR HABIT rather than a
+decision: telling someone to scroll differently does not change how they push a trackpad.
+What copy CAN do is name the SHAPE of what is ahead. A visitor who knows there are three worlds
+and then the hero self-regulates without being told to. The count doubles as a finish line,
+which also answers the separate feedback that the site felt long.
+
+### (c) ⚠️ PROHIBITION — NEVER TELL THE VISITOR HOW TO SCROLL
+Do NOT add copy instructing the visitor to scroll slowly, gently, carefully, or "take your
+time". It signals that the experience is fragile and that the visitor is holding it wrong.
+Explicitly considered and rejected. Name what is coming; never instruct the gesture.
+
+### (d) ⚠️ DO NOT PUT "SCROLLING" BACK ON THIS CARD
+The "Keep going" cue sits directly beneath this card on desktop. While the card said "Keep
+scrolling", that was two stacked scroll prompts, which was treated as a bug and chased across
+a previous round. Removing the word here retires the redundancy structurally. VERIFIED at 1280:
+card reads "...Three worlds. Then him." with "KEEP GOING" below it, no repetition. The cue
+itself was NOT touched and behaves exactly as before (desktop-only, mobile renders none).
+
+### (e) SHARED, NOT BRANCHED BY VIEWPORT
+`Q2.handoff[handoffKey]` is ONE string rendered once by `CardLine` (Journey.tsx:812). There is
+no narrow/wide branch on it, unlike the intro cue ("Scroll" desktop / "Scroll down" mobile), so
+a single edit per branch covers every breakpoint. `CardLine` is a single `<motion.p>` with
+`text-balance text-center` and NO explicit line breaks: sentences flow as one string and wrap
+naturally. So the new sentences were NOT forced onto their own lines; the existing structure is
+preserved exactly.
+
+### (f) THE CARD DID NOT GET TALLER — the documented risk did not materialise
+There is history of a taller intro card pushing the bottom cues below the fold, so this was
+measured before and after at the worst case.
+    320px card height   BEFORE 300px   AFTER 300px   (UNCHANGED)
+The card height is FIXED, so the extra sentence grew the PARAGRAPH inside it (2 lines -> 3
+lines, 54px -> 81px) with room to spare. Card top 283 / bottom 583 identical before and after;
+the mobile "Scroll down" cue stayed at top 630 of a 720 viewport, above the fold.
+VERIFIED BOTH BRANCHES at 320 / 375 / 430 / 1280: card fits the viewport, no horizontal
+overflow, bottom cue above the fold at every width. Line counts: 3 lines at 320, 2 lines at
+375/430/1280 (wrapping cleanly at the sentence boundary, "Good. He's solved plenty. / Three
+worlds. Then him."). Desktop card 576x340 identical for both branches, "Scroll" cue at 683 and
+"Keep going" at 716, both above the fold.
+BEHAVIOUR: walked both paths end to end in a real browser at 320 and 1280 — handoff into the
+worlds still fires (all 3 world images mount, journey runs to completion, overlay unmounts,
+`introSeen` set, body overflow restored, hero canvas mounts). Console 0 errors at every
+breakpoint.
+
+### ⚠️ PANE ARTIFACT SEEN AGAIN (do not mistake it for a bug)
+At 375 Branch B the screenshot compositor rendered the card BLANK while the DOM measured the
+text present at opacity 1, visibility visible, in viewport, with no ancestor below opacity 1.
+Same standing rule as everywhere else in this file: TRUST DOM MEASUREMENTS OVER SCREENSHOTS in
+this pane. The identical string composited correctly at 320, 430 and 1280.
