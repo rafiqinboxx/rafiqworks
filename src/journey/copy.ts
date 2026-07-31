@@ -42,9 +42,20 @@ export const Q2 = {
   // ⚠️ COUPLED: this line and the cue removal are one change. Reverting the cue
   // removal without also dropping this line recreates the stacked double-prompt;
   // dropping this line without restoring the cue leaves no affordance at all.
+  // ⚠️ THE "\n" ARE LOAD-BEARING. CardLine is passed `preLine` for this card
+  // only, which renders it with `whitespace-pre-line`, so these are HARD line
+  // breaks. The grouping is deliberate: the reaction, then what lies ahead,
+  // then the affordance.
+  //     Good. He's solved plenty.
+  //     Three worlds. Then him.
+  //     Keep scrolling.
+  // Without them the browser balanced line LENGTHS and split "Three / worlds"
+  // and "Then / him" across breaks. Do not reflow these into one string.
+  // A forced line that is too wide still WRAPS (pre-line, not nowrap), so very
+  // narrow viewports degrade gracefully instead of overflowing.
   handoff: {
-    problem: "Good. He's solved plenty. Three worlds. Then him. Keep scrolling.",
-    looking: "Fair. Plenty to see. Three worlds. Then him. Keep scrolling.",
+    problem: "Good. He's solved plenty.\nThree worlds. Then him.\nKeep scrolling.",
+    looking: "Fair. Plenty to see.\nThree worlds. Then him.\nKeep scrolling.",
   } as Record<Q2Key, string>,
 } as const;
 

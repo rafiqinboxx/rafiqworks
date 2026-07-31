@@ -817,7 +817,11 @@ export default function Journey({
               )}
 
                 {phase === "handoff" && (
-                  <CardLine reduce={reduce}>{Q2.handoff[handoffKey]}</CardLine>
+                  {/* preLine: this card authors its own line breaks (see
+                      Q2.handoff in copy.ts). It is the ONLY caller that opts in. */}
+                  <CardLine reduce={reduce} preLine>
+                    {Q2.handoff[handoffKey]}
+                  </CardLine>
                 )}
               </div>
             </motion.div>
@@ -1368,13 +1372,36 @@ function CardContent({
   );
 }
 
-function CardLine({ children, reduce }: { children: React.ReactNode; reduce: boolean | null }) {
+/** `preLine` (OPT-IN, default false): honour explicit "\n" in the copy as hard
+    line breaks instead of letting the browser choose the wrap points.
+    WHY IT SWAPS RATHER THAN ADDS: `text-wrap: balance` equalises LINE LENGTHS
+    and ignores sentence boundaries, which is what split "Three / worlds" and
+    "Then / him" across lines on the handoff card. Balance and authored breaks
+    fight each other, so the opt-in branch drops `text-balance` and takes
+    `whitespace-pre-line` in its place.
+    `whitespace-pre-line` was chosen over `<br>` deliberately: the copy stays a
+    plain string in copy.ts (no JSX in the copy layer), AND a forced line that
+    is too wide for the card STILL WRAPS normally instead of overflowing — the
+    graceful degradation that matters at 320px.
+    ⚠️ The default branch below is byte-identical to what shipped before, so any
+    caller that does not opt in renders exactly as it always did. */
+function CardLine({
+  children,
+  reduce,
+  preLine = false,
+}: {
+  children: React.ReactNode;
+  reduce: boolean | null;
+  preLine?: boolean;
+}) {
   return (
     <motion.p
       initial={{ opacity: 0, y: reduce ? 0 : 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: reduce ? 0 : 0.5 }}
-      className="text-center font-display text-[clamp(1.4rem,2.8vw,2rem)] font-medium italic leading-[1.2] text-balance text-ink"
+      className={`text-center font-display text-[clamp(1.4rem,2.8vw,2rem)] font-medium italic leading-[1.2] ${
+        preLine ? "whitespace-pre-line" : "text-balance"
+      } text-ink`}
     >
       {children}
     </motion.p>
