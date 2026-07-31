@@ -22,9 +22,23 @@ export const Q2 = {
     problem: "Got a problem to solve.",
     looking: "Just looking around.",
   } as Record<Q2Key, string>,
+  // The last robot beat before the scroll narrative. It names the SHAPE of what
+  // is ahead (three worlds, then the hero) instead of prompting a scroll.
+  // WHY: how much lands per gesture depends on how hard the visitor pushes the
+  // trackpad. A small-increment scroller finds the pacing good; a long-sweep
+  // scroller finds it fast. That is INPUT VARIANCE, not a site defect, and the
+  // timing is deliberately NOT tuned for it: any change helps one group and
+  // harms the other. It also cannot be fixed by instruction, because it is
+  // motor habit rather than a decision. Naming the shape lets the visitor
+  // self-regulate, and the count doubles as a finish line for the separate
+  // feedback that the site felt long.
+  // ⚠️ DO NOT add copy telling the visitor to scroll slowly, gently or
+  // carefully. That signals the experience is fragile; explicitly rejected.
+  // ⚠️ DO NOT put the word "scrolling" back here. The "Keep going" cue used to
+  // sit directly beneath this card, and two stacked scroll prompts was a bug.
   handoff: {
-    problem: "Good. He's solved plenty. Keep scrolling.",
-    looking: "Fair. Plenty to see. Keep scrolling.",
+    problem: "Good. He's solved plenty. Three worlds. Then him.",
+    looking: "Fair. Plenty to see. Three worlds. Then him.",
   } as Record<Q2Key, string>,
 } as const;
 
