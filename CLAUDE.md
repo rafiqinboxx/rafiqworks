@@ -2854,3 +2854,88 @@ At 375 Branch B the screenshot compositor rendered the card BLANK while the DOM 
 text present at opacity 1, visibility visible, in viewport, with no ancestor below opacity 1.
 Same standing rule as everywhere else in this file: TRUST DOM MEASUREMENTS OVER SCREENSHOTS in
 this pane. The identical string composited correctly at 320, 430 and 1280.
+
+## ============================================================================
+## INTRO HANDOFF CUE REMOVED + CARD SCROLL LINE (2026-07-27)
+## Commits `97f6e50` (cue) and `226177d` (copy). TWO files: Journey.tsx, copy.ts.
+## ============================================================================
+
+### (a) THE INTRO HANDOFF "Keep going" CUE IS GONE AT ALL BREAKPOINTS
+It rendered below the Q2 handoff card, gated `phase === "handoff" && !narrowViewport`,
+opacity `keepGoingFadeShaped`, absolutely positioned (`inset-x-0 bottom-8`).
+⚠️ SUPERSEDES the round-6 decision that kept it as a "desktop affordance by design intent".
+That rationale is retired by observed behaviour: it was made desktop-only in round 6, mobile ran
+without it for weeks, and the handoff kept working correctly. It was never load-bearing.
+Removed from the render tree entirely, not hidden. Nothing depended on it for layout (it was
+absolutely positioned), verified by the card and cold-open cue geometry being unchanged.
+
+### (b) NEW CARD COPY (both branches)
+    A: "Good. He's solved plenty. Three worlds. Then him. Keep scrolling."
+    B: "Fair. Plenty to see. Three worlds. Then him. Keep scrolling."
+This RETIRES the prohibition written into copy.ts one round earlier that banned the word
+"scrolling" on this card. That ban existed only because the cue rendered directly beneath it and
+the two stacked. The cue is gone, so the reason is gone, and the comment was corrected rather
+than left contradicting the code.
+
+### (c) ⚠️ PROHIBITION — THE TWO COMMITS ARE COUPLED. DO NOT REVERT ONE ALONE.
+Reverting `97f6e50` alone (cue back, card line still there) recreates the stacked
+double-prompt that was chased as a bug across two rounds.
+Reverting `226177d` alone (line gone, cue still removed) leaves the handoff screen with NO
+scroll affordance at all — measured: the cold-open "Scroll" cue is at EFFECTIVE OPACITY 0 by the
+handoff phase, so nothing else on that screen prompts the reader.
+Revert both or neither.
+
+### (d) ⚠️ keepGoingFade / keepGoingFadeShaped ARE NOW UNUSED — DELIBERATELY KEPT
+`keepGoingFade` (Journey.tsx ~L592) and `keepGoingFadeShaped` (~L619) were the removed cue's
+ONLY consumers. They are NOT deleted: they belong to the f946740 sharpen chain that also feeds
+the world narration and the Q2 card line, and a future session must trace every consumer before
+tidying them. Do not "clean up".
+⚠️ ONE FORCED DEVIATION, AND THE REASON MATTERS: tsconfig sets `noUnusedLocals: true` and the
+build is `tsc -b && vite build`, so leaving `keepGoingFadeShaped` bare would have FAILED THE
+BUILD and stopped the site deploying. A single `void keepGoingFadeShaped;` statement sits under
+the definition purely to satisfy the compiler. It has no runtime effect and the definition is
+byte-identical. If the value is ever wired to a real consumer again, delete the `void` line.
+
+### (e) FULL INVENTORY OF DIRECTIONAL CUE STRINGS (so these stop being confused)
+    REMOVED  intro handoff "Keep going"  Journey.tsx, below the Q2 card. GONE at all widths.
+                                          Signature was `text-sm font-bold tracking-[0.28em]`.
+    KEEP     "Keep going"      HeroStage.tsx ~L352, the post-completion hint at the END of the
+                               hero pin. Desktop-only (`lg:inline-flex`). Class signature
+                               `mt-10 ... text-xs font-semibold`.
+    KEEP     "Keep scrolling"  PinnedHero.tsx ~L424, the entry cue during the hero scrub.
+                               Desktop-only. Class signature `text-base font-semibold`.
+    KEEP     "Scroll"          Journey.tsx ~L825, desktop cold-open cue (`sm:flex`).
+    KEEP     "Scroll down"     Journey.tsx ~L867, mobile cold-open cue (`sm:hidden`).
+⚠️ COUNTING GOTCHA: HeroStage's cue appears TWICE in the DOM while the journey is mounted (the
+main hero plus the journey's own HeroArrival HeroStage) and once after it unmounts. And a
+leaf-only DOM matcher MISSES cues (2) and (3) entirely, because each wraps its text alongside an
+arrow `<span>` child. Match on own text nodes plus the class signature, or you will get a false 0.
+
+### VERIFIED LIVE (real browser, 2026-07-27)
+Cue (1) absence proven by CLASS SIGNATURE, not opacity: 0 instances at 1280 and 1440, both
+branches, in the handoff state. Cue (2) count 1 after the journey unmounts, effective opacity
+0.988 firing at the pin end (screenshot in session), 0 at hero entry. Cue (3) count 1, effective
+opacity 1 at hero entry. Cold-open "Scroll" renders on desktop (and is correctly at effective
+opacity 0 by handoff), "Scroll down" on mobile only.
+CARD at 320px: height 300px BEFORE and 300px AFTER — UNCHANGED, because the card height is fixed
+and the extra sentence grew the paragraph inside it (3 lines -> 4 at 320). Fits the viewport at
+320/375/430/1280, both branches, no horizontal overflow at any width, mobile cue above the fold.
+GHOST REGRESSION (the f946740 surface): forward through the worlds then reverse, 9 samples each
+at 375 AND 430 — ZERO frames with more than one visible narration; all three sit at effective
+opacity 0 with `visibility: hidden`. Console 0 errors at every breakpoint.
+DESKTOP "keep scrolling" INSTANCE COUNT, for information: a desktop visitor now meets the phrase
+TWICE across a full pass — once on the handoff card, once as the hero entry cue. They are far
+apart in the sequence (intro vs hero scrub) and never co-visible.
+
+### ⚠️ REQUIREMENT NOT FULLY MET — "Keep scrolling." ON ITS OWN LINE
+The brief asked for "Keep scrolling." to land as its own line. It does at 320px (line 4 of 4).
+It does NOT at 375 (line 3 reads "him. Keep scrolling.") or at 430/1280 (TWO lines, with
+"Keep scrolling." sharing line two).
+THIS IS NOT FIXABLE BY EDITING THE STRING. `CardLine` (Journey.tsx ~L1399) is a single
+`<motion.p class="text-balance text-center">` with no explicit breaks: `text-wrap: balance`
+equalises LINE LENGTHS and ignores sentence boundaries, and a `\n` in the string collapses to a
+space because the element has no `whitespace-pre-line`. Forcing the break would require changing
+CardLine's className, which was outside the round's scope lock. Left as-is and reported rather
+than silently violating scope. If it is ever wanted, the minimal fix is adding
+`whitespace-pre-line` to CardLine plus a `\n` in both strings, which affects every card that
+component renders.
