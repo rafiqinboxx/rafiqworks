@@ -619,6 +619,14 @@ export default function Journey({
   const keepGoingFadeShaped = useTransform(keepGoingFade, (v) =>
     narrowViewport ? sharpenNarrow(v) : v
   );
+  // ⚠️ CURRENTLY UNUSED, AND DELIBERATELY KEPT. Its only consumer was the intro
+  // handoff "Keep going" cue, removed 2026-07-27 (see the marker further down).
+  // Both this and `keepGoingFade` belong to the f946740 sharpen chain that also
+  // feeds the world narration and the Q2 card line, so they are NOT tidied away
+  // without tracing every consumer first. The `void` below exists ONLY to
+  // satisfy tsconfig's `noUnusedLocals` (the build is `tsc -b && vite build`,
+  // so an unused local fails the deploy). It has no runtime effect.
+  void keepGoingFadeShaped;
 
   const pose = POSE_BY_PHASE[phase];
   const jolting = gagStage === "jolt";
@@ -881,56 +889,20 @@ export default function Journey({
         </motion.svg>
       </motion.div>
 
-      {/* Keep-going cue once the questions release into the worlds.
-          DESKTOP-ONLY (2026-07-24 round 6): `!narrowViewport` — the cue is
-          NOT RENDERED on mobile at all (removed from the tree, not faded).
-          WHY: on desktop this is the quiet bottom indicator that says "the
-          questions are done, keep scrolling into the site." On a phone it
-          leaked in right under the Q2 handoff card ("...Keep scrolling.") the
-          moment handoff began — two "keep scrolling" prompts stacked, and the
-          swipe gesture is already established by this point, so it is pure
-          redundancy. NOTE it was NOT fail-open: after f946740 its opacity is
-          the pure-function sharpen chain (keepGoingFadeShaped), so it tracked
-          t correctly — it simply had no business rendering on mobile. Gating
-          on the narrow flag (single flag, read here in JSX — no MotionValue
-          instance swap) is the clean removal. Desktop keeps every sm: class
-          it had, byte-identical. */}
-      {phase === "handoff" && !narrowViewport && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: reduce ? 0 : 0.5, delay: reduce ? 0 : 0.4 }}
-          className="pointer-events-none absolute inset-x-0 bottom-8 flex justify-center"
-        >
-          <motion.div
-            style={{ opacity: keepGoingFadeShaped }}
-            className="flex flex-col items-center gap-2.5 text-ink sm:gap-2 sm:text-ink/55"
-          >
-            <span className="text-sm font-bold uppercase tracking-[0.28em] sm:text-xs sm:font-medium sm:tracking-[0.22em]">Keep going</span>
-            <motion.svg
-              animate={reduce ? undefined : { y: [0, 7, 0] }}
-              transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={2.5}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="h-7 w-7 sm:hidden"
-              aria-hidden="true"
-            >
-              <path d="m6 9 6 6 6-6" />
-            </motion.svg>
-            <motion.span
-              animate={reduce ? undefined : { y: [0, 6, 0] }}
-              transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
-              className="hidden text-lg sm:inline-block"
-            >
-              &darr;
-            </motion.span>
-          </motion.div>
-        </motion.div>
-      )}
+      {/* THE INTRO HANDOFF "Keep going" CUE WAS REMOVED HERE (2026-07-27).
+          It used to render below the Q2 handoff card, gated
+          `phase === "handoff" && !narrowViewport`, opacity keepGoingFadeShaped.
+          It was made desktop-only in round 6 because on a phone it stacked
+          directly under a card that also said "Keep scrolling". Mobile then ran
+          without it and the handoff kept working — direct evidence the cue was
+          never load-bearing — so it is now gone at EVERY breakpoint and the
+          card itself carries the affordance instead.
+          ⚠️ COUPLED CHANGE: the Q2 handoff cards gained a "Keep scrolling."
+          line in the very next commit. Reverting THIS commit alone recreates
+          the stacked double-prompt; reverting THAT one alone leaves the screen
+          with no scroll affordance at all. Revert both or neither.
+          The block was absolutely positioned (inset-x-0 bottom-8), so nothing
+          else depended on it for layout or spacing. */}
 
       {/* Persistent skip intro.
           DESKTOP (sm:+): byte-identical to the approved build — min-h-[44px]
