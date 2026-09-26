@@ -3035,3 +3035,133 @@ on every other card. No line breaks between "Three"/"worlds" or "Then"/"him" at 
 Card height 340px at 1280, 300px at 430/375/320. Card fits the viewport at every width,
 `card.scrollHeight === card.clientHeight` (no clipping, overflow visible), no horizontal overflow
 anywhere, mobile cue still above the fold. Console 0 errors.
+
+## ============================================================================
+## FIFTH CASE STUDY: MESSAGE FOUND (2026-09-26) — commits `8a30643` (assets),
+## `fc9a70a` (page), `0b311e3` (production registration), `a7175f0` (card).
+## ============================================================================
+
+### (a) THE FIVE REGISTRATION POINTS — and the two that break SILENTLY
+A case study is only live when ALL FIVE are edited. Miss one and the failure is
+route-dependent, not obvious:
+  1. `CASE_STUDY_PATHS`  — src/components/CaseStudyStub.tsx (derived from TITLES)
+  2. `src/App.tsx`       — the import AND the pathname branch
+  3. `public/.htaccess`  — the rule-4 named-path alternation   ⚠️ SILENT
+  4. `public/sitemap.xml`— canonical URL + lastmod             ⚠️ SILENT
+  5. `WORKS[]`           — src/components/SelectedWork.tsx (the homepage card)
+⚠️ 3 AND 4 ARE THE DANGEROUS ONES. Vite's dev server serves an SPA fallback for
+every path, so a page with 1, 2 and 5 done works PERFECTLY in local dev and
+hard-404s in production. That asymmetry is exactly how the original case-study
+404 bug hid for weeks. They were split into their own commit (`0b311e3`) so the
+failure mode stays visible in the log. Confirmed live this round: the page 404'd
+between commits 2 and 3 and only went 200 after 3 deployed.
+NO legacy-redirect entry is needed for a NEW route: `LEGACY_ROUTE_REDIRECTS` is
+only for retired slugs. Nothing was added to site.ts `WORK` / `OVERLAY_PATHS`,
+which remain dead config.
+
+### (b) THE CARD COUNT IS NOW 5, AND EVERYTHING DERIVES FROM WORKS.length
+Adding the card was a ONE-ARRAY edit. `N = WORKS.length` feeds `PIN_VH`, the
+per-card entry/recede windows and the 01-05 numbering, so nothing needed
+re-tuning.
+    PIN_VH     = LEAD_VH(12) + (N-1)*TRANSITION_VH(58) + END_HOLD_VH(48)
+    N=4 -> PIN 234vh, SECTION 334vh      N=5 -> PIN 292vh, SECTION 392vh
+⚠️ CORRECTION TO THE DIAGNOSTIC ROUND: it reported the pin growing "292vh to
+350vh" and this round's brief inherited that, expecting a 450vh section. Both
+are wrong. 292 is the AFTER value, not the before. MEASURED LIVE at 1280:
+the wrapper is `height: 392vh` = 3528px at a 900px viewport. The growth is
+exactly one extra transition, +58vh.
+Card position 01 was chosen, so Message Found opens the stack and the previous
+four renumbered to 02-05 automatically.
+
+### (c) NEW ASSET LOCATIONS
+    public/assets/message-found-demo.mp4      the demo, 45.8 MiB, faststart
+    public/assets/message-found-poster.webp   1200x675 poster, ORIGINAL cool grey
+    public/assets/work-message-found.webp     1200x1000 card cover, on warm tan
+    assets-src/message-found-logo.png         REGENERATION SOURCE, never shipped
+    assets-src/message-found-case-study.md    the verbatim copy source
+The card cover keys the logo off its cool grey `#EDF1F3` and composites it on
+`#C9B497`, the flat tan sampled from the blueprint card (81.8% of that image's
+pixels), so the fifth cover sits in the same warm family as the other four.
+⚠️ KEYING GOTCHA, worth keeping: the logo icon is FIVE alternating bars, three
+of them light grey `#B6C4CB`. That grey sits only 81.5 units from the background
+grey, i.e. normalised similarity 0.185. A first attempt at `colorkey` similarity
+0.34 silently DELETED those three bars. Tightened to 0.10. If the cover is ever
+regenerated, check all five bars survive, not just the wordmark.
+HONEST NOTE: on tan those grey bars are low-contrast and read faintly at card
+scale. That is faithful to the mark (its colours are unchanged) and the wordmark
+carries the card, but the cover is flatter than the four photographic ones.
+
+### (d) ⚠️ PROHIBITION — NEVER SHIP A VIDEO THAT IS NOT FASTSTART
+The demo arrived with its `moov` atom at the END (offset 47,884,733 of
+48,017,261). A browser cannot begin playback or seek until it has `moov`, so
+despite working byte-range support the whole 45.8 MiB had to download first.
+    ./node_modules/ffmpeg-static/ffmpeg -i IN.mp4 -c copy -movflags +faststart OUT.mp4
+`-c copy` means NO re-encode: verified identical duration, identical streams and
+a byte-identical `mdat` by sha256, with a size delta of exactly 0 bytes. After
+the remux `moov` sits at offset 32, ahead of `mdat`.
+That ffmpeg binary runs standalone, which matters because this sandbox has no
+Node. Always verify atom order after, and always before deleting the original.
+
+### (e) THE VIDEO COSTS NOTHING UNTIL PLAYED
+Self-hosted `<video controls preload="none" playsInline>` with a poster, no
+autoplay / mute / loop. PROVEN LIVE: 0 mp4 requests and 0 bytes before play
+(`readyState` 0, `networkState` 1); only the 8 KB poster loads. On play the
+server answers `206 Partial Content`. Seeking to 2:30 resolved in 304ms and
+left buffered ranges with GAPS ([0-66.6], [142.9-148.5], [148.8-154.4] of a
+190.5s file), which is the proof the whole file is never fetched.
+
+### (f) TABLE AND LIST STYLING NOW EXISTS — MessageFoundCaseStudy.tsx IS THE REFERENCE
+There was no table or list styling anywhere on the site, Preflight strips both,
+and there is no typography plugin. Copy future pages from this file.
+TABLES are framed in the SAME mat as the artifact images (rounded-2xl,
+border-ink/10, bg-oatmeal-deep, shadow-lift), deliberately: on an evidence page
+the tables ARE artifacts and should carry a screenshot's weight.
+⚠️ OVERFLOW RULE: the mat carries `overflow-x-auto` and the table a
+`min-w-[34rem]`, so a narrow screen scrolls the TABLE, never the PAGE. Verified
+at 375: page `scrollWidth === innerWidth === 375` while the wrapper is 325px
+around 568px of table. Never let the table size the page.
+The caveat under each table is the `<figcaption>` but NOT in the image-caption
+register: left-aligned and upright rather than centred italic, because a caption
+labels and a caveat qualifies the claim. Keeping it in the figure guarantees it
+never separates from its table.
+LISTS restore `list-disc` with the marker tinted teal-deep; every item opens
+with a bold lead-in, so the marker stays quiet.
+
+### (g) THIS PAGE USES <h2>/<h3>; THE OTHER FOUR STILL USE <p>
+Section headings here are real `<h2>` and section 3's four findings are `<h3>`.
+The other four case studies still render section headings as `<p>`, which leaves
+a crawler one h1 and a flat wall of text. That remains a separate round.
+The classes are shared through one `HEADING` constant so the two levels cannot
+drift. VERIFIED IDENTICAL to the sibling `<p>`: Spectral, 30px, weight 700,
+rgb(58,46,38), line-height 36px at 1440 on both pages. h3 steps to 24px/32px.
+
+### (h) SHARING /work/message-found SHOWS THE HOMEPAGE PREVIEW
+There is still no per-route metadata anywhere: no react-helmet, no
+document.title writes, and `og:url` is hardcoded to the homepage at
+index.html:21. Social scrapers do not run JS, so a shared link to this page
+shows "Syed Rafiq Ahmed's Portfolio" and the homepage OG image. Unchanged by
+this round and not fixable client-side; it needs prerendering or SSG.
+
+### COPY FIDELITY
+Page copy is verbatim from `assets-src/message-found-case-study.md`. A rendered
+-vs-source diff came back 97 blocks against 97 with ONE class of difference:
+the copy file's seven top-level headings carry outline numbers ("1. My first AI
+product"), which the page does not render. Those are the copy DOCUMENT's own
+numbering, not page copy, and no sibling case study numbers its sections. The
+FOUR sub-findings in section 3 ARE numbered on the page, as the copy file's
+implementation notes explicitly require. If the seven should be numbered too,
+it is a seven-word change.
+
+### VERIFIED LIVE (2026-09-26)
+Routes: /work/message-found 200 direct and on hard refresh; trailing slash 301
+to the canonical form; all four existing case studies still 200;
+/does-not-exist still hard-404 with the custom 404 body; sitemap 6 <loc>.
+Page at 1440/1280/430/375: renders, headings match the siblings, tables
+readable, lists show markers, NO page-level horizontal overflow at any width.
+Homepage: 5 cards numbered 01-05 with Message Found first, section measured
+392vh, all transitions and the release into Who I Am work, stacked mode at 1023
+and 375 shows five cards in order with the logo uncropped at 16:10.
+Intro/hero unaffected: 1280 backdrop present and skip pill 144x44; 375 pill
+128x35, 0 canvases, 0 hero-frame requests. Console 0 errors everywhere.
+Deploy lag ran ~2 min per commit; the bundle hash moved after each of the two
+src/ commits (b8sRXPNW -> QpBlKZrj -> Cd-jphEO), confirming both builds passed.
