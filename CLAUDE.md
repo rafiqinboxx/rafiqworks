@@ -2419,6 +2419,10 @@ the on-page signal was near zero and LinkedIn outranks the site indefinitely.
   strictly worse than doing nothing. Deleting the subdomain did NOT retire this risk.
   VERIFIED 2026-07-27: both URLs terminate at a hard 404 (one 301 slash hop, then 404, no 200 at
   any point in either chain).
+- PER-ROUTE METADATA — ✅ RESOLVED 2026-09-26, and the "accept homepage previews for case studies"
+  decision is SUPERSEDED. Every case study now serves its own title, description, og:*, twitter:*
+  and a self-referencing canonical, generated at BUILD time. See the PER-ROUTE PREVIEWS round at
+  the end of this file. The paragraph below describes the old state and is kept as the record.
 - PER-ROUTE METADATA: every route still serves the SAME title/description, and og:url is hardcoded
   to the homepage on all four case studies. There is NO head-management mechanism in the app (no
   react-helmet, no document.title writes). Note social scrapers (LinkedIn/WhatsApp/Slack) do not run
@@ -3136,6 +3140,8 @@ drift. VERIFIED IDENTICAL to the sibling `<p>`: Spectral, 30px, weight 700,
 rgb(58,46,38), line-height 36px at 1440 on both pages. h3 steps to 24px/32px.
 
 ### (h) SHARING /work/message-found SHOWS THE HOMEPAGE PREVIEW
+⚠️ SUPERSEDED 2026-09-26. All five case studies now carry their own head and share image.
+See the PER-ROUTE PREVIEWS round at the end of this file. Kept as the record of the old state.
 There is still no per-route metadata anywhere: no react-helmet, no
 document.title writes, and `og:url` is hardcoded to the homepage at
 index.html:21. Social scrapers do not run JS, so a shared link to this page
@@ -3165,3 +3171,172 @@ Intro/hero unaffected: 1280 backdrop present and skip pill 144x44; 375 pill
 128x35, 0 canvases, 0 hero-frame requests. Console 0 errors everywhere.
 Deploy lag ran ~2 min per commit; the bundle hash moved after each of the two
 src/ commits (b8sRXPNW -> QpBlKZrj -> Cd-jphEO), confirming both builds passed.
+
+## ============================================================================
+## PER-ROUTE PREVIEWS + CARD-BASED SHARE IMAGES (2026-09-26)
+## Commits `e881f27`, `128ea6a`, `87e08c9` (previews) and `fc16874`, `d3e272a`,
+## `44e6572` (copy + images). Files: vite.config.ts, public/.htaccess,
+## public/og/, MessageFoundCaseStudy.tsx, the copy source.
+## ============================================================================
+
+### (a) WHY THE PREVIEWS WERE WRONG
+Every URL is served the same index.html, whose <head> carries the HOMEPAGE's
+title, description, og:* and twitter:* tags. Social scrapers (WhatsApp,
+LinkedIn, X, Slack) DO NOT EXECUTE JAVASCRIPT, so a shared case-study link
+previewed as "Syed Rafiq Ahmed's Portfolio" with the homepage image no matter
+which page it pointed at. No route had a canonical of its own either.
+
+### (b) THE APPROACH — build-time head copies, NOT the rejected SSG
+A Vite plugin (`perRouteHeads`, vite.config.ts) copies the FINAL built
+index.html once per case study and swaps <head> tags only: title, description,
+og:title/description/url/image (+width/height), twitter:title/description/image,
+plus a self-referencing canonical. Body, scripts and stylesheets stay
+byte-identical, hashed filenames included, so the SPA boots exactly as it does
+from index.html. VERIFIED: `<body>` onward is byte-identical and every generated
+file carries the same bundle tags.
+⚠️ THIS IS NOT THE SSG THAT WAS REJECTED. Nothing is rendered or prerendered;
+only the head varies. The rejection of SSG stands.
+⚠️ NO NODE TYPES. The plugin uses Rollup's `emitFile` with the bundle's own
+index.html rather than `fs`. vite.config.ts is INSIDE tsconfig's `include`, so
+it is type-checked under `strict` + `noUnusedLocals`, and `@types/node` is only
+an OPTIONAL DEV PEER of vite in the lockfile. Typing `node:fs` against it would
+risk a clean install without it failing the build. Do not add fs here.
+
+### (c) ⚠️ PROHIBITION — GENERATED FILES MUST BE FLAT IN /_routes/
+Output is `dist/_routes/work-<slug>.html`, a folder no route uses.
+NEVER write `dist/work/<slug>/index.html`: a real directory makes the server
+append a trailing slash, the trailing-slash 301 strips it again, and that is a
+REDIRECT LOOP.
+NEVER create a `dist/work/` directory at all, or `/work` resolves as a directory
+instead of hard-404ing. VERIFIED live: `/work` still 404s.
+
+### (d) /_routes/ IS INTERNAL — 403 ON DIRECT REQUEST
+`RewriteCond %{THE_REQUEST} \s/_routes/` then `RewriteRule ^ - [F]`, placed
+BEFORE the -f/-d guard. THE_REQUEST holds the ORIGINAL request line and is NOT
+rewritten, so a direct hit is forbidden while the internal rewrite from
+/work/<slug> still resolves: on the second pass THE_REQUEST still reads
+"GET /work/<slug>". VERIFIED: direct /_routes/*.html -> 403, routes -> 200.
+Belt and braces: every generated file also carries a self-referencing canonical,
+so even without this rule they could not become indexable duplicates.
+
+### (e) ⚠️ THE SHARE IMAGE RULE
+EVERY case study uses ITS OWN HOMEPAGE CARD COVER, reframed to 1200x630, at
+`/og/<slug>.jpg`. One rule, five images, no exceptions.
+  - JPEG, not WebP: not every scraper accepts WebP.
+  - Under 300KB SERVED. ⚠️ CHECK THE SERVED SIZE, NOT THE LOCAL FILE — the CDN
+    re-encodes images, so served bytes differ (e.g. ipac local 136.7KB ->
+    served 145.9KB). Served sizes: 19.6 / 85.1 / 33.1 / 145.9 / 66.2 KB.
+  - NO TEXT baked into the image. Social apps print og:title directly beneath
+    it, so text in the image would double up.
+  - HARD RULE when cropping: no face, headline, logo or key subject may touch an
+    edge. Three findings worth keeping, each caught by checking not assuming:
+      ai-diagnostic   crop y110. At y40 all three faces were clipped by the
+                      bottom edge; past y190 the wall dashboard is mostly lost.
+      clarity-circuit crop y28, NOT y0. Logo runs y36..144, hero headline ends
+                      ~y650: 614px of content in a 630px window, so y28 leaves
+                      both 8px clear. A top anchor at y0 cut the headline.
+      healthcare-ai-blueprint  FRAMED WHOLE, not cropped — its text block is
+                      610px tall, leaving 10px per edge in a 630px frame. Scaled
+                      to 74% and padded to full width on its own tan, margins
+                      90/88. ⚠️ Pad with the DECODED colour (#CCB598), not the
+                      nominal one (#C9B497): that 4.6-unit gap showed as a
+                      visible vertical seam until matched.
+
+### (f) ⚠️ THE FULL SYNC CONTRACT — ADDING A CASE STUDY IS SEVEN EDITS
+  1. TITLES            src/components/CaseStudyStub.tsx (CASE_STUDY_PATHS)
+  2. the route branch  src/App.tsx (import + pathname branch)
+  3. the routing       public/.htaccess rule 5
+  4. sitemap.xml       public/sitemap.xml (canonical URLs only)
+  5. WORKS[]           src/components/SelectedWork.tsx (the homepage card)
+  6. ROUTE_PREVIEWS    vite.config.ts — ⚠️ MUST BE KEPT IN SYNC WITH WORKS[] BY
+                       HAND. It is duplicated rather than imported because
+                       WORKS[] lives in a .tsx pulling React, framer-motion and
+                       the asset map, and importing it would drag the component
+                       tree into the config's Node context.
+  7. a share image     public/og/<slug>.jpg, per the rule in (e)
+Miss 3 or 4 and it works PERFECTLY in local dev and hard-404s in production.
+Miss 6 or 7 and the page ships with no preview of its own.
+
+### (g) public/og/message-found.png IS RETAINED BUT UNREFERENCED
+It was the first share image, a plain logo on cool grey, before the card-cover
+rule existed. Message Found now uses `/og/message-found.jpg` like the other
+four. The .png is kept (13KB) in case the plain-logo treatment is ever wanted
+back. Nothing points at it; do not "clean up" on the assumption it is live.
+
+### (h) ⚠️ SOCIAL APPS CACHE PREVIEWS PER URL
+WhatsApp, LinkedIn and X cache the scraped preview against the exact URL, so
+re-sharing the same link after a change shows the OLD card. Test with a query
+string, e.g. `https://rafiqworks.in/work/message-found?v=2`. LinkedIn also has a
+Post Inspector that force-refreshes. This is why a preview that "did not update"
+is almost never a build problem.
+
+### (i) COPY CHANGES THIS ROUND — the page must not identify the employer
+Four lines in MessageFoundCaseStudy.tsx AND assets-src/message-found-case-study.md,
+changed together so the two never drift.
+  1. "I tested it on what I had. I collected every public review of our company I
+     could find..." -> "I started with an easy case: one company's public
+     reviews, positive and negative, sorted by platform and given to NotebookLM."
+     ⚠️ WHY: "our company" told the reader whose reviews these were. The site's
+     standing rule is never to name the current employer, and an implication
+     counts. Keep this line employer-neutral.
+  2. "cheap experiments" -> "small, fast experiments"
+  3. "That makes a system cheaper to run and easier to trust." -> "That keeps
+     running costs down and makes the system easier to trust."
+  4. "the fastest, cheapest model isn't always the cheapest product" -> "the
+     fastest, lowest-cost model isn't always the most economical product"
+     WHY 2-4: one word carried three bullets in a six-item list, and item 4 used
+     it twice in one sentence with two different meanings.
+VERIFIED: zero occurrences of "cheap", "our company" or "what I had" in either
+file, and all four new lines confirmed in the live bundle.
+
+### (j) ⚠️ REVERT ORDER — THESE COMMITS ARE ORDER-DEPENDENT
+  Per-route previews:  revert `87e08c9` BEFORE `128ea6a`. Commit 87e08c9 routes
+  the case studies at generated files; without 128ea6a's plugin those files do
+  not exist, so reverting the plugin first would point every case study at a
+  404.
+  Share images: revert `44e6572` (the wiring) BEFORE `d3e272a` (the files).
+  Removing the images while the preview map still points at them would leave
+  five broken og:image URLs.
+Same principle both times: remove the REFERENCE before removing the TARGET.
+
+### VERIFIED LIVE (2026-09-26)
+All five routes 200, each serving its own title, description, og:image,
+twitter:image (matching og:image) at 1200x630, and a self-referencing canonical.
+All five legacy aliases 200, canonicalising to the REAL slug and inheriting its
+image. Every image 200 image/jpeg, all under 300KB served. Homepage head
+UNCHANGED: homepage title, og:url "/", og-image.png, and still NO canonical.
+Routing untouched: /work 404, /does-not-exist 404 with the custom body,
+/_routes/ direct 403, sitemap 6 <loc>.
+BROWSER: Message Found renders fully at 1280 AND 375 (7 h2, 4 h3, 2 tables, 11
+list items, video, no page-level horizontal overflow; the wide table internals
+all sit inside their overflow-x-auto scrollers). Hard refresh holds the route
+and the per-route title. The back link lands on /#work WITHOUT replaying the
+intro. Card stack still 5 cards in order at 392vh. Intro/hero unaffected: 1280
+backdrop present, skip pill 144x44, 2 canvases, ZERO first-paint layout shifts;
+375 pill 128x35, 0 canvases, 0 hero-frame requests, SCROLL DOWN cue present.
+Console 0 errors.
+Deploy note: the images commit added FILES ONLY and correctly did not move the
+bundle hash — the right signal there was the new files going 404 -> 200. The two
+src/config commits both moved it (Cd-jphEO -> CnSEdcar -> new), confirming both
+builds passed.
+
+### DEPENDENCY ALERTS — REPORTED 2026-09-26, NOTHING CHANGED
+Hostinger flagged 16 npm advisories. Audited, no package touched. The finding
+that matters: ONLY react-router / react-router-dom (6.30.4) reach the production
+bundle. browserslist, postcss, postcss-selector-parser, nanoid, esbuild and
+baseline-browser-mapping are all BUILD-TIME ONLY and score 0 hits in the live
+bundle; vite and esbuild advisories concern the DEV SERVER, which never runs in
+production here.
+⚠️ AND THE SITE HAS NO OPEN-REDIRECT SURFACE: all three navigations in App.tsx
+go to the literal "/" or to `LEGACY_ROUTE_REDIRECTS[location.pathname]`, a
+lookup in a hardcoded five-entry map. No useSearchParams, no
+`window.location.href =`, no template-literal `to=`.
+⚠️ AN ESBUILD FIX NEEDS VITE 7, NOT VITE 6. vite 5.4.21 requires `esbuild
+^0.21.3`; the fix is esbuild 0.25.0; vite 6 requires only ^0.24.0, so vite 7
+(^0.25.0) is the first release that allows it. A two-major jump.
+SAFE TO AUTO-FIX (patch/minor, build-time, in range): postcss 8.5.15 -> 8.5.28,
+browserslist 4.28.2 -> 4.29.1, baseline-browser-mapping 2.10.34 -> 2.11.26,
+nanoid within 3.3.x (postcss pins ^3.3.12; latest 6.0.1 is out of range).
+NEEDS A DELIBERATE ROUND (majors): esbuild (needs vite 7), vite 5 -> 6/7/8,
+postcss-selector-parser 6 -> 7 (pinned by tailwindcss 3.x), react-router-dom
+6 -> 7 (the only pair in the bundle).
