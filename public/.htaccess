@@ -16,8 +16,17 @@
 # legacy surface: strictly worse than doing nothing. So only the routes the app
 # actually implements are rewritten; everything else still 404s from the server.
 #
-# KEEP IN SYNC WITH THE APP
-#   - the four real routes = CASE_STUDY_PATHS (src/components/CaseStudyStub.tsx)
+# ⚠️ THE FULL SYNC CONTRACT — ADDING A CASE STUDY MEANS ALL SIX
+#   1. TITLES               src/components/CaseStudyStub.tsx (CASE_STUDY_PATHS)
+#   2. the route branch     src/App.tsx (import + pathname branch)
+#   3. the routing below    this file, rule 4
+#   4. sitemap.xml          public/sitemap.xml (canonical URLs only)
+#   5. WORKS[]              src/components/SelectedWork.tsx (the homepage card)
+#   6. ROUTE_PREVIEWS       vite.config.ts (the per-route <head> map)
+# Miss 3 or 4 and it works PERFECTLY in local dev and hard-404s in production,
+# because Vite's dev server serves an SPA fallback for every path. Miss 6 and
+# the page ships with the HOMEPAGE's share preview and no canonical of its own.
+#   - the five real routes = CASE_STUDY_PATHS (src/components/CaseStudyStub.tsx)
 #   - the five aliases = LEGACY_ROUTE_REDIRECTS (src/App.tsx), which the app
 #     redirects client-side to their real case studies. Two are overlay-era
 #     (/work/diagnostic, /work/campaigns); three are the short slugs the case
@@ -32,7 +41,7 @@
 # production while working perfectly in local dev.
 #
 # ⚠️ AND THE CONVERSE, WHICH IS THE EASIER ONE TO MISS: REMOVING a page from the
-# app means removing it from the rule-4 list in the SAME change. A path left
+# app means removing it from the rule-5 list in the SAME change. A path left
 # listed here after its page is gone still rewrites to index.html, so the server
 # answers 200 with the SPA shell and App.tsx's catch-all redirects to "/" — a
 # textbook SOFT 404, the exact failure this file exists to prevent. That is
@@ -40,7 +49,7 @@
 # stayed whitelisted here, so it kept answering 200 long after the page existed.
 #
 # Trailing-slash variants (/work/ipac/) are 301'd to the slash-less canonical
-# form by rule 3. They are still never REWRITTEN into the SPA: the app does not
+# form by rule 4. They are still never REWRITTEN into the SPA: the app does not
 # implement them, so a rewrite would land on the client-side catch-all and
 # redirect to the homepage, which is exactly the soft-404 pattern this file
 # avoids. This replaces the earlier behaviour of letting them hard-404.
@@ -75,7 +84,17 @@ ErrorDocument 404 /404.html
   RewriteCond %{HTTP_HOST} ^www\.rafiqworks\.in$ [NC]
   RewriteRule ^ https://rafiqworks.in%{REQUEST_URI} [R=301,L]
 
-  # 2. Anything that exists on disk is served as-is and is never rewritten.
+  # 2. /_routes/ IS INTERNAL. Block only what the CLIENT asked for: THE_REQUEST
+  #    is the original request line and is NOT rewritten by rule 4, so a direct
+  #    hit on /_routes/foo.html is forbidden while the internal rewrite from
+  #    /work/<slug> still resolves (on that second pass THE_REQUEST still reads
+  #    "GET /work/<slug>"). Belt and braces: every generated file also carries a
+  #    self-referencing canonical, so even if this rule were removed the files
+  #    could not become indexable duplicates.
+  RewriteCond %{THE_REQUEST} \s/_routes/ [NC]
+  RewriteRule ^ - [F]
+
+  # 3. Anything that exists on disk is served as-is and is never rewritten.
   #    This protects every static asset: the hashed JS/CSS bundles, the 198 hero
   #    frames, images, blueprint.pdf, og-image.png, every favicon, site.webmanifest,
   #    robots.txt and sitemap.xml.
@@ -83,7 +102,7 @@ ErrorDocument 404 /404.html
   RewriteCond %{REQUEST_FILENAME} -d
   RewriteRule ^ - [L]
 
-  # 3. TRAILING SLASH: /work/ipac-campaigns/ -> /work/ipac-campaigns, 301.
+  # 4. TRAILING SLASH: /work/ipac-campaigns/ -> /work/ipac-campaigns, 301.
   #    A REWRITE would be wrong here. The app does not implement the slashed
   #    form, so rewriting it into the SPA lands on the client-side catch-all,
   #    which redirects to "/" and produces exactly the soft 404 this file
@@ -94,11 +113,32 @@ ErrorDocument 404 /404.html
   #    because the per-directory path is empty and (.+?) needs a character.
   RewriteRule ^(.+?)/+$ https://rafiqworks.in/$1 [R=301,L]
 
-  # 4. The only paths handed to the SPA. "/" already resolves via DirectoryIndex.
+  # 5. The only paths handed to the SPA. "/" already resolves via DirectoryIndex
+  #    and still serves index.html with the homepage's own head.
   #    /about is deliberately NOT here. Its page was removed in July 2026; the
   #    rewrite outlived it and kept serving a 200 shell that redirected to "/".
-  #    It now falls through to rule 5 and hard-404s like any other dead path.
-  RewriteRule ^work/(message-found|ai-diagnostic|healthcare-ai-blueprint|ipac-campaigns|clarity-circuit|blueprint|ipac|clarity|diagnostic|campaigns)$ /index.html [L]
+  #    It now falls through to rule 6 and hard-404s like any other dead path.
+  #
+  #    Each case study is served its OWN generated file from /_routes/ instead
+  #    of /index.html. Those files are byte-identical to index.html apart from
+  #    the <head>: per-route title, description, og:*, twitter:* and a
+  #    self-referencing canonical. Same bundle, same body, so the SPA boots
+  #    identically; only what a social scraper reads changes. Generated by the
+  #    per-route-heads plugin in vite.config.ts.
+  #    ⚠️ The generated files are FLAT (/_routes/work-<slug>.html). They must
+  #    never live at /work/<slug>/index.html: a real directory would make the
+  #    server append a trailing slash, rule 4 would strip it, and that is a
+  #    redirect loop. A dist/work/ directory would also stop /work 404ing.
+  RewriteRule ^work/(message-found|ai-diagnostic|healthcare-ai-blueprint|ipac-campaigns|clarity-circuit)$ /_routes/work-$1.html [L]
 
-  # 5. Everything else falls through with no rule and 404s from the server.
+  #    LEGACY ALIASES serve the file of the case study they point at, so the
+  #    canonical the scraper reads is the REAL slug, never the alias. The app
+  #    still client-side redirects the address bar once the bundle boots.
+  RewriteRule ^work/diagnostic$ /_routes/work-ai-diagnostic.html [L]
+  RewriteRule ^work/campaigns$ /_routes/work-ipac-campaigns.html [L]
+  RewriteRule ^work/blueprint$ /_routes/work-healthcare-ai-blueprint.html [L]
+  RewriteRule ^work/ipac$ /_routes/work-ipac-campaigns.html [L]
+  RewriteRule ^work/clarity$ /_routes/work-clarity-circuit.html [L]
+
+  # 6. Everything else falls through with no rule and 404s from the server.
 </IfModule>
