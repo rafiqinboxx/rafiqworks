@@ -98,7 +98,7 @@ ErrorDocument 404 /404.html
   #    /about is deliberately NOT here. Its page was removed in July 2026; the
   #    rewrite outlived it and kept serving a 200 shell that redirected to "/".
   #    It now falls through to rule 5 and hard-404s like any other dead path.
-  RewriteRule ^work/(ai-diagnostic|healthcare-ai-blueprint|ipac-campaigns|clarity-circuit|blueprint|ipac|clarity|diagnostic|campaigns)$ /index.html [L]
+  RewriteRule ^work/(message-found|ai-diagnostic|healthcare-ai-blueprint|ipac-campaigns|clarity-circuit|blueprint|ipac|clarity|diagnostic|campaigns)$ /index.html [L]
 
   # 5. Everything else falls through with no rule and 404s from the server.
 </IfModule>
