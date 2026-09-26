@@ -8,6 +8,7 @@ import Thesis from "./components/Thesis";
 import HowIWork from "./components/HowIWork";
 import KindWords from "./components/KindWords";
 import CaseStudyStub, { CASE_STUDY_PATHS } from "./components/CaseStudyStub";
+import MessageFoundCaseStudy from "./components/MessageFoundCaseStudy";
 import DiagnosticCaseStudy from "./components/DiagnosticCaseStudy";
 import BlueprintCaseStudy from "./components/BlueprintCaseStudy";
 import IpacCaseStudy from "./components/IpacCaseStudy";
@@ -168,6 +169,7 @@ export default function App() {
   // standalone pages, not overlays: render the page alone, with no journey and no
   // main scroll behind it. Card 01 has its real page built; the rest are stubs.
   if (CASE_STUDY_PATHS.includes(location.pathname)) {
+    if (location.pathname === "/work/message-found") return <MessageFoundCaseStudy />;
     if (location.pathname === "/work/ai-diagnostic") return <DiagnosticCaseStudy />;
     if (location.pathname === "/work/healthcare-ai-blueprint") return <BlueprintCaseStudy />;
     if (location.pathname === "/work/ipac-campaigns") return <IpacCaseStudy />;

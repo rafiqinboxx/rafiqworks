@@ -9,6 +9,7 @@ import { Link, useLocation } from "react-router-dom";
    ========================================================================== */
 
 const TITLES: Record<string, string> = {
+  "/work/message-found": "Message Found",
   "/work/ai-diagnostic": "AI Usage Diagnostic",
   "/work/ipac-campaigns": "I-PAC Campaigns",
   "/work/healthcare-ai-blueprint": "Healthcare AI Blueprint",
