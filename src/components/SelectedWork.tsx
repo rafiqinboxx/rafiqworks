@@ -72,6 +72,20 @@ type Work = {
 // Order = priority = stack order = mobile list order. AI-first.
 const WORKS: Work[] = [
   {
+    id: "message-found",
+    route: "/work/message-found",
+    headline: "After years of using AI, I built my own product.",
+    support:
+      "An audience research tool that finds the experiences people describe online.",
+    proof: "Working MVP in 45 days",
+    // Literal path rather than an ASSETS key: site.ts was out of scope for this
+    // round, and ASSETS.work01-04 are plain string constants anyway.
+    // 1200x1000 like the other four covers, logo centred, so the default
+    // "center" crop keeps it whole at both the desktop and stacked panels.
+    image: "/assets/work-message-found.webp",
+    alt: "Message Found logo",
+  },
+  {
     id: "ai-diagnostic",
     route: "/work/ai-diagnostic",
     headline: "Before the AI strategy, I mapped real usage.",
