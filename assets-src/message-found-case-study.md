@@ -24,7 +24,7 @@ WORKING MVP IN 45 DAYS
 
 I've spent years using AI and helping teams adopt it. Building an AI product of my own, from scratch, turned out to be a different thing entirely.
 
-It started in August with a simple question: could NotebookLM turn large volumes of customer feedback into marketing insight? I tested it on what I had. I collected every public review of our company I could find, positive and negative, sorted them by platform, and gave them to NotebookLM. The patterns that came back were specific and useful.
+It started in August with a simple question: could NotebookLM turn large volumes of customer feedback into marketing insight? I started with an easy case: one company's public reviews, positive and negative, sorted by platform and given to NotebookLM. The patterns that came back were specific and useful.
 
 But that only worked because the data already existed. I knew where every review lived and how to collect it. The real goal was bigger: an audience research tool that works for any topic, starting without a ready-made dataset. It would have to find the right conversations on its own, then decide which ones describe a real experience.
 
@@ -136,9 +136,9 @@ Message Found works end to end. Give it a company and a topic, and it comes back
 
 What building it taught me, and what I'd bring to the next one:
 
-- **Validate before you build.** A few days of cheap experiments decided what the product should be, before any real engineering time was spent.
-- **Give code the jobs code can do.** Counting, IDs, checks and rules run in code; the model only makes the judgment calls. That makes a system cheaper to run and easier to trust.
-- **Choose models on evidence, task by task.** Reputation is a hypothesis. And the fastest, cheapest model isn't always the cheapest product once you count the manual steps it leaves behind.
+- **Validate before you build.** A few days of small, fast experiments decided what the product should be, before any real engineering time was spent.
+- **Give code the jobs code can do.** Counting, IDs, checks and rules run in code; the model only makes the judgment calls. That keeps running costs down and makes the system easier to trust.
+- **Choose models on evidence, task by task.** Reputation is a hypothesis. And the fastest, lowest-cost model isn't always the most economical product once you count the manual steps it leaves behind.
 - **Design for failure, because paid runs fail.** Save progress after every paid step and keep every result, so a crash doesn't mean paying for the same work twice.
 - **Check the output, not just the citations.** An answer can cite real sources and still not be supported by them. Evaluation has to test that, and the checker needs checking too.
 - **Budget honestly.** A $20 subscription is where the bill for an AI product starts, not where it ends.

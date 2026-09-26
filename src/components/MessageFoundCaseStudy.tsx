@@ -195,9 +195,9 @@ export default function MessageFoundCaseStudy() {
         </p>
         <p>
           It started in August with a simple question: could NotebookLM turn large volumes of
-          customer feedback into marketing insight? I tested it on what I had. I collected every
-          public review of our company I could find, positive and negative, sorted them by platform,
-          and gave them to NotebookLM. The patterns that came back were specific and useful.
+          customer feedback into marketing insight? I started with an easy case: one company's
+          public reviews, positive and negative, sorted by platform and given to NotebookLM. The
+          patterns that came back were specific and useful.
         </p>
         <p>
           But that only worked because the data already existed. I knew where every review lived and
@@ -493,16 +493,16 @@ export default function MessageFoundCaseStudy() {
       <Reveal className="mx-auto w-full max-w-3xl px-6 sm:px-10">
         <Bullets>
           <Bullet lead="Validate before you build.">
-            A few days of cheap experiments decided what the product should be, before any real
-            engineering time was spent.
+            A few days of small, fast experiments decided what the product should be, before any
+            real engineering time was spent.
           </Bullet>
           <Bullet lead="Give code the jobs code can do.">
             Counting, IDs, checks and rules run in code; the model only makes the judgment calls.
-            That makes a system cheaper to run and easier to trust.
+            That keeps running costs down and makes the system easier to trust.
           </Bullet>
           <Bullet lead="Choose models on evidence, task by task.">
-            Reputation is a hypothesis. And the fastest, cheapest model isn't always the cheapest
-            product once you count the manual steps it leaves behind.
+            Reputation is a hypothesis. And the fastest, lowest-cost model isn't always the most
+            economical product once you count the manual steps it leaves behind.
           </Bullet>
           <Bullet lead="Design for failure, because paid runs fail.">
             Save progress after every paid step and keep every result, so a crash doesn't mean paying
