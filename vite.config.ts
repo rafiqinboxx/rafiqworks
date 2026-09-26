@@ -2,7 +2,6 @@ import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 
 const SITE = "https://rafiqworks.in";
-const HOME_OG = `${SITE}/og-image.png`;
 
 /* ==========================================================================
    PER-ROUTE <head> AT BUILD TIME
@@ -41,7 +40,11 @@ type RoutePreview = {
   headline: string;
   /** card subline, from WORKS[].support */
   subline: string;
-  /** absolute og:image URL */
+  /** Absolute og:image URL. THE RULE: every case study uses its homepage card
+      cover reframed to 1200x630, JPEG, at /og/<slug>.jpg. JPEG because not every
+      scraper accepts WebP, and under 300KB SERVED because WhatsApp will not
+      render a preview much above that. No text is baked into the image; social
+      apps print og:title directly beneath it. */
   image: string;
 };
 
@@ -51,7 +54,7 @@ const ROUTE_PREVIEWS: RoutePreview[] = [
     name: "Message Found",
     headline: "After years of using AI, I built my own product.",
     subline: "An audience research tool that finds the experiences people describe online.",
-    image: `${SITE}/og/message-found.png`,
+    image: `${SITE}/og/message-found.jpg`,
   },
   {
     slug: "ai-diagnostic",
@@ -59,7 +62,7 @@ const ROUTE_PREVIEWS: RoutePreview[] = [
     headline: "Before the AI strategy, I mapped real usage.",
     subline:
       "A company-wide diagnostic across four teams showed the real uses, the risks, and the gaps a policy had to address.",
-    image: HOME_OG,
+    image: `${SITE}/og/ai-diagnostic.jpg`,
   },
   {
     slug: "healthcare-ai-blueprint",
@@ -67,7 +70,7 @@ const ROUTE_PREVIEWS: RoutePreview[] = [
     headline: "AI in Healthcare needed a clear plan. I built the blueprint for that.",
     subline:
       "The tools, risks, costs, and controls in one reference, instead of a team piecing it together from vendor pages.",
-    image: HOME_OG,
+    image: `${SITE}/og/healthcare-ai-blueprint.jpg`,
   },
   {
     slug: "ipac-campaigns",
@@ -75,7 +78,7 @@ const ROUTE_PREVIEWS: RoutePreview[] = [
     headline: "Three states. 7+ crore people. I learned what scale feels like.",
     subline:
       "I led digital and content strategy across campaigns: social media, volunteer networks, app adoption, and digital funnels.",
-    image: HOME_OG,
+    image: `${SITE}/og/ipac-campaigns.jpg`,
   },
   {
     slug: "clarity-circuit",
@@ -83,7 +86,7 @@ const ROUTE_PREVIEWS: RoutePreview[] = [
     headline: "I founded Clarity Circuit to make complex topics easier to understand.",
     subline:
       "I turned a clear user problem into a live education platform, owning the product, the content system, and how it got discovered.",
-    image: HOME_OG,
+    image: `${SITE}/og/clarity-circuit.jpg`,
   },
 ];
 
