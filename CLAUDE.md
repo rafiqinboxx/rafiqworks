@@ -3340,3 +3340,81 @@ nanoid within 3.3.x (postcss pins ^3.3.12; latest 6.0.1 is out of range).
 NEEDS A DELIBERATE ROUND (majors): esbuild (needs vite 7), vite 5 -> 6/7/8,
 postcss-selector-parser 6 -> 7 (pinned by tailwindcss 3.x), react-router-dom
 6 -> 7 (the only pair in the bundle).
+
+## ============================================================================
+## JOB SCOUT PRIVACY PAGE (2026-09-29) — commit `504ca95`. TWO files:
+## public/job-scout-privacy.html (new) + public/.htaccess (new rule 6).
+## Nothing in src/. No build involved.
+## ============================================================================
+`https://rafiqworks.in/job-scout-privacy` — the privacy and data-deletion notice for Job
+Scout, a personal n8n automation that reads Gmail job alerts, stores job records in Google
+Sheets, and answers WhatsApp requests with tracker summaries.
+
+### (a) ⚠️ IT IS A STANDALONE STATIC PAGE, NOT AN APP ROUTE — AND MUST STAY THAT WAY
+Built on the `/404.html` contract: one self-contained HTML file, every style inline, ZERO app
+dependencies (verified live: `document.scripts.length === 0`, no `#root`, no `/assets/`
+requests). The reason is functional, not stylistic — this is a reference document that third
+parties, including app reviewers, must be able to open on exactly the occasions the SPA does
+not boot. Do NOT "DRY it up" against the app's stylesheet and do NOT convert it into a React
+route.
+IT IS THEREFORE **NOT** SUBJECT TO THE SEVEN-POINT CASE-STUDY SYNC CONTRACT. Adding it to
+`CASE_STUDY_PATHS`, `App.tsx`, `SelectedWork.tsx` or `ROUTE_PREVIEWS` would be wrong: it is
+not a case study, has no homepage card, and generates its own head directly in the file.
+⚠️ AND IT MUST NEVER BE ADDED TO THE RULE-5 SPA REWRITE LIST. Rule 5 hands paths to
+index.html / the generated `_routes/` files. This page is served in place by its own rule 6.
+
+### (b) WHY THE STATIC ROUTE WAS CHOSEN OVER A REACT ROUTE
+There is no Node runtime in this sandbox, so `tsc -b && vite build` cannot be run locally and
+any `src/` change is only validatable by pushing and watching the bundle hash. A `public/`
+static file has no build surface at all: it is copied verbatim into `dist/`, so the change
+either deploys or does not, with no compile risk to the live site. For a page whose whole job
+is to be reliably reachable, that is the right trade.
+
+### (c) THE ROUTING — rule 6 in public/.htaccess
+    RewriteRule ^job-scout-privacy$ /job-scout-privacy.html [L]
+A REWRITE, not a redirect, so the address bar keeps the clean URL (verified live).
+It sits after the rule-3 `-f`/`-d` guard (the extensionless clean URL is not a file, so it
+falls through to here) and after the rule-4 trailing-slash 301, so `/job-scout-privacy/`
+301s to the slash-less form first and never reaches rule 6 — no redirect loop.
+`/job-scout-privacy.html` is a real file, so it ALSO answers 200 directly. The file carries a
+self-referencing `<link rel="canonical">` to the clean URL so the two addresses cannot compete
+in the index. The page is deliberately INDEXABLE (no `noindex`) — unlike /404.html, it is a
+real public document that should be findable.
+NOT added to `sitemap.xml`: that file is deliberately scoped to the portfolio's canonical set
+(homepage + the five case studies). The privacy page is reachable, canonical and crawlable
+without being advertised there. Add it only if there is a reason to.
+
+### (d) ⚠️ COPY RULE — NO INVENTED ASSURANCES. KEEP IT THAT WAY.
+The page states ONLY what is factually known about the workflow. It deliberately contains NO
+retention periods, NO security guarantees ("encrypted", "secure", "protected") and NO
+compliance claims (GDPR/CCPA/DPDP). It also makes no "we never sell your data" style promise,
+because that was not established either. If this page is ever expanded, anything added must be
+a fact about how the automation actually runs, not a reassurance.
+It names Google, n8n and Meta/WhatsApp as the processors and says their own policies apply, but
+does NOT deep-link them — those URLs were not verified and a wrong policy link on a privacy
+page is worse than none.
+Deletion contact: `editedgestudios@gmail.com` (NOT the site's rafiq.inboxx@ address — Job Scout
+is a separate project). The mailto carries a prefilled subject.
+
+### (e) ⚠️ ONE DELIBERATE DEVIATION FROM THE NO-EM-DASH RULE
+The brand constraint is "NO em-dashes in any copy, anywhere." The `<title>` reads
+"Job Scout — Privacy and Data Deletion" WITH an em dash, because that exact string was
+specified verbatim in the request. It is confined to the `<title>` element: the visible page
+copy contains zero em dashes (the h1 is "Privacy and data deletion" under a "Job Scout"
+eyebrow). Changing it is a one-character edit to line 8 if the brand rule should win.
+
+### VERIFIED LIVE (2026-09-29)
+Clean URL 200 with the address bar unchanged (rewrite, not redirect); fetched successfully by
+an unauthenticated non-browser client with no cookies and no bot-check interstitial, which is
+the proof it opens publicly without signing in. Trailing-slash form resolves via the rule-4 301
+with no loop. Canonical, title, h1 and all five h2s correct; mailto correct; 0 scripts, no
+React root. Real fonts loaded, not fallbacks (Spectral 700 for headings, Hanken 400/500/600 —
+Spectral 400 is absent only because nothing on the page uses that weight). No horizontal
+overflow at 375px or desktop, and no element crosses the right edge (the long email address
+wraps via `overflow-wrap: anywhere`). Fresh reload console clean.
+SITE PRESERVED: homepage 200 and rendering; `/work/clarity-circuit` 200 with its own per-route
+title; `/work/message-found` 200 with its per-route title; `/this-path-does-not-exist` still a
+hard 404. Bundle hash unchanged at `index-CnSEdcar.js`, as expected for a `public/`-only commit
+— the deploy signal here was the new URL going 404 -> 200, not a hash change.
+DEPLOY LAG ran ~2 min, consistent with previous rounds: the first probe after the push returned
+the custom 404 body. Re-check before concluding a rule is broken.
