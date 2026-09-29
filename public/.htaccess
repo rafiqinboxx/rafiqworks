@@ -140,5 +140,19 @@ ErrorDocument 404 /404.html
   RewriteRule ^work/ipac$ /_routes/work-ipac-campaigns.html [L]
   RewriteRule ^work/clarity$ /_routes/work-clarity-circuit.html [L]
 
-  # 6. Everything else falls through with no rule and 404s from the server.
+  # 6. STANDALONE STATIC PAGES. These are NOT app routes and must never be
+  #    added to the rule-5 SPA list: each is a complete self-contained HTML
+  #    file with no React bundle, so it is served in place rather than handed
+  #    to the SPA. /job-scout-privacy is the privacy and data-deletion notice
+  #    for Job Scout, a personal n8n automation, and third parties (including
+  #    app reviewers) must be able to open it even if the SPA fails to boot.
+  #    The clean URL is the canonical one and the .html file says so with a
+  #    self-referencing canonical, so the two addresses do not compete.
+  #    ⚠️ This is a rewrite, not a redirect: the address bar keeps the clean
+  #    URL. The slashed form /job-scout-privacy/ is 301'd by rule 4 above
+  #    before it ever reaches here, and the -f guard in rule 3 means a direct
+  #    request for the .html file is served without passing through this rule.
+  RewriteRule ^job-scout-privacy$ /job-scout-privacy.html [L]
+
+  # 7. Everything else falls through with no rule and 404s from the server.
 </IfModule>

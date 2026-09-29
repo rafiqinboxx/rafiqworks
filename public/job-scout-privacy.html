@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#3A2E26" />
+
+    <title>Job Scout — Privacy and Data Deletion</title>
+    <meta
+      name="description"
+      content="How Job Scout, a personal job tracker built on n8n, Google and WhatsApp, handles data, and how to request deletion of your records."
+    />
+
+    <!-- The clean URL /job-scout-privacy is served from this file by a rewrite
+         in public/.htaccess. The file itself is also reachable directly at
+         /job-scout-privacy.html, so this canonical names the clean URL as the
+         one true address and keeps the two from competing. -->
+    <link rel="canonical" href="https://rafiqworks.in/job-scout-privacy" />
+
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Hanken+Grotesk:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- DELIBERATELY STANDALONE, same contract as /404.html. No React bundle,
+         no /assets/ JS or CSS, no app code: this page is a reference document
+         that third parties (including app reviewers) must be able to open even
+         if the SPA fails to boot. Every style below is inline for that reason.
+         Do not "DRY it up" against the app's stylesheet. -->
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        background: #ede6d9;
+        color: #3a2e26;
+        font-family: "Hanken Grotesk", system-ui, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+      }
+
+      .page {
+        width: 100%;
+        max-width: 44rem;
+        margin: 0 auto;
+        padding: 3.5rem 1.5rem 5rem;
+      }
+
+      @media (min-width: 640px) {
+        .page {
+          padding: 5rem 2.5rem 7rem;
+        }
+      }
+
+      .eyebrow {
+        margin: 0;
+        font-size: 0.875rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.24em;
+        color: #516a64;
+      }
+
+      h1 {
+        margin: 1.5rem 0 0;
+        font-family: "Spectral", Georgia, serif;
+        font-weight: 700;
+        font-size: clamp(2rem, 5vw, 3.25rem);
+        line-height: 1.1;
+        letter-spacing: -0.005em;
+        text-wrap: balance;
+      }
+
+      .lede {
+        margin: 1.5rem 0 0;
+        font-size: 1.25rem;
+        line-height: 1.6;
+        color: rgba(58, 46, 38, 0.7);
+      }
+
+      .updated {
+        margin: 2rem 0 0;
+        font-size: 0.9375rem;
+        line-height: 1.6;
+        color: rgba(58, 46, 38, 0.55);
+      }
+
+      section {
+        margin-top: 3rem;
+      }
+
+      h2 {
+        margin: 0;
+        font-family: "Spectral", Georgia, serif;
+        font-weight: 700;
+        font-size: 1.5rem;
+        line-height: 1.25;
+        text-wrap: pretty;
+      }
+
+      @media (min-width: 640px) {
+        h2 {
+          font-size: 1.875rem;
+        }
+      }
+
+      p {
+        margin: 1rem 0 0;
+        font-size: 1.0625rem;
+        line-height: 1.7;
+        color: rgba(58, 46, 38, 0.8);
+      }
+
+      @media (min-width: 640px) {
+        p {
+          font-size: 1.125rem;
+        }
+      }
+
+      ul {
+        margin: 1rem 0 0;
+        padding-left: 1.25rem;
+        list-style: disc;
+      }
+
+      li {
+        margin-top: 0.75rem;
+        padding-left: 0.25rem;
+        font-size: 1.0625rem;
+        line-height: 1.7;
+        color: rgba(58, 46, 38, 0.8);
+      }
+
+      @media (min-width: 640px) {
+        li {
+          font-size: 1.125rem;
+        }
+      }
+
+      li::marker {
+        color: #516a64;
+      }
+
+      li strong {
+        font-weight: 600;
+        color: #3a2e26;
+      }
+
+      .rule {
+        margin-top: 3.5rem;
+        border: 0;
+        border-top: 1px solid rgba(124, 154, 146, 0.4);
+      }
+
+      .mail {
+        color: #516a64;
+        font-weight: 600;
+        text-decoration: underline;
+        text-underline-offset: 0.2em;
+        overflow-wrap: anywhere;
+      }
+
+      .mail:hover {
+        color: #3a2e26;
+      }
+
+      .back {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-top: 3.5rem;
+        padding: 0.5rem 0;
+        font-size: 0.875rem;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.14em;
+        color: #516a64;
+        text-decoration: none;
+        transition: color 0.3s ease;
+      }
+
+      .back:hover {
+        color: #3a2e26;
+      }
+
+      .back .arrow {
+        transition: transform 0.3s ease;
+      }
+
+      .back:hover .arrow {
+        transform: translateX(0.25rem);
+      }
+
+      a:focus-visible {
+        outline: 2px solid #516a64;
+        outline-offset: 4px;
+        border-radius: 2px;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .back,
+        .back .arrow {
+          transition: none;
+        }
+        .back:hover .arrow {
+          transform: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <p class="eyebrow">Job Scout</p>
+      <h1>Privacy and data deletion</h1>
+      <p class="lede">
+        Job Scout is my personal job tracker. This page explains what it
+        processes, which services it passes data through, and how to have its
+        records deleted.
+      </p>
+      <p class="updated">Last updated 29 September 2026.</p>
+
+      <section>
+        <h2>What Job Scout is</h2>
+        <p>
+          Job Scout is a personal automation I built and run for myself. It is
+          not a commercial product and it is not offered as a service to other
+          people.
+        </p>
+        <p>
+          It runs on n8n, an automation tool. The workflow reads job alert
+          emails from Gmail, stores the resulting job records in Google Sheets,
+          and answers requests sent over WhatsApp with summaries from that
+          tracker.
+        </p>
+      </section>
+
+      <section>
+        <h2>What data it processes</h2>
+        <p>Running that workflow involves the following data:</p>
+        <ul>
+          <li>
+            <strong>Phone numbers.</strong> The number a WhatsApp message is
+            sent from, used to receive the request and send the reply back to
+            it.
+          </li>
+          <li>
+            <strong>Message content.</strong> The text of WhatsApp messages sent
+            to Job Scout, and the text of the tracker summaries it sends in
+            reply.
+          </li>
+          <li>
+            <strong>Message IDs.</strong> The identifiers WhatsApp assigns to
+            messages, used to match a reply to the request it answers.
+          </li>
+          <li>
+            <strong>Workflow execution records.</strong> The logs n8n keeps of
+            each workflow run, which include the data passed between the steps
+            of that run.
+          </li>
+          <li>
+            <strong>Job records.</strong> Details drawn from job alert emails,
+            such as role, company and link, stored as rows in Google Sheets.
+          </li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>Where that data goes</h2>
+        <p>
+          Job Scout does not run its own data storage. Everything above is
+          handled inside three services:
+        </p>
+        <ul>
+          <li>
+            <strong>Google.</strong> Gmail is the source of the job alert
+            emails. Google Sheets holds the job records the workflow writes.
+          </li>
+          <li>
+            <strong>n8n.</strong> Runs the workflow itself and keeps the
+            execution records for each run.
+          </li>
+          <li>
+            <strong>Meta / WhatsApp.</strong> Delivers the incoming requests and
+            carries the replies Job Scout sends back.
+          </li>
+        </ul>
+        <p>
+          Data is passed through these services only to operate the tracker as
+          described on this page. Each of those providers handles data under its
+          own privacy policy and terms, which apply in addition to this page.
+        </p>
+      </section>
+
+      <section>
+        <h2>How to request deletion</h2>
+        <p>
+          To have Job Scout records relating to you deleted, email
+          <a class="mail" href="mailto:editedgestudios@gmail.com?subject=Job%20Scout%20data%20deletion%20request"
+            >editedgestudios@gmail.com</a
+          >
+          with the phone number used to message Job Scout, so the right records
+          can be found.
+        </p>
+        <p>
+          Use the same address for any question about what is held, or to ask
+          for a copy of it. Deletion covers the records Job Scout controls: the
+          rows in its Google Sheet and its n8n execution records. It does not
+          reach copies held independently by Google or Meta under their own
+          policies, which have to be requested from them directly.
+        </p>
+      </section>
+
+      <section>
+        <h2>Changes to this page</h2>
+        <p>
+          If how Job Scout handles data changes, this page is updated and the
+          date at the top changes with it.
+        </p>
+      </section>
+
+      <hr class="rule" />
+
+      <a class="back" href="/">
+        Back to rafiqworks.in
+        <span class="arrow" aria-hidden="true">&rarr;</span>
+      </a>
+    </main>
+  </body>
+</html>
