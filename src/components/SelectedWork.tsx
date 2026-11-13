@@ -77,7 +77,7 @@ const WORKS: Work[] = [
   {
     id: "sprigsy",
     route: "/work/sprigsy",
-    headline: "I wanted health to feel simpler. So I built Sprigsy.",
+    headline: "I wanted health to feel simpler. That became Sprigsy.",
     support: "Sprigsy brings everyday questions, food checks and guided routines into one private iPhone MVP.",
     proof: "Four experiences. Private MVP.",
     image: "/assets/work-sprigsy-companion.webp",

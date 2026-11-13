@@ -52,7 +52,7 @@ const ROUTE_PREVIEWS: RoutePreview[] = [
   {
     slug: "sprigsy",
     name: "Sprigsy",
-    headline: "I wanted health to feel simpler. So I built Sprigsy.",
+    headline: "I wanted health to feel simpler. That became Sprigsy.",
     subline: "Sprigsy brings everyday questions, food checks and guided routines into one private iPhone MVP.",
     image: `${SITE}/og/sprigsy-companion.jpg`,
   },

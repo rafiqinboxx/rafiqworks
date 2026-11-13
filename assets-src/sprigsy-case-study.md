@@ -1,12 +1,12 @@
-# I wanted health to feel simpler. So I built Sprigsy.
+# I wanted health to feel simpler. That became Sprigsy.
 
 Sprigsy is an AI-powered mobile app that uses your health profile to answer everyday health questions and check whether a food you want to eat is suitable for you. It also helps you take small steps towards a healthier life through guided sessions.
 
 ## How it started
 
-Before I get into how Sprigsy works, let me tell you how it started. I spend a lot of time reading about longevity, and one recommendation I kept coming across was to get some daylight soon after waking up. As I looked into the reasoning behind it and its connection to the body clock, I started wondering whether I could build something that helped people understand and practise a simple morning routine.
+Before I get into how Sprigsy works, let me tell you how it started. I spend a lot of time reading about longevity, and one recommendation I kept coming across was to get some daylight soon after waking up. As I looked into the reasoning behind it and its connection to the body clock, I started wondering whether a guided experience could help people understand and practise a simple morning routine.
 
-A guided session felt like a good place to start because I already used Calm and loved that experience, although I found the subscription expensive. I wanted to explore a guided experience of my own, built around the things I was learning. That became the starting point for Morning Recharge, before Talk or Food Checker entered the picture.
+A guided session felt like a good place to start because I already used Calm and loved that experience, although I found the subscription expensive. I wanted to shape a guided experience around the things I was learning. That became the starting point for Morning Recharge, before Talk or Food Checker entered the picture.
 
 As the idea developed, I also thought about what frustrated me in the health apps I had used. Often, I would open an app for something simple and find myself working through a crowded dashboard, filling in fields or moving between screens before getting there. I wanted Sprigsy to be easier to use, and useful more regularly than the occasional medicine order or appointment booking.
 
@@ -88,7 +88,7 @@ Morning Recharge offers ten active minutes of guidance around morning daylight. 
 ![Morning Recharge’s introduction and its daylight entry point.](../public/assets/sprigsy/morning-entry.webp)
 ![Nightfall’s introduction, leading into the evening session.](../public/assets/sprigsy/nightfall-entry.webp)
 
-I set a clear timing rule: preparation sits outside the active session. Skipping the introduction should still leave the full ten or fifteen minutes. Both routines use the same player, so the fixes to timing and playback can serve both experiences.
+I set a clear timing requirement: preparation sits outside the active session. Skipping the introduction should still leave the full ten or fifteen minutes. Both routines use the same player, so the fixes to timing and playback can serve both experiences.
 
 ![Morning Recharge during preparation, before the ten active minutes begin.](../public/assets/sprigsy/morning-player.webp)
 ![Nightfall during preparation, before the fifteen active minutes begin.](../public/assets/sprigsy/nightfall-player.webp)
@@ -99,7 +99,7 @@ The player became one of the most demanding parts of delivery. A Nightfall test 
 
 ![An actual Nightfall audio-loading failure captured on iPhone on 11 November.](../public/assets/sprigsy/nightfall-failure.webp)
 
-I supplied the phone captures and kept the issue open. The repair waited for actual progress in both tracks before starting the guide, and paused them together if that shared progress broke down. In repeated checks, approximately five to six starts per Morning mode, I then observed narration and music beginning together within one to two seconds. Repeated Skip Intro checks also worked on the tested phone.
+I documented the defect with phone captures and kept it open until the startup behaviour was corrected. The player was updated to wait for actual progress in both tracks before starting the guide, and to pause them together if that shared progress broke down. In repeated checks, approximately five to six starts per Morning mode, I then observed narration and music beginning together within one to two seconds. Repeated Skip Intro checks also worked on the tested phone.
 
 Listening was a separate acceptance step. I rejected a later mix because the music still sounded too subdued on the phone despite passing its digital measurements. The following revision passed 79 focused audio, player and diagnostics checks, followed by my listening and full-session acceptance across both Morning modes and Nightfall. That gave me a more useful finish line: the checks had to pass and the experience had to work on the device.
 
@@ -109,11 +109,11 @@ Sprigsy runs as a hosted Next.js application, displayed on the iPhone through a 
 
 ARCHITECTURE_DIAGRAM
 
-I led product definition and worked with engineering to turn the requirements into working features. My focus was on the scope, user journeys and acceptance criteria: making clear what each experience needed to do, reviewing the implementation and prioritising fixes from testing. I also led the evaluation and release decisions, keeping delivery tied to the problem Sprigsy was meant to solve.
+My role was to lead product definition and coordinate development and testing. I translated the idea into scope, user journeys and acceptance criteria, reviewed the implementation and prioritised fixes from testing. I also led evaluation and release decisions, keeping delivery tied to the problem Sprigsy was meant to solve.
 
 ## Getting Sprigsy ready for public release
 
-Sprigsy is currently in testing as I prepare it for public release. The core experiences are in place, and the focus now is on production readiness: tightening the boundaries of the health guidance, strengthening security and privacy controls, continuing user acceptance testing, and working through the requirements for Google Play and the App Store.
+Sprigsy is in private testing ahead of a public release. The core experiences are in place, and the focus now is on production readiness: tightening the boundaries of the health guidance, strengthening security and privacy controls, continuing user acceptance testing, and working through the requirements for Google Play and the App Store.
 
 That includes broader device checks and more varied cases for Talk and Food Checker, alongside the consent, data-handling and release requirements of a health-related app. These remain part of the work ahead; the app is still in private testing.
 
