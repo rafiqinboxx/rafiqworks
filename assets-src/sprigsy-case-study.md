@@ -1,6 +1,6 @@
 # I wanted health to feel simpler. So I built Sprigsy.
 
-Sprigsy brings everyday questions, food checks and guided routines into one private iPhone MVP. The work was defining what each experience should do, then testing whether it actually did it.
+Sprigsy is an AI-powered mobile app that uses your health profile to answer everyday health questions and check whether a food you want to eat is suitable for you. It also helps you take small steps towards a healthier life through guided sessions.
 
 ## How it started
 

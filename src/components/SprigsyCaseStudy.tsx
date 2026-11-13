@@ -50,7 +50,7 @@ export default function SprigsyCaseStudy() {
       <Reveal className="mx-auto mt-10 w-full max-w-3xl px-6 sm:mt-14 sm:px-10">
         <p className="text-sm font-bold uppercase tracking-[0.24em] text-teal">Some of my work / 01</p>
         <h1 className="mt-6 font-display text-section font-bold leading-[1.1] text-balance text-ink">{"I wanted health to feel simpler. So I built Sprigsy."}</h1>
-        <p className="mt-6 max-w-2xl text-pretty text-xl leading-relaxed text-ink/70">{"Sprigsy brings everyday questions, food checks and guided routines into one private iPhone MVP. The work was defining what each experience should do, then testing whether it actually did it."}</p>
+        <p className="mt-6 max-w-2xl text-pretty text-xl leading-relaxed text-ink/70">{"Sprigsy is an AI-powered mobile app that uses your health profile to answer everyday health questions and check whether a food you want to eat is suitable for you. It also helps you take small steps towards a healthier life through guided sessions."}</p>
       </Reveal>
       <section className="mx-auto mt-7 w-full max-w-3xl px-6 sm:mt-8 sm:px-10">
         <Reveal><h2 className="font-display text-2xl font-bold leading-tight text-pretty text-ink sm:text-3xl">{"How it started"}</h2></Reveal>
