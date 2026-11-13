@@ -20,14 +20,16 @@ With those features taking shape, the main interaction needed to stay simple. Sh
 
 Once Talk and Food Checker became part of Sprigsy, the saved profile became important. Someone asking about a snack should not have to repeat their health circumstances and goals every time. I wanted them to enter that context once, update it when needed, and have the app use the relevant details in its answers.
 
-The profile brings together measurements, health conditions, allergies, goals, sleep schedule and food preferences. The examples below use Arjun, a fictional demo profile with prediabetes and goals around stamina and weight loss. Keeping the same profile across Food Checker and Talk makes it easier to see how that context appears in the responses.
+The walkthrough continues with the Arjun demo account introduced on the home screen. The profile screens below show the details saved for that account, including prediabetes and goals around stamina and weight loss. Food Checker and Talk use that same saved context, so someone does not have to explain it again with every question.
 
 ![Arjun’s expanded health profile, including measurements and reported prediabetes.](../public/assets/sprigsy/profile-health.webp)
 ![The continuation of the same profile, showing allergies, personal goals and the weight goal.](../public/assets/sprigsy/profile-goals.webp)
 
 ## Checking a food before eating it
 
-Food Checker starts with a photo and a food name. Someone can add more detail if it helps, but I did not want an ordinary food question to turn into a nutrition-tracking exercise. The promise was to help them judge whether the food was broadly a reasonable choice for them now, using its apparent identity, general food knowledge and their saved profile. It was not a promise to discover the exact recipe or calculate precise nutrients from a photograph.
+I wanted Food Checker to answer a simple question: can I have this, and why? I did not want another screen full of calorie, protein and sodium estimates. A photograph alone cannot reliably establish the exact ingredients, quantities or preparation behind a meal, and precise-looking numbers could suggest more certainty than the app had. Someone should be able to share a photo with a simple food label and get a short, useful recommendation based on their saved health profile.
+
+The recommendation also considers the time of day and the saved sleep schedule. A heavy meal close to bedtime, for example, can prompt a nudge about timing. The aim is to make the next decision easier, with a reason someone can understand, rather than ask them to interpret a nutrition dashboard.
 
 The chocolate and pumpkin-seed examples show that experience with the same demo profile. Chocolate receives “No — skip”, with an explanation tied to the reported prediabetes and weight-loss goal. Pumpkin seeds receive “Yes — have”, with a reminder about portion size. The reason matters as much as the short verdict: it helps someone understand what informed the answer.
 
@@ -41,7 +43,15 @@ The chocolate and pumpkin-seed examples show that experience with the same demo 
 ![Pumpkin seeds submitted through the same input flow.](../public/assets/sprigsy/food-seeds-input.webp)
 ![The pumpkin-seed result: “Yes — have”, with guidance to keep the portion modest.](../public/assets/sprigsy/food-seeds-result.webp)
 
-### Deciding whether a larger model helped
+### What happens when someone checks a food
+
+1. The request reaches the backend. The photo, food label and any additional details are checked and prepared for analysis.
+2. A lookup gathers basic food information. For a named dish or product, the image and label help establish its likely identity and general characteristics.
+3. The backend loads the relevant saved context. That includes health conditions, allergies, preferences and goals, along with the available local-time and sleep-schedule context.
+4. The final assessment receives the combined information. The backend brings together the image, label, optional details, lookup clues and personal context for the assessment model.
+5. The app returns a short recommendation. The response is checked and presented as a have-or-skip recommendation with a reason, and a timing nudge when relevant.
+
+### Choosing the lookup model
 
 Behind this flow, a preliminary lookup helps identify the named food before a separate assessment uses the profile. I wanted to know whether a larger lookup model improved the complete result enough to justify changing it. I compared five matched pairs, keeping the photo, name, details, fictional profile and assessment time the same within each pair. Only the lookup model changed.
 
@@ -99,12 +109,12 @@ Sprigsy runs as a hosted Next.js application, displayed on the iPhone through a 
 
 ARCHITECTURE_DIAGRAM
 
-I led product definition and delivery, using AI-assisted development to turn the requirements into working features. I defined the scope and user journeys, set acceptance criteria, reviewed the AI outputs and prioritised fixes from testing. My role was to guide the work through each stage and make the release decisions, keeping the implementation tied to the problem Sprigsy was meant to solve.
+I led product definition and worked with engineering to turn the requirements into working features. My focus was on the scope, user journeys and acceptance criteria: making clear what each experience needed to do, reviewing the implementation and prioritising fixes from testing. I also led the evaluation and release decisions, keeping delivery tied to the problem Sprigsy was meant to solve.
 
-## Where I drew the release line
+## Getting Sprigsy ready for public release
 
-By the latest documented release on 12 November, all four experiences were implemented in a deployed private MVP running through an installed iPhone development shell. I had accepted the guided sessions for the startup, skipping, full-session operation and music-balance scope I tested. The new screenshots on this page were captured on 13 November.
+Sprigsy is currently in testing as I prepare it for public release. The core experiences are in place, and the focus now is on production readiness: tightening the boundaries of the health guidance, strengthening security and privacy controls, continuing user acceptance testing, and working through the requirements for Google Play and the App Store.
 
-Talk and Food Checker had working flows and specific tested improvements, with recognition errors, medical-answer boundaries and broader recommendation quality still needing work. Testing was based on my own use, controlled comparisons and automated checks. There was no external-user study or public adoption result to report.
+That includes broader device checks and more varied cases for Talk and Food Checker, alongside the consent, data-handling and release requirements of a health-related app. These remain part of the work ahead; the app is still in private testing.
 
-The next step would be to resolve those AI-quality boundaries against a fixed set of fictional profiles and cases, expand real-device checks, and then learn from external users. I would look at whether people reach a helpful first interaction, return to the product and can be served at a sustainable cost. Leading Sprigsy’s delivery made me more careful about what “ready” means: a convincing answer or a passing test is useful evidence, but I still have to check what happened when someone actually used the product.
+I’m looking forward to putting Sprigsy in people’s hands, hearing their reactions and seeing whether it makes those small daily health decisions easier. That is the next part of the product I’m excited to learn from.

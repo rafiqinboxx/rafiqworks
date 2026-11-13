@@ -51,3 +51,11 @@ All product images are genuine unredacted captures from 13 November using the fi
 ## Publication boundary
 
 Publish only the article, selected screenshots and diagram. Remove superseded unused redacted captures. Do not publish source archives, private test reports, credentials, operational paths or personal health records. The approved dummy profile details remain visible. No paid assessments or audio were generated for the portfolio.
+
+## Follow-up revision: simpler food promise and public-release preparation
+
+Owner feedback: clarify that the unnamed profile views continue the Arjun account shown on Home; explain the qualitative food promise and timing nudges; show the request flow before lookup-model evaluation; remove implementation-tool labels from the role paragraph; replace release chronology with ongoing production readiness, security/privacy, store requirements and user acceptance testing; remove the records footer. The current build still requires a food label, so photo-only support is not claimed. The existing gateway topology is supported by handover sections 2 and the diagram-ready description; the gateway is now an explicit box rather than a label on an arrow.
+
+Role copy describes product leadership and collaboration with engineering without naming an employer or asserting a staffed team roster. Private evidence continues to retain implementation attribution. Store preparation remains pending; no Play/App Store approval, compliance certification or Android build is asserted. Official Apple App Review Guidelines and Google Play Health Content and Services were checked for the current privacy, security and health-claim context.
+
+Three cover layouts are saved under assets-src/sprigsy-cover-options for owner selection. They use the portfolio tan (#C7B597); the brand mark was reconstructed from the genuine app screenshot because no standalone Sprigsy logo was found in connected sources. Option 3 embeds the genuine Home screenshot. These are design mockups, not new product evidence. The live cover remains unchanged pending selection. Built-in image generation returned a usage-limit error; no paid API fallback was used.
