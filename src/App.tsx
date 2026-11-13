@@ -8,6 +8,7 @@ import Thesis from "./components/Thesis";
 import HowIWork from "./components/HowIWork";
 import KindWords from "./components/KindWords";
 import CaseStudyStub, { CASE_STUDY_PATHS } from "./components/CaseStudyStub";
+import SprigsyCaseStudy from "./components/SprigsyCaseStudy";
 import MessageFoundCaseStudy from "./components/MessageFoundCaseStudy";
 import DiagnosticCaseStudy from "./components/DiagnosticCaseStudy";
 import BlueprintCaseStudy from "./components/BlueprintCaseStudy";
@@ -169,6 +170,7 @@ export default function App() {
   // standalone pages, not overlays: render the page alone, with no journey and no
   // main scroll behind it. Card 01 has its real page built; the rest are stubs.
   if (CASE_STUDY_PATHS.includes(location.pathname)) {
+    if (location.pathname === "/work/sprigsy") return <SprigsyCaseStudy />;
     if (location.pathname === "/work/message-found") return <MessageFoundCaseStudy />;
     if (location.pathname === "/work/ai-diagnostic") return <DiagnosticCaseStudy />;
     if (location.pathname === "/work/healthcare-ai-blueprint") return <BlueprintCaseStudy />;
@@ -204,3 +206,4 @@ export default function App() {
     </HeroV2Provider>
   );
 }
+

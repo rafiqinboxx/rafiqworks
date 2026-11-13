@@ -50,6 +50,13 @@ type RoutePreview = {
 
 const ROUTE_PREVIEWS: RoutePreview[] = [
   {
+    slug: "sprigsy",
+    name: "Sprigsy",
+    headline: "I built a health companion that starts with the person.",
+    subline: "Sprigsy brings everyday questions, food checks and guided routines into one private iPhone MVP.",
+    image: `${SITE}/og/sprigsy.jpg`,
+  },
+  {
     slug: "message-found",
     name: "Message Found",
     headline: "After years of using AI, I built my own product.",
@@ -171,3 +178,4 @@ export default defineConfig({
     port: 5173,
   },
 });
+

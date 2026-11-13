@@ -129,7 +129,7 @@ ErrorDocument 404 /404.html
   #    never live at /work/<slug>/index.html: a real directory would make the
   #    server append a trailing slash, rule 4 would strip it, and that is a
   #    redirect loop. A dist/work/ directory would also stop /work 404ing.
-  RewriteRule ^work/(message-found|ai-diagnostic|healthcare-ai-blueprint|ipac-campaigns|clarity-circuit)$ /_routes/work-$1.html [L]
+  RewriteRule ^work/(sprigsy|message-found|ai-diagnostic|healthcare-ai-blueprint|ipac-campaigns|clarity-circuit)$ /_routes/work-$1.html [L]
 
   #    LEGACY ALIASES serve the file of the case study they point at, so the
   #    canonical the scraper reads is the REAL slug, never the alias. The app
@@ -156,3 +156,4 @@ ErrorDocument 404 /404.html
 
   # 7. Everything else falls through with no rule and 404s from the server.
 </IfModule>
+
