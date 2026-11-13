@@ -67,6 +67,9 @@ type Work = {
   alt: string;
   /** object-position for the cover-fit image. Defaults to "center". */
   imagePosition?: string;
+  /** Preserve the complete artwork for covers that contain a logo and copy. */
+  imageFit?: "cover" | "contain";
+  imageBackground?: string;
 };
 
 // Order = priority = stack order = mobile list order. AI-first.
@@ -77,8 +80,10 @@ const WORKS: Work[] = [
     headline: "I wanted health to feel simpler. So I built Sprigsy.",
     support: "Sprigsy brings everyday questions, food checks and guided routines into one private iPhone MVP.",
     proof: "Four experiences. Private MVP.",
-    image: "/assets/work-sprigsy.webp",
-    alt: "Sprigsy Morning Recharge and Nightfall screens",
+    image: "/assets/work-sprigsy-companion.webp",
+    alt: "Sprigsy Home on a phone with the line Your everyday wellness companion",
+    imageFit: "contain",
+    imageBackground: "#EDE6D9",
   },
   {
     id: "message-found",
@@ -191,6 +196,7 @@ function CardFace({ w, i, variant }: { w: Work; i: number; variant: "wide" | "st
           mask edge reads dark (invisible against the images' dark edges) rather
           than showing the light card background. */}
       <div
+        style={w.imageBackground ? { backgroundColor: w.imageBackground } : undefined}
         className={[
           "relative overflow-hidden bg-[#2A211C]",
           wide ? "h-full w-[44%] border-r border-brown/12" : "aspect-[16/10] w-full border-b border-brown/12",
@@ -203,7 +209,10 @@ function CardFace({ w, i, variant }: { w: Work; i: number; variant: "wide" | "st
           // background hairline shows through the rounded-corner clip. For the
           // top-anchored image (card 04) the transform scales from the top, so
           // the extra bleed crops from the BOTTOM and the logo stays in view.
-          className="absolute inset-0 h-full w-full scale-[1.03] object-cover"
+          className={[
+            "absolute inset-0 h-full w-full",
+            w.imageFit === "contain" ? "object-contain" : "scale-[1.03] object-cover",
+          ].join(" ")}
           style={{
             objectPosition: w.imagePosition ?? "center",
             transformOrigin: w.imagePosition === "top" ? "top center" : "center",
@@ -429,4 +438,5 @@ export default function SelectedWork() {
     </section>
   );
 }
+
 

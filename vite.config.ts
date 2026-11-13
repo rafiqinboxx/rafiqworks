@@ -54,7 +54,7 @@ const ROUTE_PREVIEWS: RoutePreview[] = [
     name: "Sprigsy",
     headline: "I wanted health to feel simpler. So I built Sprigsy.",
     subline: "Sprigsy brings everyday questions, food checks and guided routines into one private iPhone MVP.",
-    image: `${SITE}/og/sprigsy.jpg`,
+    image: `${SITE}/og/sprigsy-companion.jpg`,
   },
   {
     slug: "message-found",
@@ -178,4 +178,5 @@ export default defineConfig({
     port: 5173,
   },
 });
+
 
