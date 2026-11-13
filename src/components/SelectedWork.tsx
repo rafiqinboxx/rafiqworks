@@ -72,6 +72,15 @@ type Work = {
 // Order = priority = stack order = mobile list order. AI-first.
 const WORKS: Work[] = [
   {
+    id: "sprigsy",
+    route: "/work/sprigsy",
+    headline: "I wanted health to feel simpler. So I built Sprigsy.",
+    support: "Sprigsy brings everyday questions, food checks and guided routines into one private iPhone MVP.",
+    proof: "Four experiences. Private MVP.",
+    image: "/assets/work-sprigsy.webp",
+    alt: "Sprigsy Morning Recharge and Nightfall screens",
+  },
+  {
     id: "message-found",
     route: "/work/message-found",
     headline: "After years of using AI, I built my own product.",
@@ -127,15 +136,6 @@ const WORKS: Work[] = [
     // Logo sits near the top; anchor the cover-crop to the top so mobile (a
     // shorter panel) keeps the logo instead of cropping it away.
     imagePosition: "top",
-  },
-  {
-    id: "sprigsy",
-    route: "/work/sprigsy",
-    headline: "I built a health companion that starts with the person.",
-    support: "Sprigsy brings everyday questions, food checks and guided routines into one private iPhone MVP.",
-    proof: "Four experiences. Private MVP.",
-    image: "/assets/work-sprigsy.webp",
-    alt: "Sprigsy Morning Recharge and Nightfall screens",
   },
 ];
 

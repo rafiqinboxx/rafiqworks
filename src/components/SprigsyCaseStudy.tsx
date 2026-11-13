@@ -48,17 +48,18 @@ export default function SprigsyCaseStudy() {
     <main className="min-h-screen bg-oatmeal">
       <div className="mx-auto w-full max-w-3xl px-6 pt-14 sm:px-10 sm:pt-20"><Reveal><BackLink label="Back" /></Reveal></div>
       <Reveal className="mx-auto mt-10 w-full max-w-3xl px-6 sm:mt-14 sm:px-10">
-        <p className="text-sm font-bold uppercase tracking-[0.24em] text-teal">Some of my work / 06</p>
-        <h1 className="mt-6 font-display text-section font-bold leading-[1.1] text-balance text-ink">{"I built a health companion that starts with the person."}</h1>
+        <p className="text-sm font-bold uppercase tracking-[0.24em] text-teal">Some of my work / 01</p>
+        <h1 className="mt-6 font-display text-section font-bold leading-[1.1] text-balance text-ink">{"I wanted health to feel simpler. So I built Sprigsy."}</h1>
         <p className="mt-6 max-w-2xl text-pretty text-xl leading-relaxed text-ink/70">{"Sprigsy brings everyday questions, food checks and guided routines into one private iPhone MVP. The work was defining what each experience should do, then testing whether it actually did it."}</p>
       </Reveal>
       <section className="mx-auto mt-7 w-full max-w-3xl px-6 sm:mt-8 sm:px-10">
-        <Reveal><h2 className="font-display text-2xl font-bold leading-tight text-pretty text-ink sm:text-3xl">{"A small question, with a lot behind it"}</h2></Reveal>
+        <Reveal><h2 className="font-display text-2xl font-bold leading-tight text-pretty text-ink sm:text-3xl">{"How it started"}</h2></Reveal>
         <div className="mt-4 space-y-5 text-lg leading-relaxed text-ink/80">
-          <p>{"“Can I have this?” sounds like a simple food question. The answer can depend on a person's goals, foods they avoid, a condition they choose to record, and details about the food itself."}</p>
-          <p>{"I wanted an app where someone could save the relevant context once and use it across ordinary moments in the day. Ask a question. Check a food. Start a short morning routine or wind down at night."}</p>
-          <p>{"After Message Found, this was my next product to build. I defined the scope and user journeys, directed development through coding agents, reviewed the outputs and tested the experience on my iPhone. The agents implemented the code. I owned the product decisions and the judgment about what was ready."}</p>
-          <p>{"The difficult part became clear early: a screen could work, an AI call could succeed, and the experience could still get something important wrong."}</p>
+          <p>{"Before I get into how Sprigsy works, let me tell you how it started. I spend a lot of time reading about longevity, and one recommendation I kept coming across was to get some daylight soon after waking up. As I looked into the reasoning behind it and its connection to the body clock, I started wondering whether I could build something that helped people understand and practise a simple morning routine."}</p>
+          <p>{"A guided session felt like a good place to start because I already used Calm and loved that experience, although I found the subscription expensive. I wanted to explore a guided experience of my own, built around the things I was learning. That became the starting point for Morning Recharge, before Talk or Food Checker entered the picture."}</p>
+          <p>{"As the idea developed, I also thought about what frustrated me in the health apps I had used. Often, I would open an app for something simple and find myself working through a crowded dashboard, filling in fields or moving between screens before getting there. I wanted Sprigsy to be easier to use, and useful more regularly than the occasional medicine order or appointment booking."}</p>
+          <p>{"That is how it grew beyond the morning session. Talk gave people a way to ask everyday health questions, while Food Checker helped them think through something as ordinary as what they were about to eat. A saved health profile could give those interactions context without making people explain their circumstances every time."}</p>
+          <p>{"With those features taking shape, the main interaction needed to stay simple. Shazam was a reference I kept coming back to: you open it, see one obvious button and know what to do. That influenced the central Talk button on Sprigsy’s home screen. I wanted someone opening the app to have that same sense of ease, even as more experiences were added around it."}</p>
           <Screenshots images={[{"src": "/assets/sprigsy/home.webp", "caption": "The daytime home screen in a private test build, 5 November. Personal fields are redacted.", "width": 738, "height": 1490}, {"src": "/assets/sprigsy/talk.webp", "caption": "Talk to Sprigsy using a fictional demo profile, 6 November. This is a historical test answer.", "width": 738, "height": 1276}]} wide={false} />
         </div>
       </section>

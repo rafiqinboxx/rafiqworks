@@ -177,7 +177,7 @@ export default function MessageFoundCaseStudy() {
       {/* Opening */}
       <Reveal className="mx-auto mt-10 w-full max-w-3xl px-6 sm:mt-14 sm:px-10">
         <p className="text-sm font-bold uppercase tracking-[0.24em] text-teal">
-          Some of my work / 01
+          Some of my work / 02
         </p>
         <h1 className="mt-6 font-display text-section font-bold leading-[1.1] text-balance text-ink">
           After years of using AI, I built my own product.

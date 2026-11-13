@@ -1,16 +1,18 @@
-# I built a health companion that starts with the person.
+# I wanted health to feel simpler. So I built Sprigsy.
 
 Sprigsy brings everyday questions, food checks and guided routines into one private iPhone MVP. The work was defining what each experience should do, then testing whether it actually did it.
 
-## A small question, with a lot behind it
+## How it started
 
-“Can I have this?” sounds like a simple food question. The answer can depend on a person's goals, foods they avoid, a condition they choose to record, and details about the food itself.
+Before I get into how Sprigsy works, let me tell you how it started. I spend a lot of time reading about longevity, and one recommendation I kept coming across was to get some daylight soon after waking up. As I looked into the reasoning behind it and its connection to the body clock, I started wondering whether I could build something that helped people understand and practise a simple morning routine.
 
-I wanted an app where someone could save the relevant context once and use it across ordinary moments in the day. Ask a question. Check a food. Start a short morning routine or wind down at night.
+A guided session felt like a good place to start because I already used Calm and loved that experience, although I found the subscription expensive. I wanted to explore a guided experience of my own, built around the things I was learning. That became the starting point for Morning Recharge, before Talk or Food Checker entered the picture.
 
-After Message Found, this was my next product to build. I defined the scope and user journeys, directed development through coding agents, reviewed the outputs and tested the experience on my iPhone. The agents implemented the code. I owned the product decisions and the judgment about what was ready.
+As the idea developed, I also thought about what frustrated me in the health apps I had used. Often, I would open an app for something simple and find myself working through a crowded dashboard, filling in fields or moving between screens before getting there. I wanted Sprigsy to be easier to use, and useful more regularly than the occasional medicine order or appointment booking.
 
-The difficult part became clear early: a screen could work, an AI call could succeed, and the experience could still get something important wrong.
+That is how it grew beyond the morning session. Talk gave people a way to ask everyday health questions, while Food Checker helped them think through something as ordinary as what they were about to eat. A saved health profile could give those interactions context without making people explain their circumstances every time.
+
+With those features taking shape, the main interaction needed to stay simple. Shazam was a reference I kept coming back to: you open it, see one obvious button and know what to do. That influenced the central Talk button on Sprigsy’s home screen. I wanted someone opening the app to have that same sense of ease, even as more experiences were added around it.
 
 ![The daytime home screen in a private test build, 5 November. Personal fields are redacted.](../public/assets/sprigsy/home.webp)
 ![Talk to Sprigsy using a fictional demo profile, 6 November. This is a historical test answer.](../public/assets/sprigsy/talk.webp)

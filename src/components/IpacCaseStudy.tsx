@@ -126,7 +126,7 @@ export default function IpacCaseStudy() {
       {/* Opening */}
       <Reveal className="mx-auto mt-10 w-full max-w-3xl px-6 sm:mt-14 sm:px-10">
         <p className="text-sm font-bold uppercase tracking-[0.24em] text-teal">
-          Some of my work / 03
+          Some of my work / 05
         </p>
         <h1 className="mt-6 font-display text-section font-bold leading-[1.1] text-balance text-ink">
           Three states. 7+ crore people. I learned what scale feels like.
