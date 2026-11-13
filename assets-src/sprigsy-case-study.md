@@ -14,104 +14,97 @@ That is how it grew beyond the morning session. Talk gave people a way to ask ev
 
 With those features taking shape, the main interaction needed to stay simple. Shazam was a reference I kept coming back to: you open it, see one obvious button and know what to do. That influenced the central Talk button on Sprigsy’s home screen. I wanted someone opening the app to have that same sense of ease, even as more experiences were added around it.
 
-![The daytime home screen in a private test build, 5 November. Personal fields are redacted.](../public/assets/sprigsy/home.webp)
-![Talk to Sprigsy using a fictional demo profile, 6 November. This is a historical test answer.](../public/assets/sprigsy/talk.webp)
+![Arjun’s home screen, captured on 13 November. The central Talk button keeps the main action easy to find.](../public/assets/sprigsy/home-arjun.webp)
 
-## Four experiences, one saved profile
+## Giving the app some context
 
-Sprigsy has four connected experiences. Talk to Sprigsy answers everyday health questions and supports follow-ups. Food Checker takes a photo, a required food name and optional details, then gives a short recommendation with a reason. Morning Recharge offers ten active minutes of guidance. Nightfall is a fifteen-minute relaxation session.
+Once Talk and Food Checker became part of Sprigsy, the saved profile became important. Someone asking about a snack should not have to repeat their health circumstances and goals every time. I wanted them to enter that context once, update it when needed, and have the app use the relevant details in its answers.
 
-The food experience needed a clear promise. It should help someone judge whether a food is broadly reasonable for them now, using what it appears to be, general food knowledge and their saved profile. Requiring a full recipe or nutrition label for every ordinary question would make that experience much harder to use. Exact nutrients and hidden ingredients were beyond what the photo could establish.
+The profile brings together measurements, health conditions, allergies, goals, sleep schedule and food preferences. The examples below use Arjun, a fictional demo profile with prediabetes and goals around stamina and weight loss. Keeping the same profile across Food Checker and Talk makes it easier to see how that context appears in the responses.
 
-The app runs as a hosted Next.js application, with a Swift shell bringing it onto the iPhone. Server-side handlers load the relevant profile and conversation context, call the AI services and return the result. SQLite stores profiles, session records and the information needed to inspect test runs.
+![Arjun’s expanded health profile, including measurements and reported prediabetes.](../public/assets/sprigsy/profile-health.webp)
+![The continuation of the same profile, showing allergies, personal goals and the weight goal.](../public/assets/sprigsy/profile-goals.webp)
 
-I kept the guided routines separate from live AI generation. Their narration and music are prepared in advance. Code handles the timeline, pause, resume, skipping the introduction and recording a completed session. Morning and Nightfall share the same player, so a reliability fix can serve both.
+## Checking a food before eating it
 
-![A Food Checker result for pumpkin seeds, 6 November. The profile is fictional; this capture demonstrates the interface, not independently verified advice.](../public/assets/sprigsy/food-yes.webp)
-![A contrasting chips result from the same demo session. Both product photos were displayed on a screen during testing.](../public/assets/sprigsy/food-no.webp)
+Food Checker starts with a photo and a food name. Someone can add more detail if it helps, but I did not want an ordinary food question to turn into a nutrition-tracking exercise. The promise was to help them judge whether the food was broadly a reasonable choice for them now, using its apparent identity, general food knowledge and their saved profile. It was not a promise to discover the exact recipe or calculate precise nutrients from a photograph.
 
-## The decisions that shaped it
+The chocolate and pumpkin-seed examples show that experience with the same demo profile. Chocolate receives “No — skip”, with an explanation tied to the reported prediabetes and weight-loss goal. Pumpkin seeds receive “Yes — have”, with a reminder about portion size. The reason matters as much as the short verdict: it helps someone understand what informed the answer.
 
-### A saved profile has to reach the answer
+### Chocolate: from input to recommendation
 
-Personalisation took more than adding a profile form.
+![Chocolate submitted with its photo and food name, ready for an explicit check.](../public/assets/sprigsy/food-chocolate-input.webp)
+![The chocolate result: “No — skip”, followed by the app’s explanation for this demo profile.](../public/assets/sprigsy/food-chocolate-result.webp)
 
-During testing, generic meal and snack questions were leaving out relevant saved restrictions. In another case, a dinner time proposed in the conversation came back as though it was already part of the saved routine.
+### Pumpkin seeds: the contrasting example
 
-I required the system to distinguish what was saved, what the person had just proposed, and what was still unknown. The repair changed how relevant fields were selected and labelled before the model saw them.
+![Pumpkin seeds submitted through the same input flow.](../public/assets/sprigsy/food-seeds-input.webp)
+![The pumpkin-seed result: “Yes — have”, with guidance to keep the portion modest.](../public/assets/sprigsy/food-seeds-result.webp)
 
-A seven-question conversation recorded six initial passes and one dinner-time failure. After the correction, that specific question passed its retest. That closed the observed error; it still left broader answer quality to evaluate.
+### Deciding whether a larger model helped
 
-### A larger model had to earn the extra step
+Behind this flow, a preliminary lookup helps identify the named food before a separate assessment uses the profile. I wanted to know whether a larger lookup model improved the complete result enough to justify changing it. I compared five matched pairs, keeping the photo, name, details, fictional profile and assessment time the same within each pair. Only the lookup model changed.
 
-Food Checker uses a preliminary lookup to help identify a named food, followed by a separate assessment using the person's profile. I wanted to know whether using a larger model for the lookup would improve the complete result enough to justify changing it.
-
-I ran five matched pairs. Within each pair, the photo, food name, details, fictional profile and assessment time stayed the same. Only the lookup model changed; the final assessment model stayed fixed.
-
-All ten runs completed, and each pair reached the same verdict. The larger model gave a more photo-specific description for the momos example, but the improvement was inconsistent across the set.
+All ten runs completed and the verdicts matched in all five pairs. The larger lookup produced a more photo-specific description for one momos example, but the benefit was inconsistent across the set and complete runs took longer on average.
 
 | Lookup route | Mean complete-run time | Verdict agreement |
 | --- | --- | --- |
 | Smaller lookup model | 6.86 seconds | Matched in all five pairs |
 | Larger lookup model | 8.49 seconds | Matched in all five pairs |
 
-I kept the smaller lookup model. Five examples were enough to decide against switching at that point. They did not establish general food accuracy, and agreeing verdicts could still be wrong.
+![The actual comparison tool showing both pipelines on the fifth matched pair, captured on 8 November.](../public/assets/sprigsy/lookup-comparison.webp)
 
-![The original comparison tool showing both pipelines on the fifth matched pair, 8 November. This is a testing screen, not the consumer interface.](../public/assets/sprigsy/lookup-comparison.webp)
-![The original accounting and input-matching diagnostics for the first pair. Cost figures are usage estimates, not verified billed spend.](../public/assets/sprigsy/lookup-accounting.webp)
+I kept the smaller lookup model. This was a limited comparison for a specific decision, rather than a general accuracy score. Agreement alone could not establish correctness: separate testing had shown a laptop photo, labelled as chicken biryani, receiving a confident “Yes”. Another non-food input correctly triggered clarification, but that was a different case and did not close the false acceptance. The failure stayed open.
 
-### Voice should make input easier to correct
+## Asking Sprigsy a question
 
-Regional food names were another practical problem. On ten selected recordings, the local recogniser identified five correctly. Hosted transcription identified nine correctly when the same recordings were reviewed for food identity.
+Talk offers a more open way to use the same saved context. In this example, Arjun asks for evening snacks. The response refers to his reported prediabetes, stamina and weight-loss goals, and bedtime. That is the connection I wanted between the profile and the conversation: someone should be able to ask a normal question and still get an answer that considers what they have already entered.
 
-That supported using hosted transcription, but one wrong food name was enough reason to keep the user in control. Speech becomes editable text. Recording does not send the question or trigger a food assessment. The user reviews the words and explicitly submits them.
+![The evening-snack question in Talk, ready to review and send.](../public/assets/sprigsy/talk-question.webp)
+![The response refers to the demo profile and gives a concrete snack suggestion.](../public/assets/sprigsy/talk-answer.webp)
 
-The comparison was small and used selected recordings. I treated it as evidence for an input choice, with room to correct mistakes built into the experience.
+Getting that connection right took more than adding a profile form. Earlier testing found generic meal questions leaving out saved restrictions. In another conversation, a proposed dinner time came back as though it was already part of the saved routine. I required the system to distinguish saved information from a new suggestion and from information it did not have. A seven-question conversation recorded six initial passes and that dinner-time failure; the failed question passed its targeted retest after the correction.
 
-## The tests that changed the product
+Voice input needed a similar review step. On ten selected recordings, a local recogniser identified five food names correctly, while hosted transcription identified nine from the same recordings. I chose hosted transcription and kept the words editable before submission. A recording becomes text for the person to review; it does not automatically send a question or run a food check. The small comparison supported that choice while the interface gave people a way to correct mistakes.
 
-### The timer had to keep its promise
+## Coming back to the guided sessions
 
-For Morning Recharge, I chose ten active minutes, with preparation outside the timer. Skipping the introduction should still leave the full routine. Nightfall followed the same principle for its fifteen minutes.
+Morning Recharge was where Sprigsy began. As the scope grew, I defined Nightfall as a companion experience for winding down before sleep. The sessions screen brings both together, with a simple record of completed sessions.
 
-That sounds straightforward until the experience depends on narration, music, media readiness, pauses and a phone browser agreeing about time.
+![The guided-session library with Morning Recharge, Nightfall and the demo account’s completed-session count.](../public/assets/sprigsy/sessions-library.webp)
 
-![Morning Recharge during preparation, 5 November. The ten-minute active session has not started.](../public/assets/sprigsy/morning.webp)
-![Nightfall during preparation, 10 November. Its fifteen active minutes sit after the introduction.](../public/assets/sprigsy/nightfall.webp)
+Morning Recharge offers ten active minutes of guidance around morning daylight. Nightfall offers fifteen active minutes of breathing and quiet guidance. Their narration and music are prepared in advance, with the player handling preparation, timing, pause, resume and completion. That gave me a defined experience to review and test each time.
 
-### Desktop passes did not settle the iPhone experience
+![Morning Recharge’s introduction and its daylight entry point.](../public/assets/sprigsy/morning-entry.webp)
+![Nightfall’s introduction, leading into the evening session.](../public/assets/sprigsy/nightfall-entry.webp)
 
-One Nightfall test failed to load audio. Later, controlled desktop recovery checks passed, but my iPhone testing still exposed narration and music starting apart.
+I set a clear timing rule: preparation sits outside the active session. Skipping the introduction should still leave the full ten or fifteen minutes. Both routines use the same player, so the fixes to timing and playback can serve both experiences.
 
-The diagnostic captures explained why a successful playback call was a poor finish line. Both tracks could report that playback had started while the music clock stayed still. In one Morning capture, their reported positions ended roughly 13.6 seconds apart.
+![Morning Recharge during preparation, before the ten active minutes begin.](../public/assets/sprigsy/morning-player.webp)
+![Nightfall during preparation, before the fifteen active minutes begin.](../public/assets/sprigsy/nightfall-player.webp)
 
-I supplied the phone captures and kept the issue open. The next repair waited for actual movement in both tracks before running the guide and paused them together if shared progress broke down.
+### What the iPhone tests revealed
 
-In repeated iPhone checks, approximately five to six starts per Morning mode, I then observed music and narration beginning together within one to two seconds. Repeated Skip Intro checks also worked. Those were my observations on the tested device, rather than a timing guarantee for every phone.
+The player became one of the most demanding parts of delivery. A Nightfall test failed to load audio. Later desktop checks passed, but my iPhone tests still exposed narration and music starting apart. In one Morning diagnostic capture, their reported playback positions ended roughly 13.6 seconds apart, even though both tracks had reported that playback had started.
 
-![An actual Nightfall loading failure captured on iPhone, 11 November. The retry state is visible; the later successful checks are documented separately.](../public/assets/sprigsy/nightfall-failure.webp)
+![An actual Nightfall audio-loading failure captured on iPhone on 11 November.](../public/assets/sprigsy/nightfall-failure.webp)
 
-Audio balance needed its own acceptance step. I rejected a later mix because the music still felt too subdued on the phone, even though its digital measurements passed. The following revision passed 79 focused audio, player and diagnostics checks, followed by my listening and full-session acceptance across both Morning modes and Nightfall.
+I supplied the phone captures and kept the issue open. The repair waited for actual progress in both tracks before starting the guide, and paused them together if that shared progress broke down. In repeated checks, approximately five to six starts per Morning mode, I then observed narration and music beginning together within one to two seconds. Repeated Skip Intro checks also worked on the tested phone.
 
-The automated checks and the listening test answered different questions. I needed both before closing the session work.
+Listening was a separate acceptance step. I rejected a later mix because the music still sounded too subdued on the phone despite passing its digital measurements. The following revision passed 79 focused audio, player and diagnostics checks, followed by my listening and full-session acceptance across both Morning modes and Nightfall. That gave me a more useful finish line: the checks had to pass and the experience had to work on the device.
 
-### A convincing answer could still be wrong
+## Leading the product from idea to delivery
 
-Food testing exposed a different limit. One non-food photo correctly prompted the app to ask for a corrected food name. A separate laptop photo, labelled as chicken biryani, received a confident “Yes”.
+Sprigsy runs as a hosted Next.js application, displayed on the iPhone through a Swift shell. Requests pass through private access controls to server-side handlers, which load relevant profile and conversation context before calling the AI services. SQLite stores profiles, session records and request information used in testing. Guided sessions use prepared media and the shared player rather than generating narration during a session.
 
-The request had carried the image correctly. The model had accepted the wrong identity, and the app had accepted its answer.
+ARCHITECTURE_DIAGRAM
 
-I kept that failure in the record. The two screenshots below are different inputs, so the successful rejection cannot stand in as a fix for the false acceptance.
-
-![A non-food photo labelled Juice correctly receives a clarification, 5 November.](../public/assets/sprigsy/food-guard.webp)
-![A separate laptop photo labelled chicken biryani incorrectly receives a Yes result on the same date. Screen contents are redacted. This failure remains open.](../public/assets/sprigsy/food-false-accept.webp)
+I led product definition and delivery, using AI-assisted development to turn the requirements into working features. I defined the scope and user journeys, set acceptance criteria, reviewed the AI outputs and prioritised fixes from testing. My role was to guide the work through each stage and make the release decisions, keeping the implementation tied to the problem Sprigsy was meant to solve.
 
 ## Where I drew the release line
 
-By the latest recorded release on 12 November, Sprigsy was a deployed private MVP running through an installed iPhone development shell. All four experiences were implemented. I had accepted the guided sessions for the startup, skipping, full-session operation and music-balance scope I tested.
+By the latest documented release on 12 November, all four experiences were implemented in a deployed private MVP running through an installed iPhone development shell. I had accepted the guided sessions for the startup, skipping, full-session operation and music-balance scope I tested. The new screenshots on this page were captured on 13 November.
 
-Talk and Food Checker had working flows and specific tested improvements. Their medical-answer boundaries, recognition errors and broader recommendation quality still needed work. Sprigsy remained in private testing, with no claim of public adoption or validated health outcomes.
+Talk and Food Checker had working flows and specific tested improvements, with recognition errors, medical-answer boundaries and broader recommendation quality still needing work. Testing was based on my own use, controlled comparisons and automated checks. There was no external-user study or public adoption result to report.
 
-My next step would be to resolve those AI-quality boundaries against a fixed set of fictional profiles and cases, expand real-device checks, and then test with external users. The useful measures would be whether people reach a helpful first interaction, return to the product, and can be served at a sustainable cost.
-
-Sprigsy taught me to define the finish line more carefully. An answer arriving, a timer moving and a test passing each tell part of the story. The product has to make sense in the moment someone uses it. My job was to keep bringing the work back to that moment.
+The next step would be to resolve those AI-quality boundaries against a fixed set of fictional profiles and cases, expand real-device checks, and then learn from external users. I would look at whether people reach a helpful first interaction, return to the product and can be served at a sustainable cost. Leading Sprigsy’s delivery made me more careful about what “ready” means: a convincing answer or a passing test is useful evidence, but I still have to check what happened when someone actually used the product.

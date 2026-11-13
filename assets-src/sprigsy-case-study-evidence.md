@@ -1,16 +1,18 @@
 # Sprigsy case study: editorial evidence map
 
-Source packet supplied by the owner: Sprigsy_Case_Study_Evidence.zip, prepared 13 November 2026. This map is editorial research inside the private repository; it is not served from public/.
+Source packet: Sprigsy_Case_Study_Evidence.zip, plus the owner’s 17 screenshots and five Home/Talk screenshots supplied on 13 November 2026. This file remains private repository research and is not served from public/.
 
-## Scaler structure and story
+## Approval and scope
 
-1. Problem & Context -> A small question, with a lot behind it.
-2. Architecture -> Four experiences, one saved profile.
-3. Key Decisions -> The decisions that shaped it.
-4. Scale & Reliability -> The tests that changed the product.
-5. Impact & Lessons -> Where I drew the release line.
+The owner approved the revised feature order and screenshots, then authorised publication after two corrections: use the same Arjun demo profile for the homepage, and emphasise product leadership and delivery rather than personal software implementation. The genuine evening Arjun homepage resolves the mismatch without editing the screenshot. Employer names, collective authorship and unverified development-team claims are omitted. The approved headline, product definition and origin paragraphs remain unchanged. The separate cover task remains pending.
 
-Voice reference: the five existing case studies, especially Message Found and Clarity Circuit. First person, concrete opening, decisions followed by reasons and observations. Existing pages were not rewritten.
+## Scaler structure
+
+- Problem & Context: approved origin, saved profile and user journeys.
+- Architecture: system explanation and diagram.
+- Key Decisions: lookup model, profile provenance, editable speech and active routine durations.
+- Scale & Reliability: measured lookup timings, failed phone playback, recovery and acceptance. No traffic-scale claim.
+- Impact & Lessons: private MVP scope, tested outcomes, remaining limitations and prospective next steps.
 
 ## Claims
 
@@ -25,26 +27,27 @@ Voice reference: the five existing case studies, especially Message Found and Cl
 - Food false acceptance: handover appendix B2, S18, B05/B06. Separate inputs, not a before/after repair. The laptop screenshot says chicken biryani; later diagnostic audit used a different Fruit juice request. Article does not conflate them or claim the defect fixed.
 - Release: latest evidenced 12 November 2026 private MVP, iPhone development shell. No store release, external users, clinical validation, load capacity, adoption, revenue or health-impact claim. Proposed next steps are explicitly prospective.
 
-## Images
+## Screenshots
 
-The 11 selected screenshots are lossless WebP conversions of the supplied PNGs. No original crops, redactions or output wording were changed. Caption and alt text identify historical/test context. Click-throughs open the exact displayed screenshots at full size.
+All product images are genuine unredacted captures from 13 November using the fictional Arjun demo profile. Lossless WebP conversion preserves decoded JPEG pixels, dimensions and aspect ratio; no UI, output text, names or backgrounds were altered. Both player screenshots are preparation states, not proof of full-session completion. The historic lookup comparison (8 November) and Nightfall failure (11 November) remain as actual testing evidence. The historic food false acceptance is described in the text without reusing its redacted image.
 
-| Published basename | Supplied original |
-| --- | --- |
-| home.webp | A01_home_day_historical_20261105.png |
-| talk.webp | A02_talk_snack_historical_20261106.png |
-| food-yes.webp | A04_food_yes_historical_20261106.png |
-| food-no.webp | A05_food_no_historical_20261106.png |
-| morning.webp | A06_morning_intro_historical_20261105.png |
-| nightfall.webp | A07_nightfall_intro_historical_20261110.png |
-| lookup-comparison.webp | B02_comparison_pair5_historical_20261108.png |
-| lookup-accounting.webp | B03_comparison_accounting_historical_20261108.png |
-| nightfall-failure.webp | B07_nightfall_load_failure_historical_20261111.png |
-| food-guard.webp | B05_food_mismatch_historical_20261105.png |
-| food-false-accept.webp | B06_food_false_accept_historical_20261105.png |
-
-Cover: two actual Morning/Nightfall screenshots placed on the site's existing tan. No synthetic app screen or logo. Social image reframes the same cover at 1200x630, with no added headline text.
+- food-chocolate-input.webp
+- food-chocolate-result.webp
+- food-seeds-input.webp
+- food-seeds-result.webp
+- home-arjun.webp
+- lookup-comparison.webp
+- morning-entry.webp
+- morning-player.webp
+- nightfall-entry.webp
+- nightfall-failure.webp
+- nightfall-player.webp
+- profile-goals.webp
+- profile-health.webp
+- sessions-library.webp
+- talk-answer.webp
+- talk-question.webp
 
 ## Publication boundary
 
-Publish only the selected redacted screenshots and article. Do not upload the source archive, handover, source register, private reports, credentials, personal health profiles or operational paths into public/. No audio or new paid assessments were generated for the portfolio.
+Publish only the article, selected screenshots and diagram. Remove superseded unused redacted captures. Do not publish source archives, private test reports, credentials, operational paths or personal health records. The approved dummy profile details remain visible. No paid assessments or audio were generated for the portfolio.
