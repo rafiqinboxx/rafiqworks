@@ -67,6 +67,7 @@ type Work = {
   alt: string;
   /** object-position for the cover-fit image. Defaults to "center". */
   imagePosition?: string;
+  placeholder?: boolean;
 };
 
 // Order = priority = stack order = mobile list order. AI-first.
@@ -128,6 +129,17 @@ const WORKS: Work[] = [
     // shorter panel) keeps the logo instead of cropping it away.
     imagePosition: "top",
   },
+  // Temporary blank card to verify GitHub-to-Hostinger deployment.
+  {
+    id: "deployment-test",
+    route: "",
+    headline: "",
+    support: "",
+    proof: "",
+    image: "",
+    alt: "",
+    placeholder: true,
+  },
 ];
 
 const N = WORKS.length;
@@ -161,6 +173,20 @@ function useStackMode() {
 function CardFace({ w, i, variant }: { w: Work; i: number; variant: "wide" | "stacked" }) {
   const wide = variant === "wide";
   const num = String(i + 1).padStart(2, "0");
+  if (w.placeholder) {
+    return (
+      <div
+        role="group"
+        aria-label="Empty case study card"
+        data-testid="blank-case-study"
+        className={[
+          "relative overflow-hidden rounded-[1.8rem]",
+          "bg-[linear-gradient(135deg,#F4EFE5_0%,#E8DFD0_100%)] shadow-lift",
+          wide ? "h-[min(60vh,460px)] w-[min(94vw,1060px)]" : "min-h-[22rem] w-full",
+        ].join(" ")}
+      />
+    );
+  }
   return (
     <Link
       to={w.route}
