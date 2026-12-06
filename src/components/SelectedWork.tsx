@@ -268,13 +268,13 @@ function CardFace({ w, i, variant }: { w: Work; i: number; variant: "wide" | "st
         </div>
 
         {wide ? (
-          // DESKTOP footer — proof line + CTA, unchanged.
-          <div className="mt-6 flex flex-col items-start gap-4 sm:flex-row sm:items-end sm:justify-between sm:gap-6">
+          // DESKTOP footer — proof and CTA share a text baseline.
+          <div className="mt-6 flex flex-col items-start gap-4 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
             {/* Left proof line — a quiet credential in place of the old big stat. */}
             <span className="text-sm font-medium uppercase tracking-[0.14em] text-teal-deep">
               {w.proof}
             </span>
-            <span className="inline-flex items-center gap-2 whitespace-nowrap pb-1 text-sm font-medium uppercase tracking-[0.14em] text-ink/70 transition-colors duration-300 group-hover:text-teal-deep">
+            <span className="inline-flex items-center gap-2 whitespace-nowrap text-sm font-medium uppercase tracking-[0.14em] text-ink/70 transition-colors duration-300 group-hover:text-teal-deep">
               View case study
               <span className="transition-transform duration-300 group-hover:translate-x-1">&rarr;</span>
             </span>
