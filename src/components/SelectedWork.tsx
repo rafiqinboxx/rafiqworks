@@ -84,6 +84,16 @@ const WORKS: Work[] = [
     alt: "Sprigsy Home on a phone with the line Your everyday wellness companion",
   },
   {
+    id: "junction",
+    route: "/work/junction",
+    headline: "I built Junction to bring my conversations, daily tasks and tools together.",
+    support: "ChatGPT conversations become tasks and projects in one dashboard, connected to Gmail, Google Calendar and WhatsApp.",
+    proof: "Open-source personal workspace",
+    image: "/assets/junction/cover.webp",
+    stackedImage: "/assets/junction/cover-wide.webp",
+    alt: "Junction lime icon and wordmark on charcoal",
+  },
+  {
     id: "message-found",
     route: "/work/message-found",
     headline: "After years of using AI, I built my own product.",
@@ -432,5 +442,6 @@ export default function SelectedWork() {
     </section>
   );
 }
+
 
 
