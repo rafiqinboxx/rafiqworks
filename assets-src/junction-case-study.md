@@ -2,15 +2,13 @@
 
 Junction turns my ChatGPT conversations into tasks and projects I can track in one dashboard. It connects with Gmail and Google Calendar, and I can use it through WhatsApp too.
 
-[Explore Junction on GitHub](https://github.com/rafiqinboxx/junction)
-
 ## How it started
 
 I use ChatGPT for almost everything I am working on. Projects, rough ideas, personal tasks, or something I want to figure out. Some conversations are inside Projects. Others are separate chats. Over time, the things I wanted to do were scattered across all of them.
 
-I use Notion to track my tasks, but it is disconnected from those conversations. I have to go back, remember what I have decided, write down the next steps and enter them again. Sometimes, something useful stays buried in a chat because I never make that transfer.
+I use Notion to track my tasks. Every time I update my task manager, I have to go back, remember what I have decided in ChatGPT, write down the next steps and enter them again. Sometimes, something useful stays buried in a chat because it slips my mind.
 
-At the time, I couldn't find a simple way to keep my existing ChatGPT conversations connected to a task dashboard. I could ask for a checklist in a chat, but I still had to carry it into Notion and keep it updated myself. That missing connection became the starting point for Junction.
+I could ask for a checklist in a chat, but I still had to carry it into Notion and keep it updated myself. That missing connection became the starting point for Junction.
 
 I wanted to open one place and see what needed my attention, based on the work I was already discussing. Connecting Gmail, Calendar and WhatsApp came next, as I started using it through an ordinary day.
 
@@ -71,10 +69,10 @@ If it fits the way you work too, you can try it, adapt it or build on it. The co
 
 ### Try Junction
 
-Open [the Junction repository](https://github.com/rafiqinboxx/junction) in Codex and ask:
+Share [the Junction repository](https://github.com/rafiqinboxx/junction) with Codex, Claude Code or another AI coding tool and ask:
 
 > Help me set up Junction from this repository: https://github.com/rafiqinboxx/junction. Start with the fictional demo, then help me customise the dashboard and connect my own accounts using the README.
 
-Tasks, projects, notes and focus work without connected accounts. For WhatsApp, you will need your own Meta developer app with WhatsApp configured, a WhatsApp Business number and n8n setup. Codex can guide you through it, but you will need to sign in and complete the account approvals yourself. Connected integrations are still a preview; the repository explains the setup and current limits.
+Tasks, projects, notes and focus work without connected accounts. For WhatsApp, you will need your own Meta developer app with WhatsApp configured, a WhatsApp Business number and n8n setup. Your coding tool can guide you through it, but you will need to sign in and complete the account approvals yourself. Connected integrations are still a preview; the repository explains the setup and current limits.
 
 [Read the setup guide](https://github.com/rafiqinboxx/junction#readme)
