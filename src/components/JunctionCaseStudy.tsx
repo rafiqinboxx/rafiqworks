@@ -62,6 +62,13 @@ export default function JunctionCaseStudy() {
         <p>{"For example, a discussion about an AI pilot might end with a need to review its evaluation results. Junction can suggest that review as a task and link back to the conversation. I can check the suggestion and add it to the right project, without typing it out again."}</p>
         <p>{"I kept that choice with me. I think aloud in ChatGPT, so an idea I explore should not automatically become a commitment. Junction helps me find the next steps; I decide which ones belong on my list."}</p>
         <p>{"This is the connection I wanted: the conversation gives me a place to think, and Junction gives me a place to follow through."}</p>
+        <Screenshot file="plan-recommendations" caption="Junction recommends next steps from conversations and shows the source behind each suggestion. Demonstration using fictional data." width={2528} height={1432} />
+        <details className="rounded-2xl border border-ink/15 p-5">
+          <summary className="cursor-pointer font-semibold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal">See the conversation behind the suggestion</summary>
+          <div className="mt-4">
+            <Screenshot file="plan-recommendation-source" caption="The explanation and ChatGPT excerpt behind “Review AI pilot results.” Demonstration using fictional conversations and project data." width={2528} height={1432} />
+          </div>
+        </details>
       </div>
     </section>
     <section className="mx-auto mt-7 w-full max-w-3xl px-6 sm:mt-8 sm:px-10">

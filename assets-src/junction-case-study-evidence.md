@@ -13,7 +13,7 @@ Published copy: junction-case-study.md. The headline and definition use Rafiq’
 ## Validation before deployment
 
 - TypeScript compilation and Vite production build passed.
-- A temporary React server-render check matched every approved article block, found one h1, six h2 headings and six image elements, and verified all image paths.
+- A temporary React server-render check matched every approved article block, found one h1, six h2 headings and eight image elements, and verified all image paths.
 - Route registry, App route, homepage card order, explicit server rewrite, sitemap, per-route metadata and social image were checked together.
 - Generated /work/junction head has its own title, canonical and sharing image; share JPEG is below 300 KB.
 - User browser connection was unavailable. This round does not claim a browser-based desktop/mobile visual inspection before deployment. Existing responsive case-study components and styling were reused.
@@ -31,5 +31,15 @@ Only the new Junction case study, its assets and the necessary registration poin
 - Main flow: scattered conversations, plugin and recommendations, daily tasks, WhatsApp, trust, personal use and public preview. Technical architecture is available in a collapsed How it is built panel.
 - Removed the repetitive Projects image from the article. The existing asset remains available.
 - The 1,096-word revision replaces the 1,403-word version while preserving the approved headline and definition.
-- A Plan my day recommendations capture with visible ChatGPT source is still missing. None of the supplied five demo captures contains it. No screenshot was fabricated or substituted for evidence of this flow. Add a genuine privacy-safe capture after the conversation-to-plan explanation when available.
+- The initial five captures lacked Plan my day. This gap is now filled by the approved simple recommendations and source-detail captures described below.
 - Production build and static React render checks passed; browser visual inspection remains unavailable in this session.
+
+## Plan my day captures, 6 December 2026
+
+- Supplied package: Junction-simple-day-plan-captures.zip. The owner reviewed both captures and authorised adding them to the live article.
+- The main capture shows Review AI pilot results and Prepare the stakeholder demo with both Why this? sections collapsed.
+- An optional disclosure immediately below shows the first recommendation expanded, including its explanation and matching fictional ChatGPT quotation.
+- Package verification states the normal planning workflow used simulated source-reading and extraction inputs. These demonstrate the interface and source-traceability workflow, not a fresh live-account sync. Source links are fictional placeholders, and no suggested action was accepted.
+- Both captions identify fictional demonstration data. The Source checking is incomplete banner remains untouched.
+- Images are 2528 by 1432. Conversion to lossless WebP preserves every decoded RGB pixel; no retouching, cropping, added text or interface changes were made here.
+- Existing article copy, approved screenshots, covers, homepage footer alignment, routing and metadata remain unchanged.
