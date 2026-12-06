@@ -57,6 +57,13 @@ const ROUTE_PREVIEWS: RoutePreview[] = [
     image: `${SITE}/og/sprigsy-companion-v2.jpg`,
   },
   {
+    slug: "junction",
+    name: "Junction",
+    headline: "I built Junction to bring my conversations, daily tasks and tools together.",
+    subline: "ChatGPT conversations become tasks and projects in one dashboard, connected to Gmail, Google Calendar and WhatsApp.",
+    image: `${SITE}/og/junction.jpg`,
+  },
+  {
     slug: "message-found",
     name: "Message Found",
     headline: "After years of using AI, I built my own product.",
@@ -178,5 +185,6 @@ export default defineConfig({
     port: 5173,
   },
 });
+
 
 

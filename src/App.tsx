@@ -9,6 +9,7 @@ import HowIWork from "./components/HowIWork";
 import KindWords from "./components/KindWords";
 import CaseStudyStub, { CASE_STUDY_PATHS } from "./components/CaseStudyStub";
 import SprigsyCaseStudy from "./components/SprigsyCaseStudy";
+import JunctionCaseStudy from "./components/JunctionCaseStudy";
 import MessageFoundCaseStudy from "./components/MessageFoundCaseStudy";
 import DiagnosticCaseStudy from "./components/DiagnosticCaseStudy";
 import BlueprintCaseStudy from "./components/BlueprintCaseStudy";
@@ -171,6 +172,7 @@ export default function App() {
   // main scroll behind it. Card 01 has its real page built; the rest are stubs.
   if (CASE_STUDY_PATHS.includes(location.pathname)) {
     if (location.pathname === "/work/sprigsy") return <SprigsyCaseStudy />;
+    if (location.pathname === "/work/junction") return <JunctionCaseStudy />;
     if (location.pathname === "/work/message-found") return <MessageFoundCaseStudy />;
     if (location.pathname === "/work/ai-diagnostic") return <DiagnosticCaseStudy />;
     if (location.pathname === "/work/healthcare-ai-blueprint") return <BlueprintCaseStudy />;
@@ -206,4 +208,5 @@ export default function App() {
     </HeroV2Provider>
   );
 }
+
 
