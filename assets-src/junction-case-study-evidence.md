@@ -43,3 +43,13 @@ Only the new Junction case study, its assets and the necessary registration poin
 - Both captions identify fictional demonstration data. The Source checking is incomplete banner remains untouched.
 - Images are 2528 by 1432. Conversion to lossless WebP preserves every decoded RGB pixel; no retouching, cropping, added text or interface changes were made here.
 - Existing article copy, approved screenshots, covers, homepage footer alignment, routing and metadata remain unchanged.
+
+## Owner revision, 6 December 2026, evening
+
+- Notion paragraph now uses present tense. The custom browser plugin follows the specific missing existing-chat-to-dashboard sync explanation, without claiming that ChatGPT has no integrations at all.
+- OpenClaw is credited as the WhatsApp inspiration, as confirmed by the owner.
+- How it is built is a separate, open main section. The source detail is also open, enlarged through CSS presentation and outlined at the AI pilot planning source row. Original image bytes are unchanged and remain accessible.
+- A clearly captioned task-menu illustration shows actual labels verified against the public dashboard/studio.js taskMenuItems implementation for a Backlog task: Mark high priority, Move to Today, Move to Tomorrow, Delete task. It is not presented as a captured menu or a live task control.
+- Closing story reflects the owner's weekend start, subsequent daily-use improvements and friends asking for a similar tool. MIT licensing and the single-person deployment design are explained separately.
+- Try Junction includes the repository, a Codex setup prompt and the requirement for the installer's own Meta app, WhatsApp Business number and n8n configuration. It does not promise unattended account approvals or verified clean-account integrations.
+- TypeScript/Vite build and static rendered-page checks passed: one h1, seven h2 sections, no collapsed technical/source panels, all eight image paths present, no em dashes. Browser access confirmed the pre-change live page; the browser could not access the isolated executor-local demo for a new menu capture.
