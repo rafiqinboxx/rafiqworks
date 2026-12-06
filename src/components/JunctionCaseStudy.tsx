@@ -25,12 +25,12 @@ function ArchitectureDiagram() {
   return <figure className="rounded-2xl border border-ink/10 bg-oatmeal-deep p-3 shadow-lift sm:p-4">
     <svg viewBox="0 0 720 540" role="img" aria-labelledby="junction-system-title junction-system-desc" className="block h-auto w-full">
       <title id="junction-system-title">One Junction workspace across desktop and WhatsApp</title>
-      <desc id="junction-system-desc">The dashboard and WhatsApp through n8n connect to Junction's shared Python backend and SQLite workspace. Codex supports language interpretation and Google connections. A paired Edge reader provides limited ChatGPT context and requires the Mac and browser.</desc>
+      <desc id="junction-system-desc">The dashboard and WhatsApp through n8n connect to Junction's shared Python backend and SQLite workspace. Codex supports language interpretation and Google connections. The browser plugin built for Junction provides recent ChatGPT context and requires the Mac and browser.</desc>
       <defs><marker id="junction-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8" fill="#5E8B86" /></marker></defs>
       <g fill="none" stroke="#5E8B86" strokeWidth="2" markerEnd="url(#junction-arrow)"><path d="M172 98 V124 H360 V156"/><path d="M548 98 V124 H360 V156"/><path d="M360 246 V282 H172 V314"/><path d="M360 246 V314"/><path d="M548 314 V282 H400 V246"/></g>
       <g fill="#EDE6D9" stroke="#7C9A92" strokeWidth="1.5"><rect x="30" y="20" width="284" height="78" rx="12"/><rect x="406" y="20" width="284" height="78" rx="12"/><rect x="175" y="156" width="370" height="90" rx="12"/><rect x="12" y="314" width="220" height="130" rx="12"/><rect x="250" y="314" width="220" height="130" rx="12"/><rect x="488" y="314" width="220" height="130" rx="12"/></g>
-      <g fill="#3A2E26" fontFamily="Hanken Grotesk, system-ui, sans-serif" textAnchor="middle"><text x="172" y="54" fontSize="21" fontWeight="600">Desktop dashboard</text><text x="172" y="80" fontSize="16">Tasks, projects and focus</text><text x="548" y="54" fontSize="21" fontWeight="600">WhatsApp</text><text x="548" y="80" fontSize="16">Message transport through n8n</text><text x="360" y="193" fontSize="22" fontWeight="600">Junction backend</text><text x="360" y="222" fontSize="16">Python, shared actions and SQLite</text><text x="122" y="350" fontSize="21" fontWeight="600">Codex</text><text x="122" y="381" fontSize="16">Language interpretation</text><text x="122" y="407" fontSize="16">and connected actions</text><text x="360" y="350" fontSize="21" fontWeight="600">Google connections</text><text x="360" y="381" fontSize="16">Gmail and Calendar</text><text x="360" y="407" fontSize="16">through Codex</text><text x="598" y="350" fontSize="21" fontWeight="600">ChatGPT context</text><text x="598" y="381" fontSize="16">Paired Edge reader</text><text x="598" y="407" fontSize="16">Partial conversation coverage</text><text x="360" y="490" fontSize="16">The backend runs on the VPS.</text><text x="360" y="517" fontSize="16">Fresh ChatGPT reading requires the paired Mac and browser.</text></g>
-    </svg><figcaption className="mt-4 text-center text-sm italic leading-relaxed text-ink/65">Desktop and WhatsApp share one workspace. The paired browser reader supplies fresh ChatGPT context separately.</figcaption>
+      <g fill="#3A2E26" fontFamily="Hanken Grotesk, system-ui, sans-serif" textAnchor="middle"><text x="172" y="54" fontSize="21" fontWeight="600">Desktop dashboard</text><text x="172" y="80" fontSize="16">Tasks, projects and focus</text><text x="548" y="54" fontSize="21" fontWeight="600">WhatsApp</text><text x="548" y="80" fontSize="16">Message transport through n8n</text><text x="360" y="193" fontSize="22" fontWeight="600">Junction backend</text><text x="360" y="222" fontSize="16">Python, shared actions and SQLite</text><text x="122" y="350" fontSize="21" fontWeight="600">Codex</text><text x="122" y="381" fontSize="16">Language interpretation</text><text x="122" y="407" fontSize="16">and connected actions</text><text x="360" y="350" fontSize="21" fontWeight="600">Google connections</text><text x="360" y="381" fontSize="16">Gmail and Calendar</text><text x="360" y="407" fontSize="16">through Codex</text><text x="598" y="350" fontSize="21" fontWeight="600">ChatGPT context</text><text x="598" y="381" fontSize="16">Browser plugin I built</text><text x="598" y="407" fontSize="16">Partial conversation coverage</text><text x="360" y="490" fontSize="16">The backend runs on the VPS.</text><text x="360" y="517" fontSize="16">Fresh ChatGPT reading requires the paired Mac and browser.</text></g>
+    </svg><figcaption className="mt-4 text-center text-sm italic leading-relaxed text-ink/65">Desktop and WhatsApp share one workspace. The browser plugin I built supplies recent ChatGPT context separately.</figcaption>
   </figure>;
 }
 
@@ -47,72 +47,63 @@ export default function JunctionCaseStudy() {
     <section className="mx-auto mt-7 w-full max-w-3xl px-6 sm:mt-8 sm:px-10">
       <Reveal><h2 className="font-display text-2xl font-bold leading-tight text-pretty text-ink sm:text-3xl">{"How it started"}</h2></Reveal>
       <div className="mt-4 space-y-5 text-lg leading-relaxed text-ink/80">
-        <p>{"I use ChatGPT for almost everything I am working on. Projects, rough ideas, personal tasks, or something I want to figure out. Some of those conversations are inside Projects. Others are separate chats. The more I use it, the more there is to keep track of."}</p>
-        <p>{"I had been using Notion for tasks. But keeping it updated meant going back through my ChatGPT conversations, remembering what I had decided to do and writing it down again. I had already spent time working through the idea. Now I had to enter its next steps somewhere else before I could track them."}</p>
-        <p>{"I wanted those two parts to be connected. If I had discussed something worth acting on, could a tool pick it up and help me turn it into a task? Could it then give me a clearer view of what to work on today?"}</p>
-        <p>{"That became the starting point for Junction. I wanted to approach my own scattered work the way I would approach a project: bring the inputs together, identify the actions, organise them and decide what comes next. WhatsApp, Gmail and Calendar followed as I started thinking about where else I needed that workflow to work."}</p>
-        <Screenshot file="overview" caption="Junction’s Overview combines the day’s work, focus and upcoming events. Fictional demonstration data; integrations simulated." width={2528} height={1432} />
+        <p>{"I use ChatGPT for almost everything I am working on. Projects, rough ideas, personal tasks, or something I want to figure out. Some conversations are inside Projects. Others are separate chats. Over time, the things I wanted to do were scattered across all of them."}</p>
+        <p>{"I used Notion to track my tasks, but it was disconnected from those conversations. I had to go back, remember what I had decided, write down the next steps and enter them again. Sometimes, something useful would stay buried in a chat because I never made that transfer."}</p>
+        <p>{"At the time, I couldn't find a simple way to keep my existing ChatGPT conversations connected to a task dashboard. I could ask for a checklist in a chat, but I still had to carry it into Notion and keep it updated myself. That missing connection was why I spent a week building Junction."}</p>
+        <p>{"I wanted to open one place and see what needed my attention, based on the work I was already discussing. Connecting Gmail, Calendar and WhatsApp came next, as I started using it through an ordinary day."}</p>
+        <Screenshot file="overview" caption="The dashboard brings tasks, focus and upcoming meetings together. Fictional demonstration data; integrations simulated." width={2528} height={1432} />
       </div>
     </section>
     <section className="mx-auto mt-7 w-full max-w-3xl px-6 sm:mt-8 sm:px-10">
-      <Reveal><h2 className="font-display text-2xl font-bold leading-tight text-pretty text-ink sm:text-3xl">{"From a conversation to a task"}</h2></Reveal>
+      <Reveal><h2 className="font-display text-2xl font-bold leading-tight text-pretty text-ink sm:text-3xl">{"From a conversation to a plan"}</h2></Reveal>
       <div className="mt-4 space-y-5 text-lg leading-relaxed text-ink/80">
-        <p>{"Plan my day looks at recent conversations available through the paired ChatGPT reader, relevant Gmail messages, Calendar context and the tasks already in Junction. It suggests possible next actions and shows where they came from."}</p>
-        <p>{"I can review a suggestion, open its source and decide whether to add it to my tasks. From there, I can put it under a project and choose Today, Tomorrow or Backlog. I can also add tasks directly or through Talk to Junction."}</p>
-        <p>{"Keeping that review step mattered. I use ChatGPT to think aloud as well as make decisions. A question I asked or an idea I explored should not automatically become something I have committed to doing. I wanted help finding the actions, with a choice about which ones to take forward."}</p>
-        <p>{"The reader is still experimental. It reads a limited set of rendered conversations through a paired Edge extension, so it cannot promise to cover my entire ChatGPT account. Junction shows the freshness and gaps in what it has read. Fresh conversation reading currently needs my Mac and the paired browser to be available."}</p>
+        <p>{"The first thing I needed was a way to bring those conversations into Junction. I built a browser plugin that reads recent ChatGPT chats and passes that context to the dashboard."}</p>
+        <p>{"When I click Plan my day, Junction uses those chats, relevant emails, my Calendar and existing tasks to suggest what I could work on next. Each recommendation shows where it came from and why it matters."}</p>
+        <p>{"For example, a discussion about an AI pilot might end with a need to review its evaluation results. Junction can suggest that review as a task and link back to the conversation. I can check the suggestion and add it to the right project, without typing it out again."}</p>
+        <p>{"I kept that choice with me. I think aloud in ChatGPT, so an idea I explore should not automatically become a commitment. Junction helps me find the next steps; I decide which ones belong on my list."}</p>
+        <p>{"This is the connection I wanted: the conversation gives me a place to think, and Junction gives me a place to follow through."}</p>
       </div>
     </section>
     <section className="mx-auto mt-7 w-full max-w-3xl px-6 sm:mt-8 sm:px-10">
-      <Reveal><h2 className="font-display text-2xl font-bold leading-tight text-pretty text-ink sm:text-3xl">{"Making it work for an ordinary day"}</h2></Reveal>
+      <Reveal><h2 className="font-display text-2xl font-bold leading-tight text-pretty text-ink sm:text-3xl">{"A task list I can actually use"}</h2></Reveal>
       <div className="mt-4 space-y-5 text-lg leading-relaxed text-ink/80">
-        <p>{"Getting the tasks into one place was the first part. I then needed a way to work through them without making the list another thing to manage."}</p>
-        <p>{"Today, Tomorrow and Backlog give me a simple starting point. Projects keep related work together. I can drag tasks into the order I want, change their priority, move them to another day or mark them complete. Overview brings the immediate work together with an active focus session and upcoming Calendar events."}</p>
-        <Screenshot file="tasks" caption="Today’s tasks organised under their projects. Actual interface with fictional demonstration data." width={2528} height={1432} />
-        <p>{"The details came from using it. When unfinished tasks moved back to Backlog overnight, they initially appeared below older tasks. That made yesterday's work harder to find. I asked for recent arrivals to go to the top, keeping their previous order and leaving the arrangement underneath intact."}</p>
-        <Screenshot file="projects" caption="Three fictional AI project-management workstreams in Junction." width={2528} height={1432} />
-        <p>{"The focus timer needed a similar adjustment. Sometimes I would still be working when the time I had set was nearly over. I wanted to extend that session without restarting it or losing the time already spent. The Extend control now lets me add minutes in the middle of a session."}</p>
-        <Screenshot file="focus-extension" caption="Adding time to the current focus session. Fictional demonstration data; integrations simulated." width={2528} height={1432} />
-        <p>{"Those are small features, but they are the ones I use. My work does not stay in the same order all day. Junction needed to make it easy to change the plan as well as create one."}</p>
+        <p>{"Once the tasks were there, I needed the dashboard to work around the way my day changes. Today, Tomorrow and Backlog give each task a place. Projects keep related work together. I can drag tasks into order, change their priority, move them to another day or mark them complete."}</p>
+        <Screenshot file="tasks" caption="Tasks organised into Today, Tomorrow and Backlog. Actual interface with fictional AI project-management data." width={2528} height={1432} />
+        <p>{"Using it showed me what needed improving. Yesterday's unfinished tasks should be easy to find at the top of Backlog. If a task takes longer than expected, I should be able to extend its focus timer without starting again. Both became part of Junction because I needed them during the day."}</p>
+        <Screenshot file="focus-extension" caption="Extending a focus session without restarting it. Actual interface with fictional demonstration data." width={2528} height={1432} />
+        <p>{"The dashboard brings my tasks, current focus session and upcoming meetings into one view. I can make a plan and adjust it as I go."}</p>
       </div>
     </section>
     <section className="mx-auto mt-7 w-full max-w-3xl px-6 sm:mt-8 sm:px-10">
-      <Reveal><h2 className="font-display text-2xl font-bold leading-tight text-pretty text-ink sm:text-3xl">{"Taking it with me on WhatsApp"}</h2></Reveal>
+      <Reveal><h2 className="font-display text-2xl font-bold leading-tight text-pretty text-ink sm:text-3xl">{"The same workspace on WhatsApp"}</h2></Reveal>
       <div className="mt-4 space-y-5 text-lg leading-relaxed text-ink/80">
-        <p>{"When I am at my laptop, clicking a control can be faster than describing a change. I wanted WhatsApp for the times I was away from it and needed to add something or give an instruction."}</p>
-        <p>{"I connected WhatsApp to the same Talk engine used by the dashboard. I can send an ordinary message to create or change a task, manage a project, set a reminder or book time in Calendar. Follow-ups can continue without adding a special prefix to every message. If the target is unclear, Junction can ask for clarification."}</p>
+        <p>{"I also wanted to use Junction when I was away from my laptop. WhatsApp gave me a familiar place to do that. I can send a normal message to create, rename, move or delete a task, manage a project, set a reminder or book time in Calendar. I can also reply with a follow-up instruction."}</p>
         <p>{"For the example shown here, I sent:"}</p>
         <blockquote className="border-l-2 border-teal pl-5 italic text-ink">{"Block 30 minutes tomorrow at 3 pm for an AI pilot stakeholder review. No guests."}</blockquote>
-        <p>{"Junction confirmed a private event for 7 December, from 3:00 to 3:30 pm IST. I opened Google Calendar and checked that the event was there with the matching title and time."}</p>
+        <p>{"Junction confirmed a private event for 7 December, from 3:00 to 3:30 pm IST. I opened Google Calendar and checked the matching event. I had given the instruction once, in WhatsApp, and it was saved where I needed it."}</p>
         <CalendarExchange />
-        <p>{"That is what I wanted the connection between the tools to do. I could give the instruction in WhatsApp and find the result in Calendar, without entering it again. Gmail gives Junction another place to find possible actions. Reminders give it a way to reach me about something I have asked it to remember or an eligible upcoming meeting."}</p>
-        <p>{"I moved the backend to a VPS so these operations could continue while my Mac was off. I tested Calendar creation and cancellation with the Mac shut down, then reopened Junction afterward. The browser reader remains a separate dependency for fresh ChatGPT context."}</p>
+        <p>{"WhatsApp and the dashboard use the same saved workspace. A task changed on my phone is the same task I see on my laptop. I moved the main application to a cloud server and tested Calendar creation and cancellation with my Mac switched off."}</p>
       </div>
     </section>
     <section className="mx-auto mt-7 w-full max-w-3xl px-6 sm:mt-8 sm:px-10">
-      <Reveal><h2 className="font-display text-2xl font-bold leading-tight text-pretty text-ink sm:text-3xl">{"Checking the result"}</h2></Reveal>
+      <Reveal><h2 className="font-display text-2xl font-bold leading-tight text-pretty text-ink sm:text-3xl">{"Making sure I could trust it"}</h2></Reveal>
       <div className="mt-4 space-y-5 text-lg leading-relaxed text-ink/80">
-        <p>{"A confirmation in a chat is useful only if the action has happened. I checked the saved records as well as the replies. Replaying an incoming message should not create a second task, project or reply. A follow-up rename should change the existing task. Calendar changes should be checked against the provider's saved result."}</p>
-        <p>{"Source reading needed attention too. An email investigation showed that a search had found a message without its body being read in an earlier refresh. The system had still advanced its coverage marker, making the refresh appear more complete than it was."}</p>
-        <p>{"The correction tracked which messages had actually been assessed and kept unfinished ones for later review. If a refresh fails, Junction retains the saved information and labels it stale. I wanted to be able to see what it had checked and what still needed attention."}</p>
-      </div>
-    </section>
-    <section className="mx-auto mt-7 w-full max-w-3xl px-6 sm:mt-8 sm:px-10">
-      <Reveal><h2 className="font-display text-2xl font-bold leading-tight text-pretty text-ink sm:text-3xl">{"Building the connections"}</h2></Reveal>
-      <div className="mt-4 space-y-5 text-lg leading-relaxed text-ink/80">
-        <p>{"Junction runs on a Python backend with SQLite, with a browser interface built in HTML, CSS and JavaScript. The connected installation uses Codex for broader language interpretation and Google connectors. The paired Edge extension supplies ChatGPT context. n8n handles WhatsApp message transport."}</p>
-        <p>{"Desktop and WhatsApp use the same backend and database. A task changed from my phone is the same task I see on desktop. The application validates supported actions, checks Calendar writes through provider readback, and saves reminder and delivery state so they can survive a restart."}</p>
+        <p>{"As the connections grew, I needed to check more than the confirmation messages. A rename had to update the original task. A repeated message could not create a duplicate. A Calendar confirmation had to match what Google had actually saved."}</p>
+        <p>{"One email investigation made this especially clear. Junction had found an important message but had not read its body, so it missed the action inside it. I changed the workflow to track which messages had actually been checked and keep unfinished ones for the next refresh. If a connection fails, the dashboard keeps the saved information and says it needs updating."}</p>
+        <p>{"I built Junction with AI coding assistants. My role was to define the problem, shape the workflow, set the acceptance criteria and test it against the way I actually work. The feedback came from using the product and finding the points where it got in my way."}</p>
+        <details className="rounded-2xl border border-ink/15 p-5"><summary className="cursor-pointer font-semibold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal">{"How it is built"}</summary><div className="mt-4 space-y-5">
+        <p>{"The browser plugin supplies ChatGPT context. A Python application with a SQLite database keeps the tasks, projects and reminders together. The dashboard is built with HTML, CSS and JavaScript. Codex supports language interpretation and Google connections, while n8n carries WhatsApp messages between the phone and Junction."}</p>
+        <p>{"The plugin is still experimental. It reads a limited set of recent chats and needs my Mac and browser running for fresh ChatGPT context. It does not sync the whole account. Tasks and connected Google operations can continue on the cloud server."}</p>
         <ArchitectureDiagram />
-        <p>{"I built Junction with AI coding assistants. My role was to define the product, work through the user journeys, set acceptance criteria and test it in the situations I needed it for. As I used it, I prioritised the changes that made the daily workflow easier."}</p>
+        </div></details>
       </div>
     </section>
     <section className="mx-auto mt-7 w-full max-w-3xl px-6 sm:mt-8 sm:px-10">
       <Reveal><h2 className="font-display text-2xl font-bold leading-tight text-pretty text-ink sm:text-3xl">{"Where it is now"}</h2></Reveal>
       <div className="mt-4 space-y-5 text-lg leading-relaxed text-ink/80">
-        <p>{"Junction is part of my daily routine. I can bring actions from my conversations into a task list, organise a messy set of things to do and make changes from WhatsApp. It gives me a connection between the place where I think through the work and the place where I keep track of it."}</p>
-        <p>{"I have also made the source available on GitHub under the MIT license as a single-user, self-hosted preview. The core task, project, note and focus features were checked from a fresh public clone without connected accounts. The optional integrations need each installer's own accounts and further verification. The repository explains the setup and current limitations."}</p>
-        <p>{"There are still boundaries to it. ChatGPT reading is partial, recurring Calendar changes remain blocked, and WhatsApp reminder delivery depends on the service window and template approval. Those limits are documented alongside what works."}</p>
-        <p>{"I am happy with where it has landed. It has the day-to-day controls I need, and it cuts down the work of carrying information between the tools I use. The most useful changes came from trying to get through an actual day with it: finding yesterday's tasks, changing what matters first, or giving a task a little more time."}</p>
+        <p>{"Junction is part of my daily routine. The useful difference is that a next step discussed in ChatGPT can become something I track and act on, without rebuilding the list somewhere else. I can then organise it on the dashboard or give an instruction through WhatsApp."}</p>
+        <p>{"I have made the source available on GitHub under the MIT license as a single-user, self-hosted preview. The core task, project, note and focus features work without connected accounts. Optional integrations need the installer's own accounts and further setup. The repository documents their limits, including partial ChatGPT reading, unsupported recurring Calendar changes and WhatsApp delivery requirements."}</p>
+        <p>{"I started with a messy set of conversations and things to do. Junction gives me a clearer way to carry them into the day."}</p>
       </div>
     </section>
     <div className="mx-auto mt-8 w-full max-w-3xl px-6 pb-20 sm:px-10 sm:pb-28"><Reveal><BackLink label="Back to work" /></Reveal></div>
