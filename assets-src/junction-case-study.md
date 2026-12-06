@@ -10,13 +10,13 @@ I use Notion to track my tasks. Every time I update my task manager, I have to g
 
 I could ask for a checklist in a chat, but I still had to carry it into Notion and keep it updated myself. That missing connection became the starting point for Junction.
 
-I wanted to open one place and see what needed my attention, based on the work I was already discussing. Connecting Gmail, Calendar and WhatsApp came next, as I started using it through an ordinary day.
+I wanted to open one place and see what needed my attention, based on the work I was already discussing. Connecting Gmail, Google Calendar and WhatsApp came next, as I started using it through an ordinary day.
 
 ## From a conversation to a plan
 
 The first thing I needed was a way to bring those conversations into Junction. ChatGPT did not give me a built-in way to keep my existing chats synced with my task dashboard. Connecting an app through MCP did not solve that missing link. So I built a browser plugin that reads recent ChatGPT chats and passes their context to Junction.
 
-When I click Plan my day, Junction uses those chats, relevant emails, my Calendar and existing tasks to suggest what I could work on next. Each recommendation shows where it came from and why it matters.
+That is why I built a feature called Plan my day. When I click it, Junction reads my latest ChatGPT chats, relevant emails, my calendar and existing tasks to suggest what I could work on next. Each recommendation shows where it came from and why it matters.
 
 For example, a discussion about an AI pilot might end with a need to review its evaluation results. Junction can suggest that review as a task and link back to the conversation. I can check the suggestion and add it to the right project, without typing it out again.
 
@@ -34,7 +34,7 @@ The dashboard brings my tasks, current focus session and upcoming meetings into 
 
 ## The same workspace on WhatsApp
 
-OpenClaw inspired this part of Junction. I liked the idea of giving instructions through a chat, and I wanted to use my workspace when I was away from my laptop. WhatsApp gave me a familiar place to do that. I can send a normal message to create, rename, move or delete a task, manage a project, set a reminder or book time in Calendar. I can also reply with a follow-up instruction.
+OpenClaw inspired this part of Junction. I liked the idea of giving instructions through a chat, and I wanted to use my workspace when I was away from my laptop. WhatsApp gave me a familiar place to do that. I can send a normal message to create, rename, move or delete a task, manage a project, set a reminder or book time in my calendar. I can also reply with a follow-up instruction.
 
 For the example shown here, I sent:
 
@@ -42,11 +42,11 @@ For the example shown here, I sent:
 
 Junction confirmed a private event for 7 December, from 3:00 to 3:30 pm IST. I opened Google Calendar and checked the matching event. I had given the instruction once, in WhatsApp, and it was saved where I needed it.
 
-WhatsApp and the dashboard use the same saved workspace. A task changed on my phone is the same task I see on my laptop. I moved the main application to a cloud server and tested Calendar creation and cancellation with my Mac switched off.
+WhatsApp and the dashboard use the same saved workspace. A task changed on my phone is the same task I see on my laptop. I moved the main application to a cloud server and tested calendar creation and cancellation with my Mac switched off.
 
 ## Making sure I could trust it
 
-As the connections grew, I needed to check more than the confirmation messages. A rename had to update the original task. A repeated message could not create a duplicate. A Calendar confirmation had to match what Google had actually saved.
+As the connections grew, I needed to check more than the confirmation messages. A rename had to update the original task. A repeated message could not create a duplicate. A calendar confirmation had to match what Google had actually saved.
 
 One email investigation made this especially clear. Junction had found an important message but had not read its body, so it missed the action inside it. I changed the workflow to track which messages had actually been checked and keep unfinished ones for the next refresh. If a connection fails, the dashboard keeps the saved information and says it needs updating.
 
@@ -64,7 +64,7 @@ Junction is part of my daily routine. The useful difference is that a next step 
 
 Junction started over a weekend because I wanted something that fits the way I work, think and organise my day. It grew as I used it. After I showed it to friends, they kept asking for something similar, so I decided to share it on GitHub.
 
-If it fits the way you work too, you can try it, adapt it or build on it. The code is available under the MIT license. The current version is designed for one person to run on their own computer or server.
+If it fits the way you work too, you can try it, adapt it or build on it. The current version is designed for one person to run on their own computer or server.
 
 
 ### Try Junction
