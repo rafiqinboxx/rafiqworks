@@ -8,15 +8,15 @@ Junction turns my ChatGPT conversations into tasks and projects I can track in o
 
 I use ChatGPT for almost everything I am working on. Projects, rough ideas, personal tasks, or something I want to figure out. Some conversations are inside Projects. Others are separate chats. Over time, the things I wanted to do were scattered across all of them.
 
-I used Notion to track my tasks, but it was disconnected from those conversations. I had to go back, remember what I had decided, write down the next steps and enter them again. Sometimes, something useful would stay buried in a chat because I never made that transfer.
+I use Notion to track my tasks, but it is disconnected from those conversations. I have to go back, remember what I have decided, write down the next steps and enter them again. Sometimes, something useful stays buried in a chat because I never make that transfer.
 
-At the time, I couldn't find a simple way to keep my existing ChatGPT conversations connected to a task dashboard. I could ask for a checklist in a chat, but I still had to carry it into Notion and keep it updated myself. That missing connection was why I spent a week building Junction.
+At the time, I couldn't find a simple way to keep my existing ChatGPT conversations connected to a task dashboard. I could ask for a checklist in a chat, but I still had to carry it into Notion and keep it updated myself. That missing connection became the starting point for Junction.
 
 I wanted to open one place and see what needed my attention, based on the work I was already discussing. Connecting Gmail, Calendar and WhatsApp came next, as I started using it through an ordinary day.
 
 ## From a conversation to a plan
 
-The first thing I needed was a way to bring those conversations into Junction. I built a browser plugin that reads recent ChatGPT chats and passes that context to the dashboard.
+The first thing I needed was a way to bring those conversations into Junction. ChatGPT did not give me a built-in way to keep my existing chats synced with my task dashboard. Connecting an app through MCP did not solve that missing link. So I built a browser plugin that reads recent ChatGPT chats and passes their context to Junction.
 
 When I click Plan my day, Junction uses those chats, relevant emails, my Calendar and existing tasks to suggest what I could work on next. Each recommendation shows where it came from and why it matters.
 
@@ -36,7 +36,7 @@ The dashboard brings my tasks, current focus session and upcoming meetings into 
 
 ## The same workspace on WhatsApp
 
-I also wanted to use Junction when I was away from my laptop. WhatsApp gave me a familiar place to do that. I can send a normal message to create, rename, move or delete a task, manage a project, set a reminder or book time in Calendar. I can also reply with a follow-up instruction.
+OpenClaw inspired this part of Junction. I liked the idea of giving instructions through a chat, and I wanted to use my workspace when I was away from my laptop. WhatsApp gave me a familiar place to do that. I can send a normal message to create, rename, move or delete a task, manage a project, set a reminder or book time in Calendar. I can also reply with a follow-up instruction.
 
 For the example shown here, I sent:
 
@@ -54,7 +54,7 @@ One email investigation made this especially clear. Junction had found an import
 
 I built Junction with AI coding assistants. My role was to define the problem, shape the workflow, set the acceptance criteria and test it against the way I actually work. The feedback came from using the product and finding the points where it got in my way.
 
-### How it is built
+## How it is built
 
 The browser plugin supplies ChatGPT context. A Python application with a SQLite database keeps the tasks, projects and reminders together. The dashboard is built with HTML, CSS and JavaScript. Codex supports language interpretation and Google connections, while n8n carries WhatsApp messages between the phone and Junction.
 
@@ -64,6 +64,17 @@ The plugin is still experimental. It reads a limited set of recent chats and nee
 
 Junction is part of my daily routine. The useful difference is that a next step discussed in ChatGPT can become something I track and act on, without rebuilding the list somewhere else. I can then organise it on the dashboard or give an instruction through WhatsApp.
 
-I have made the source available on GitHub under the MIT license as a single-user, self-hosted preview. The core task, project, note and focus features work without connected accounts. Optional integrations need the installer's own accounts and further setup. The repository documents their limits, including partial ChatGPT reading, unsupported recurring Calendar changes and WhatsApp delivery requirements.
+Junction started over a weekend because I wanted something that fits the way I work, think and organise my day. It grew as I used it. After I showed it to friends, they kept asking for something similar, so I decided to share it on GitHub.
 
-I started with a messy set of conversations and things to do. Junction gives me a clearer way to carry them into the day.
+If it fits the way you work too, you can try it, adapt it or build on it. The code is available under the MIT license. The current version is designed for one person to run on their own computer or server.
+
+
+### Try Junction
+
+Open [the Junction repository](https://github.com/rafiqinboxx/junction) in Codex and ask:
+
+> Help me set up Junction from this repository: https://github.com/rafiqinboxx/junction. Start with the fictional demo, then help me customise the dashboard and connect my own accounts using the README.
+
+Tasks, projects, notes and focus work without connected accounts. For WhatsApp, you will need your own Meta developer app with WhatsApp configured, a WhatsApp Business number and n8n setup. Codex can guide you through it, but you will need to sign in and complete the account approvals yourself. Connected integrations are still a preview; the repository explains the setup and current limits.
+
+[Read the setup guide](https://github.com/rafiqinboxx/junction#quick-start)
