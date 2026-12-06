@@ -77,4 +77,4 @@ Open [the Junction repository](https://github.com/rafiqinboxx/junction) in Codex
 
 Tasks, projects, notes and focus work without connected accounts. For WhatsApp, you will need your own Meta developer app with WhatsApp configured, a WhatsApp Business number and n8n setup. Codex can guide you through it, but you will need to sign in and complete the account approvals yourself. Connected integrations are still a preview; the repository explains the setup and current limits.
 
-[Read the setup guide](https://github.com/rafiqinboxx/junction#quick-start)
+[Read the setup guide](https://github.com/rafiqinboxx/junction#readme)
