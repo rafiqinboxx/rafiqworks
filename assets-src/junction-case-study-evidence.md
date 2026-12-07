@@ -53,3 +53,13 @@ Only the new Junction case study, its assets and the necessary registration poin
 - Closing story reflects the owner's weekend start, subsequent daily-use improvements and friends asking for a similar tool. MIT licensing and the single-person deployment design are explained separately.
 - Try Junction includes the repository, a Codex setup prompt and the requirement for the installer's own Meta app, WhatsApp Business number and n8n configuration. It does not promise unattended account approvals or verified clean-account integrations.
 - TypeScript/Vite build and static rendered-page checks passed: one h1, seven h2 sections, no collapsed technical/source panels, all eight image paths present, no em dashes. Browser access confirmed the pre-change live page; the browser could not access the isolated executor-local demo for a new menu capture.
+
+
+## Task and project captures, 7 December 2026
+
+- Replaced the task-menu illustration and older all-open task-list capture with three actual interface captures supplied in junction-portfolio-screenshots.zip: task menu, project assignment submenu and project detail.
+- The fictional task Review chatbot evaluation results and project Customer Support AI Pilot are consistent across the captures. The assignment submenu includes Internal Knowledge Assistant and AI Adoption Programme and a checkmark beside the current project.
+- Captions identify fictional demonstration data. Package metadata identifies disposable SQLite and the Rafiq display name. No personal-workspace screenshots are used.
+- Verified original JPEG hashes against the manifest. Each supplied PNG crop matches the exact decoded original pixels at its declared crop rectangle. Lossless WebP copies preserve those pixels; original full JPEGs are available on click. No text or interface elements were edited.
+- Menu captures use a wider, viewport-bounded presentation for readability. Project detail stays at a compact width. The approved paragraph about capturing tasks before assigning a project is the only article-copy addition.
+- The remaining article, headline, definition, cover, source-traceability captures, focus capture, WhatsApp/Calendar exchange and homepage are unchanged.

@@ -26,16 +26,23 @@ function ConversationSource() {
   </figure>;
 }
 
-function TaskControls() {
-  return <figure className="rounded-2xl border border-ink/10 bg-oatmeal-deep p-4 sm:p-5">
-    <div className="rounded-xl border border-ink/10 bg-[#F8FAF5] p-4 text-[#26352C] sm:p-5">
-      <div className="flex items-center gap-3 border-b border-ink/10 pb-4"><span aria-hidden="true" className="text-2xl text-ink/40">⠿</span><span aria-hidden="true" className="h-5 w-5 shrink-0 rounded-full border border-ink/40" /><div className="min-w-0 flex-1"><p className="text-base font-semibold">Review AI pilot results</p><p className="mt-1 text-sm text-ink/60">Customer Support AI Pilot · Backlog</p></div><span aria-hidden="true" className="text-xl">···</span></div>
-      <div className="ml-auto mt-3 max-w-[16rem] overflow-hidden rounded-xl border border-ink/15 bg-white shadow-lift">
-        {['Mark high priority', 'Move to Today', 'Move to Tomorrow', 'Delete task'].map(label=><div key={label} className={`px-4 py-3 text-sm ${label==='Delete task'?'border-t border-ink/10 text-[#8c382f]':'text-[#26352C]'}`}>{label}</div>)}
-      </div>
-    </div>
-    <figcaption className="mt-3 text-sm italic leading-relaxed text-ink/65">Task-menu illustration using Junction’s actual labels for a Backlog task. Day and priority controls sit beside each task; the grip lets me drag it into order.</figcaption>
+type WorkflowCapture = Capture & { original: string; label: string; compact?: boolean };
+function WorkflowCapture({ file, original, label, caption, width, height, compact = false }: WorkflowCapture) {
+  return <figure className={compact ? "mx-auto w-full max-w-[37rem] py-3" : "relative left-1/2 w-[calc(100vw-3rem)] max-w-5xl -translate-x-1/2 py-3"}>
+    <p className="mb-3 text-sm font-semibold uppercase tracking-[0.12em] text-teal-deep">{label}</p>
+    <a href={`/assets/junction/${original}`} target="_blank" rel="noopener noreferrer" aria-label={`Open full screenshot: ${label}`} className="block overflow-hidden rounded-2xl border border-ink/10 bg-oatmeal-deep p-3 shadow-lift focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal sm:p-4">
+      <img src={`/assets/junction/${file}.webp`} alt={caption} width={width} height={height} loading="lazy" decoding="async" className="block h-auto w-full rounded-xl" />
+    </a>
+    <figcaption className="mt-3 text-center text-sm italic leading-relaxed text-ink/65">{caption} <a href={`/assets/junction/${original}`} target="_blank" rel="noopener noreferrer" className="text-teal-deep underline underline-offset-4">Open full screenshot</a>.</figcaption>
   </figure>;
+}
+
+function TaskWorkflowCaptures() {
+  return <div className="space-y-3">
+    <WorkflowCapture file="task-menu" original="task-menu-full.jpg" label="Set a task’s priority and day" caption="The task menu keeps priority and day controls close to the work. Actual interface with fictional demonstration data." width={1018} height={300} />
+    <WorkflowCapture file="task-project-assignment" original="task-project-assignment-full.jpg" label="Assign it to a project" caption="Assign or change the project without leaving the task list. The checkmark shows the current assignment. Fictional demonstration data." width={1018} height={420} />
+    <WorkflowCapture file="project-detail" original="project-detail-full.jpg" label="Track related work together" caption="The same task appears with related work inside Customer Support AI Pilot. Actual interface with fictional demonstration data." width={592} height={559} compact />
+  </div>;
 }
 
 function CalendarExchange() {
@@ -94,8 +101,8 @@ export default function JunctionCaseStudy() {
       <Reveal><h2 className="font-display text-2xl font-bold leading-tight text-pretty text-ink sm:text-3xl">{"A task list I can actually use"}</h2></Reveal>
       <div className="mt-4 space-y-5 text-lg leading-relaxed text-ink/80">
         <p>{"Once the tasks were there, I needed the dashboard to work around the way my day changes. Today, Tomorrow and Backlog give each task a place. Projects keep related work together. I can drag tasks into order, change their priority, move them to another day or mark them complete."}</p>
-        <TaskControls />
-        <Screenshot file="tasks" caption="Tasks organised into Today, Tomorrow and Backlog. Actual interface with fictional AI project-management data." width={2528} height={1432} />
+        <p>{"I often add a task before deciding where it belongs. I can now assign it to a project directly from the task list, without changing when I plan to work on it or where it sits in my day."}</p>
+        <TaskWorkflowCaptures />
         <p>{"Using it showed me what needed improving. Yesterday's unfinished tasks should be easy to find at the top of Backlog. If a task takes longer than expected, I should be able to extend its focus timer without starting again. Both became part of Junction because I needed them during the day."}</p>
         <Screenshot file="focus-extension" caption="Extending a focus session without restarting it. Actual interface with fictional demonstration data." width={2528} height={1432} />
         <p>{"The dashboard brings my tasks, current focus session and upcoming meetings into one view. I can make a plan and adjust it as I go."}</p>

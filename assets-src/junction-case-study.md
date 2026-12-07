@@ -28,6 +28,8 @@ This is the connection I wanted: the conversation gives me a place to think, and
 
 Once the tasks were there, I needed the dashboard to work around the way my day changes. Today, Tomorrow and Backlog give each task a place. Projects keep related work together. I can drag tasks into order, change their priority, move them to another day or mark them complete.
 
+I often add a task before deciding where it belongs. I can now assign it to a project directly from the task list, without changing when I plan to work on it or where it sits in my day.
+
 Using it showed me what needed improving. Yesterday's unfinished tasks should be easy to find at the top of Backlog. If a task takes longer than expected, I should be able to extend its focus timer without starting again. Both became part of Junction because I needed them during the day.
 
 The dashboard brings my tasks, current focus session and upcoming meetings into one view. I can make a plan and adjust it as I go.
