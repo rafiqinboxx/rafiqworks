@@ -144,13 +144,9 @@ export default function JunctionCaseStudy() {
         <p>{"Junction started over a weekend because I wanted something that fits the way I work, think and organise my day. It grew as I used it. After I showed it to friends, they kept asking for something similar, so I decided to share it on GitHub."}</p>
         <p>{"If it fits the way you work too, you can try it, adapt it or build on it. The current version is designed for one person to run on their own computer or server."}</p>
         <div className="rounded-2xl border border-teal/25 bg-oatmeal-deep p-5 sm:p-6">
-          <h3 className="text-xl font-semibold text-ink">Try Junction</h3>
-          <p className="mt-3">Share <a className="font-semibold text-teal-deep underline underline-offset-4" href="https://github.com/rafiqinboxx/junction" target="_blank" rel="noopener noreferrer">the Junction repository</a> with Codex, Claude Code or another AI coding tool and ask:</p>
-          <blockquote className="my-4 break-words border-l-2 border-teal pl-4 text-base leading-relaxed">Help me set up Junction from this repository: https://github.com/rafiqinboxx/junction. Start with the fictional demo, then help me customise the dashboard and connect my own accounts using the README.</blockquote>
-          <p className="text-base leading-relaxed">Tasks, projects, notes and focus work without connected accounts. Gmail, Google Calendar and ChatGPT reading need your own accounts and connection setup.</p>
-          <p className="mt-3 text-base leading-relaxed">To use WhatsApp, you must create a Meta developer app, add WhatsApp to it, and set up a WhatsApp Business Account with a connected phone number. Then configure the credentials and webhook in n8n to connect WhatsApp to Junction. Your coding tool can guide you through setup, but you must complete account sign-ins and any required Meta approvals yourself.</p>
-          <p className="mt-3 text-base leading-relaxed">Connected integrations are still a preview. Follow the <a className="text-teal-deep underline underline-offset-4" href="https://github.com/rafiqinboxx/junction/blob/main/n8n/README.md" target="_blank" rel="noopener noreferrer">WhatsApp setup guide</a> for configuration and current limits.</p>
-          <a className="mt-5 inline-flex items-center gap-2 rounded-full border border-ink/20 px-5 py-3 text-sm font-semibold text-ink hover:bg-oatmeal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal" href="https://github.com/rafiqinboxx/junction#readme" target="_blank" rel="noopener noreferrer">Read the setup guide <span aria-hidden="true">↗</span></a>
+          <h3 className="text-xl font-semibold text-ink">Want to try Junction for yourself?</h3>
+          <p className="mt-3">Junction is available on GitHub. You can run it yourself, adapt it to your workflow or build on it.</p>
+          <a className="mt-5 inline-flex items-center gap-2 rounded-full border border-ink/20 px-5 py-3 text-sm font-semibold text-ink hover:bg-oatmeal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal" href="https://github.com/rafiqinboxx/junction" target="_blank" rel="noopener noreferrer">Explore Junction on GitHub <span aria-hidden="true">→</span></a>
         </div>
       </div>
     </section>

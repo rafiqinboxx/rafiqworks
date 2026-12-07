@@ -71,16 +71,8 @@ Junction started over a weekend because I wanted something that fits the way I w
 If it fits the way you work too, you can try it, adapt it or build on it. The current version is designed for one person to run on their own computer or server.
 
 
-### Try Junction
+### Want to try Junction for yourself?
 
-Share [the Junction repository](https://github.com/rafiqinboxx/junction) with Codex, Claude Code or another AI coding tool and ask:
+Junction is available on GitHub. You can run it yourself, adapt it to your workflow or build on it.
 
-> Help me set up Junction from this repository: https://github.com/rafiqinboxx/junction. Start with the fictional demo, then help me customise the dashboard and connect my own accounts using the README.
-
-Tasks, projects, notes and focus work without connected accounts. Gmail, Google Calendar and ChatGPT reading need your own accounts and connection setup.
-
-To use WhatsApp, you must create a Meta developer app, add WhatsApp to it, and set up a WhatsApp Business Account with a connected phone number. Then configure the credentials and webhook in n8n to connect WhatsApp to Junction. Your coding tool can guide you through setup, but you must complete account sign-ins and any required Meta approvals yourself.
-
-Connected integrations are still a preview. Follow the [WhatsApp setup guide](https://github.com/rafiqinboxx/junction/blob/main/n8n/README.md) for configuration and current limits.
-
-[Read the setup guide](https://github.com/rafiqinboxx/junction#readme)
+[Explore Junction on GitHub →](https://github.com/rafiqinboxx/junction)
