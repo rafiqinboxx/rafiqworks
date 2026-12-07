@@ -52,11 +52,13 @@ As the connections grew, I needed to check more than the confirmation messages. 
 
 One email investigation made this especially clear. Junction had found an important message but had not read its body, so it missed the action inside it. I changed the workflow to track which messages had actually been checked and keep unfinished ones for the next refresh. If a connection fails, the dashboard keeps the saved information and says it needs updating.
 
-I built Junction with AI coding assistants. My role was to define the problem, shape the workflow, set the acceptance criteria and test it against the way I actually work. The feedback came from using the product and finding the points where it got in my way.
+I built Junction using Codex. My role was to define the problem, shape the workflow, set the acceptance criteria and test it against the way I actually work. The feedback came from using the product and finding the points where it got in my way.
 
 ## How it is built
 
-The browser plugin supplies ChatGPT context. A Python application with a SQLite database keeps the tasks, projects and reminders together. The dashboard is built with HTML, CSS and JavaScript. Codex supports language interpretation and Google connections, while n8n carries WhatsApp messages between the phone and Junction.
+The browser plugin supplies ChatGPT context. A Python application with a SQLite database keeps the tasks, projects and reminders together. The dashboard is built with HTML, CSS and JavaScript. Codex supports language interpretation and Google connections.
+
+For WhatsApp, I set up a Meta developer app with WhatsApp, connected a WhatsApp Business Account and phone number, and configured the API credentials and webhook in n8n. That gives Junction a way to receive messages and send replies.
 
 The plugin is still experimental. It reads a limited set of recent chats and needs my Mac and browser running for fresh ChatGPT context. It does not sync the whole account. Tasks and connected Google operations can continue on the cloud server.
 
@@ -75,6 +77,10 @@ Share [the Junction repository](https://github.com/rafiqinboxx/junction) with Co
 
 > Help me set up Junction from this repository: https://github.com/rafiqinboxx/junction. Start with the fictional demo, then help me customise the dashboard and connect my own accounts using the README.
 
-Tasks, projects, notes and focus work without connected accounts. For WhatsApp, you will need your own Meta developer app with WhatsApp configured, a WhatsApp Business number and n8n setup. Your coding tool can guide you through it, but you will need to sign in and complete the account approvals yourself. Connected integrations are still a preview; the repository explains the setup and current limits.
+Tasks, projects, notes and focus work without connected accounts. Gmail, Google Calendar and ChatGPT reading need your own accounts and connection setup.
+
+To use WhatsApp, you must create a Meta developer app, add WhatsApp to it, and set up a WhatsApp Business Account with a connected phone number. Then configure the credentials and webhook in n8n to connect WhatsApp to Junction. Your coding tool can guide you through setup, but you must complete account sign-ins and any required Meta approvals yourself.
+
+Connected integrations are still a preview. Follow the [WhatsApp setup guide](https://github.com/rafiqinboxx/junction/blob/main/n8n/README.md) for configuration and current limits.
 
 [Read the setup guide](https://github.com/rafiqinboxx/junction#readme)
